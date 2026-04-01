@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<spec-elements>
+
+  <!-- ═══ OH-Delegated: Lifecycle Translation ═══
+       Activity lifecycle maps to UIAbility lifecycle.
+       All translation logic lives in the runtime's lifecycle manager.
+       No shim layer -- the runtime IS the translation. -->
+
+  <!-- ─── Android APIs ──────────────────────────────── -->
+
+  <node id="AA-ACTIVITY-ONCREATE" kind="android-api">
+    <name>Activity.onCreate(Bundle)</name>
+    <description>Called when the Activity is first created. Initializes UI, restores state from Bundle.</description>
+    <signature>android.app.Activity.onCreate(Bundle)</signature>
+    <category>lifecycle</category>
+    <complexity>2</complexity>
+    <api-level>1</api-level>
+  </node>
+
+  <node id="AA-ACTIVITY-ONSTART" kind="android-api">
+    <name>Activity.onStart()</name>
+    <description>Called when the Activity becomes visible to the user.</description>
+    <signature>android.app.Activity.onStart()</signature>
+    <category>lifecycle</category>
+    <complexity>1</complexity>
+  </node>
+
+  <node id="AA-ACTIVITY-ONRESUME" kind="android-api">
+    <name>Activity.onResume()</name>
+    <description>Called when the Activity starts interacting with the user.</description>
+    <signature>android.app.Activity.onResume()</signature>
+    <category>lifecycle</category>
+    <complexity>1</complexity>
+  </node>
+
+  <node id="AA-ACTIVITY-ONPAUSE" kind="android-api">
+    <name>Activity.onPause()</name>
+    <description>Called when the Activity is going into the background but has not yet been killed.</description>
+    <signature>android.app.Activity.onPause()</signature>
+    <category>lifecycle</category>
+    <complexity>1</complexity>
+  </node>
+
+  <node id="AA-ACTIVITY-ONSTOP" kind="android-api">
+    <name>Activity.onStop()</name>
+    <description>Called when the Activity is no longer visible to the user.</description>
+    <signature>android.app.Activity.onStop()</signature>
+    <category>lifecycle</category>
+    <complexity>1</complexity>
+  </node>
+
+  <node id="AA-ACTIVITY-ONDESTROY" kind="android-api">
+    <name>Activity.onDestroy()</name>
+    <description>Called before the Activity is destroyed. Final cleanup.</description>
+    <signature>android.app.Activity.onDestroy()</signature>
+    <category>lifecycle</category>
+    <complexity>1</complexity>
+  </node>
+
+  <!-- ─── OH APIs ──────────────────────────────────── -->
+
+  <node id="OH-ABILITY-ONCREATE" kind="oh-api">
+    <name>UIAbility.onCreate(Want, LaunchParam)</name>
+    <description>Called when the UIAbility is created. Want carries launch parameters (analogous to Intent).</description>
+    <signature>UIAbility.onCreate(want: Want, launchParam: AbilityConstant.LaunchParam)</signature>
+    <module>@ohos.app.ability.UIAbility</module>
+    <category>lifecycle</category>
+  </node>
+
+  <node id="OH-ABILITY-FOREGROUND" kind="oh-api">
+    <name>UIAbility.onForeground()</name>
+    <description>Called when the UIAbility transitions to the foreground. Maps to Android's onStart+onResume combined.</description>
+    <signature>UIAbility.onForeground()</signature>
+    <module>@ohos.app.ability.UIAbility</module>
+    <category>lifecycle</category>
+  </node>
+
+  <node id="OH-ABILITY-BACKGROUND" kind="oh-api">
+    <name>UIAbility.onBackground()</name>
+    <description>Called when the UIAbility transitions to the background. Maps to Android's onPause+onStop combined.</description>
+    <signature>UIAbility.onBackground()</signature>
+    <module>@ohos.app.ability.UIAbility</module>
+    <category>lifecycle</category>
+  </node>
+
+  <node id="OH-ABILITY-ONDESTROY" kind="oh-api">
+    <name>UIAbility.onDestroy()</name>
+    <description>Called when the UIAbility is destroyed.</description>
+    <signature>UIAbility.onDestroy()</signature>
+    <module>@ohos.app.ability.UIAbility</module>
+    <category>lifecycle</category>
+  </node>
+
+  <!-- ─── Translation Rules ────────────────────────── -->
+
+  <node id="TR-LIFECYCLE-CREATE" kind="translation-rule">
+    <name>onCreate → onCreate</name>
+    <description>Runtime's Activity class traps onCreate. Its implementation converts Bundle data to Want parameters and calls UIAbility.onCreate directly. The runtime class IS the translation.</description>
+    <transform>trap-and-call</transform>
+    <confidence>tested</confidence>
+    <implementation-class>com.aoh.runtime.app.Activity</implementation-class>
+    <source-pattern>Activity.onCreate(Bundle savedInstanceState)</source-pattern>
+    <target-pattern>UIAbility.onCreate(want, launchParam)</target-pattern>
+    <data-transform>Bundle key-value pairs → Want parameters. Null bundle → empty Want.</data-transform>
+    <threading-model>Both run on main/UI thread</threading-model>
+    <error-semantics>If Bundle conversion fails, pass empty Want and log warning</error-semantics>
+  </node>
+
+  <node id="TR-LIFECYCLE-FOREGROUND" kind="translation-rule">
+    <name>onStart+onResume → onForeground</name>
+    <description>Runtime's lifecycle manager receives OH onForeground and synthesizes both Android onStart and onResume calls in sequence. The state compression logic is built into the runtime.</description>
+    <transform>trap-and-transform</transform>
+    <confidence>tested</confidence>
+    <implementation-class>com.aoh.runtime.app.LifecycleManager</implementation-class>
+    <source-pattern>Activity.onStart() then Activity.onResume()</source-pattern>
+    <target-pattern>UIAbility.onForeground()</target-pattern>
+    <data-transform>No data transform. Runtime tracks whether onStart was already called.</data-transform>
+    <threading-model>Both run on main/UI thread, onStart before onResume</threading-model>
+    <error-semantics>If onStart throws, onResume is not called</error-semantics>
+  </node>
+
+  <node id="TR-LIFECYCLE-BACKGROUND" kind="translation-rule">
+    <name>onPause+onStop → onBackground</name>
+    <description>Runtime's lifecycle manager receives OH onBackground and synthesizes both Android onPause and onStop calls in sequence.</description>
+    <transform>trap-and-transform</transform>
+    <confidence>tested</confidence>
+    <implementation-class>com.aoh.runtime.app.LifecycleManager</implementation-class>
+    <source-pattern>Activity.onPause() then Activity.onStop()</source-pattern>
+    <target-pattern>UIAbility.onBackground()</target-pattern>
+    <data-transform>No data transform.</data-transform>
+    <threading-model>Both run on main/UI thread, onPause before onStop</threading-model>
+    <error-semantics>If onPause throws, onStop is still called (defensive)</error-semantics>
+  </node>
+
+  <node id="TR-LIFECYCLE-DESTROY" kind="translation-rule">
+    <name>onDestroy → onDestroy</name>
+    <description>Direct mapping. Runtime's Activity class calls UIAbility.onDestroy directly. Both platforms have a final cleanup callback with identical semantics.</description>
+    <transform>direct</transform>
+    <confidence>tested</confidence>
+    <implementation-class>com.aoh.runtime.app.Activity</implementation-class>
+    <source-pattern>Activity.onDestroy()</source-pattern>
+    <target-pattern>UIAbility.onDestroy()</target-pattern>
+    <data-transform>None</data-transform>
+    <threading-model>Both run on main/UI thread</threading-model>
+    <error-semantics>Exceptions logged but not propagated</error-semantics>
+  </node>
+
+  <!-- ─── Pipe for lifecycle ────────────────────────── -->
+
+  <node id="PIPE-LIFECYCLE" kind="pipe">
+    <name>Lifecycle Event Pipe</name>
+    <description>The runtime's internal call path for lifecycle events. OH UIAbility lifecycle callbacks call directly into the runtime's lifecycle manager. In-process, synchronous. No serialization -- the runtime IS the translation.</description>
+    <protocol>direct call</protocol>
+    <serialization>none (in-process)</serialization>
+    <latency-class>sync</latency-class>
+    <direction>oh-to-android</direction>
+  </node>
+
+  <!-- ─── Edges ────────────────────────────────────── -->
+
+  <!-- Android APIs delegate to rules -->
+  <edge id="LC-E-CREATE-DEL" kind="delegates-to" source="AA-ACTIVITY-ONCREATE" target="TR-LIFECYCLE-CREATE"/>
+  <edge id="LC-E-START-DEL" kind="delegates-to" source="AA-ACTIVITY-ONSTART" target="TR-LIFECYCLE-FOREGROUND"/>
+  <edge id="LC-E-RESUME-DEL" kind="delegates-to" source="AA-ACTIVITY-ONRESUME" target="TR-LIFECYCLE-FOREGROUND"/>
+  <edge id="LC-E-PAUSE-DEL" kind="delegates-to" source="AA-ACTIVITY-ONPAUSE" target="TR-LIFECYCLE-BACKGROUND"/>
+  <edge id="LC-E-STOP-DEL" kind="delegates-to" source="AA-ACTIVITY-ONSTOP" target="TR-LIFECYCLE-BACKGROUND"/>
+  <edge id="LC-E-DESTROY-DEL" kind="delegates-to" source="AA-ACTIVITY-ONDESTROY" target="TR-LIFECYCLE-DESTROY"/>
+
+  <!-- Rules produce OH APIs -->
+  <edge id="LC-E-CREATE-PRD" kind="produces" source="TR-LIFECYCLE-CREATE" target="OH-ABILITY-ONCREATE"/>
+  <edge id="LC-E-FG-PRD" kind="produces" source="TR-LIFECYCLE-FOREGROUND" target="OH-ABILITY-FOREGROUND"/>
+  <edge id="LC-E-BG-PRD" kind="produces" source="TR-LIFECYCLE-BACKGROUND" target="OH-ABILITY-BACKGROUND"/>
+  <edge id="LC-E-DESTROY-PRD" kind="produces" source="TR-LIFECYCLE-DESTROY" target="OH-ABILITY-ONDESTROY"/>
+
+  <!-- Lifecycle pipe for trap-and-transform rules -->
+  <edge id="LC-E-FG-PIPE" kind="routed-through" source="TR-LIFECYCLE-FOREGROUND" target="PIPE-LIFECYCLE"/>
+  <edge id="LC-E-BG-PIPE" kind="routed-through" source="TR-LIFECYCLE-BACKGROUND" target="PIPE-LIFECYCLE"/>
+
+  <!-- Rules are instances of patterns -->
+  <edge id="LC-E-CREATE-PAT" kind="instance-of" source="TR-LIFECYCLE-CREATE" target="P-TRAP"/>
+  <edge id="LC-E-FG-PAT" kind="instance-of" source="TR-LIFECYCLE-FOREGROUND" target="P-LIFECYCLE"/>
+  <edge id="LC-E-BG-PAT" kind="instance-of" source="TR-LIFECYCLE-BACKGROUND" target="P-LIFECYCLE"/>
+  <edge id="LC-E-DESTROY-PAT" kind="instance-of" source="TR-LIFECYCLE-DESTROY" target="P-DIRECT"/>
+
+  <!-- Ordering: create before foreground before background before destroy -->
+  <edge id="LC-E-ORD-1" kind="depends-on" source="TR-LIFECYCLE-FOREGROUND" target="TR-LIFECYCLE-CREATE"/>
+  <edge id="LC-E-ORD-2" kind="depends-on" source="TR-LIFECYCLE-BACKGROUND" target="TR-LIFECYCLE-FOREGROUND"/>
+  <edge id="LC-E-ORD-3" kind="depends-on" source="TR-LIFECYCLE-DESTROY" target="TR-LIFECYCLE-BACKGROUND"/>
+
+</spec-elements>

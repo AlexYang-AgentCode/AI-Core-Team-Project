@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns="https://aoh-spec.dev/schema/1.0">
+  <source-dir>src</source-dir>
+  <docs-dir>docs</docs-dir>
+  <docs>
+    <doc file="single-layer-runtime-architecture.md" key="ARCH"/>
+    <doc file="hard-translation-cases.md" key="HARD_CASES"/>
+    <doc file="compile-time-analysis.md" key="COMPILE_TIME"/>
+  </docs>
+  <phantom-node-excludes/>
+  <invariant-prefixes>
+    <prefix>AOH-INV</prefix>
+  </invariant-prefixes>
+  <algorithms/>
+  <core-interfaces/>
+  <formal-types/>
+</config>

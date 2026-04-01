@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<spec-elements>
+
+  <!-- ═══ Surface APIs ═══
+       Surface/frame APIs are runtime-resident (graphics must stay in runtime).
+       The runtime's Surface Bridge module handles ArkUI interaction internally.
+       Input dispatch comes from ArkUI but is handled by the runtime's input module.
+       GMS is OH-delegated (to a gap/stub). -->
+
+  <node id="AA-SURFACE-HOLDER" kind="android-api">
+    <name>SurfaceHolder.getSurface()</name>
+    <description>Acquires the rendering surface. The runtime's Surface Bridge module internally obtains an ArkUI XComponent surface and presents it as an Android Surface to the View system.</description>
+    <signature>android.view.SurfaceHolder.getSurface()</signature>
+    <category>graphics</category>
+    <complexity>3</complexity>
+  </node>
+
+  <node id="AA-EGL-SWAP" kind="android-api">
+    <name>eglSwapBuffers</name>
+    <description>Submits a completed GPU-rendered frame. The runtime's Surface Bridge handles frame submission to ArkUI's compositor internally.</description>
+    <signature>EGL14.eglSwapBuffers(display, surface)</signature>
+    <category>graphics</category>
+    <complexity>3</complexity>
+  </node>
+
+  <node id="AA-DISPATCH-TOUCH" kind="android-api">
+    <name>InputDispatcher touch events</name>
+    <description>Android's input event dispatch. Touch events originate from ArkUI's XComponent and are routed into Android's View hierarchy by the runtime's Input module.</description>
+    <signature>android.view.InputDispatcher.dispatchMotionEvent(MotionEvent)</signature>
+    <category>input</category>
+    <complexity>3</complexity>
+  </node>
+
+  <node id="AA-GMS-CORE" kind="android-api">
+    <name>Google Mobile Services APIs</name>
+    <description>com.google.android.gms.* and com.google.firebase.* API families. Proprietary Google services with no OH equivalent.</description>
+    <signature>com.google.android.gms.*</signature>
+    <category>other</category>
+    <complexity>5</complexity>
+  </node>
+
+  <!-- ─── Classification edges ──────────────────────── -->
+
+  <!-- Graphics APIs are runtime-resident (invariant AOH-INV-GRAPHICS-RUNTIME enforces this) -->
+  <edge id="SF-E-HOLDER-CL" kind="classified-as" source="AA-SURFACE-HOLDER" target="RT-SURFACE-BRIDGE"/>
+  <edge id="SF-E-EGL-CL" kind="classified-as" source="AA-EGL-SWAP" target="RT-SURFACE-BRIDGE"/>
+
+  <!-- Input dispatch is runtime-resident -->
+  <edge id="SF-E-INPUT-CL" kind="classified-as" source="AA-DISPATCH-TOUCH" target="RT-INPUT"/>
+
+  <!-- GMS is OH-delegated (to a gap stub) -->
+  <edge id="SF-E-GMS-DEL" kind="delegates-to" source="AA-GMS-CORE" target="TR-GMS-STUB"/>
+
+</spec-elements>
