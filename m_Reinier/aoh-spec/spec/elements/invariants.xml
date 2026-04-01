@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<spec-elements>
+
+  <!-- ═══ Invariants ═══
+       ALL validation rules live here as nodes in the graph.
+       The engine reads these and evaluates their predicates.
+       Adding a new rule means adding an XML node, not changing TypeScript. -->
+
+  <!-- ─── Structural invariants ─────────────────────────────────────────── -->
+
+  <node id="AOH-INV-DAG" kind="invariant">
+    <name>DAG Property</name>
+    <description>depends-on and requires edges must form a DAG. No circular dependencies.</description>
+    <predicate>no-cycles(graph, edge-kinds: [depends-on, requires])</predicate>
+    <severity>error</severity>
+  </node>
+
+  <node id="AOH-INV-EDGE-CLASSIFIED-AS" kind="invariant">
+    <name>classified-as edge constraint</name>
+    <description>classified-as edges must go from android-api to runtime-module.</description>
+    <predicate>forall edge in graph.edges WHERE edge.kind == classified-as: source.kind == android-api AND target.kind == runtime-module</predicate>
+    <severity>error</severity>
+  </node>
+
+  <node id="AOH-INV-EDGE-DELEGATES-TO" kind="invariant">
+    <name>delegates-to edge constraint</name>
+    <description>delegates-to edges must go from android-api to translation-rule.</description>
+    <predicate>forall edge in graph.edges WHERE edge.kind == delegates-to: source.kind == android-api AND target.kind == translation-rule</predicate>
+    <severity>error</severity>
+  </node>
+
+  <node id="AOH-INV-EDGE-PRODUCES" kind="invariant">
+    <name>produces edge constraint</name>
+    <description>produces edges must go from translation-rule to oh-api.</description>
+    <predicate>forall edge in graph.edges WHERE edge.kind == produces: source.kind == translation-rule AND target.kind == oh-api</predicate>
+    <severity>error</severity>
+  </node>
+
+  <node id="AOH-INV-EDGE-ROUTED-THROUGH" kind="invariant">
+    <name>routed-through edge constraint</name>
+    <description>routed-through edges must go from translation-rule to pipe.</description>
+    <predicate>forall edge in graph.edges WHERE edge.kind == routed-through: source.kind == translation-rule AND target.kind == pipe</predicate>
+    <severity>error</severity>
+  </node>
+
+  <node id="AOH-INV-EDGE-INSTANCE-OF" kind="invariant">
+    <name>instance-of edge constraint</name>
+    <description>instance-of edges must go from translation-rule to pattern.</description>
+    <predicate>forall edge in graph.edges WHERE edge.kind == instance-of: source.kind == translation-rule AND target.kind == pattern</predicate>
+    <severity>error</severity>
+  </node>
+
+  <node id="AOH-INV-EDGE-REQUIRES" kind="invariant">
+    <name>requires edge constraint</name>
+    <description>requires edges must go from runtime-module to runtime-module.</description>
+    <predicate>forall edge in graph.edges WHERE edge.kind == requires: source.kind == runtime-module AND target.kind == runtime-module</predicate>
+    <severity>error</severity>
+  </node>
+
+  <node id="AOH-INV-EDGE-MITIGATES" kind="invariant">
+    <name>mitigates edge constraint</name>
+    <description>mitigates edges must go from gap to translation-rule or runtime-module.</description>
+    <predicate>forall edge in graph.edges WHERE edge.kind == mitigates: source.kind == gap AND target.kind IN [translation-rule, runtime-module]</predicate>
+    <severity>error</severity>
+  </node>
+
+  <!-- ─── Classification invariants ─────────────────────────────────────── -->
+
+  <node id="AOH-INV-NO-DUAL-CLASS" kind="invariant">
+    <name>No dual classification</name>
+    <description>An android-api cannot be both runtime-resident and OH-delegated.</description>
+    <predicate>forall node in graph.nodes WHERE node.kind == android-api: count(outEdges(node, classified-as)) == 0 OR count(outEdges(node, delegates-to)) == 0</predicate>
+    <severity>error</severity>
+  </node>
+
+  <node id="AOH-INV-ALL-CLASSIFIED" kind="invariant">
+    <name>All APIs classified</name>
+    <description>Every android-api must be classified as either runtime-resident or OH-delegated.</description>
+    <predicate>forall node in graph.nodes WHERE node.kind == android-api: count(outEdges(node, classified-as)) > 0 OR count(outEdges(node, delegates-to)) > 0</predicate>
+    <severity>error</severity>
+  </node>
+
+  <!-- ─── Translation rule invariants ───────────────────────────────────── -->
+
+  <node id="AOH-INV-RULE-HAS-SOURCE" kind="invariant">
+    <name>Rules must have sources</name>
+    <description>Every translation-rule must be targeted by at least one android-api via delegates-to.</description>
+    <predicate>forall node in graph.nodes WHERE node.kind == translation-rule: count(inEdges(node, delegates-to)) > 0</predicate>
+    <severity>error</severity>
+  </node>
+
+  <node id="AOH-INV-RULE-HAS-TARGET" kind="invariant">
+    <name>Rules must produce OH APIs</name>
+    <description>Every non-gap translation-rule must produce at least one oh-api.</description>
+    <predicate>forall node in graph.nodes WHERE node.kind == translation-rule AND node.transform != gap: count(outEdges(node, produces)) > 0</predicate>
+    <severity>error</severity>
+  </node>
+
+  <node id="AOH-INV-RULE-HAS-PATTERN" kind="invariant">
+    <name>Rules must follow patterns</name>
+    <description>Every non-gap translation-rule must be an instance-of at least one pattern.</description>
+    <predicate>forall node in graph.nodes WHERE node.kind == translation-rule AND node.transform != gap: count(outEdges(node, instance-of)) > 0</predicate>
+    <severity>error</severity>
+  </node>
+
+  <node id="AOH-INV-RULE-HAS-IMPL" kind="invariant">
+    <name>Trap rules need implementation class</name>
+    <description>Every trap-and-call or trap-and-transform rule should specify an implementation_class.</description>
+    <predicate>forall node in graph.nodes WHERE node.kind == translation-rule AND node.transform IN [trap-and-call, trap-and-transform]: node.implementation_class IS NOT EMPTY</predicate>
+    <severity>warning</severity>
+  </node>
+
+  <!-- ─── Gap invariants ────────────────────────────────────────────────── -->
+
+  <node id="AOH-INV-GAP-HAS-MITIGATION" kind="invariant">
+    <name>Critical gaps must have mitigation</name>
+    <description>Critical and high severity gaps must have at least one mitigation edge.</description>
+    <predicate>forall node in graph.nodes WHERE node.kind == gap AND node.severity IN [critical, high]: count(outEdges(node, mitigates)) > 0</predicate>
+    <severity>error</severity>
+  </node>
+
+  <!-- ─── Pattern invariants ────────────────────────────────────────────── -->
+
+  <node id="AOH-INV-PATTERN-HAS-INSTANCE" kind="invariant">
+    <name>Patterns should have instances</name>
+    <description>Every pattern should have at least one translation-rule instance.</description>
+    <predicate>forall node in graph.nodes WHERE node.kind == pattern: count(inEdges(node, instance-of)) > 0</predicate>
+    <severity>warning</severity>
+  </node>
+
+  <!-- ─── Domain-specific invariants ────────────────────────────────────── -->
+
+  <node id="AOH-INV-GRAPHICS-RUNTIME" kind="invariant">
+    <name>Graphics APIs must be runtime-resident</name>
+    <description>All graphics APIs stay in the Android runtime. Android draws into the ArkUI-provided frame. No graphics API may be OH-delegated.</description>
+    <predicate>forall node in graph.nodes WHERE node.kind == android-api AND node.category == graphics: count(outEdges(node, classified-as)) > 0</predicate>
+    <severity>error</severity>
+  </node>
+
+</spec-elements>

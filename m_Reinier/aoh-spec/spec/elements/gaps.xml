@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<spec-elements>
+
+  <!-- ═══ Known Gaps ═══
+       APIs that have no OH equivalent and require mitigation strategies. -->
+
+  <node id="GAP-GMS" kind="gap">
+    <name>Google Mobile Services</name>
+    <description>GMS APIs (Google Play Services, Firebase, Google Maps, etc.) are proprietary and have no OH equivalent.</description>
+    <severity>high</severity>
+    <reason>GMS is a proprietary Google ecosystem. OH has Huawei Mobile Services (HMS) as a partial alternative but the API surface differs significantly.</reason>
+    <impact>Apps depending on GMS for auth, maps, push notifications, analytics, or in-app purchase will lose that functionality.</impact>
+    <mitigation-strategy>Provide stub implementations that throw UnsupportedOperationException with clear error messages. For critical services (push, maps, auth), offer HMS adapter shims as optional extensions. Apps must be audited for GMS dependency depth.</mitigation-strategy>
+  </node>
+
+  <node id="GAP-PLAY-BILLING" kind="gap">
+    <name>Google Play Billing</name>
+    <description>In-app purchase and subscription APIs tied to Google Play Store.</description>
+    <severity>high</severity>
+    <reason>Payment infrastructure is platform-specific. No cross-platform equivalent.</reason>
+    <impact>Apps with in-app purchases cannot process payments through the Android runtime.</impact>
+    <mitigation-strategy>Redirect to OH AppGallery IAP APIs via a billing abstraction layer. Requires app-level integration work. The translation engine provides the bridge interface but each app must configure its store credentials.</mitigation-strategy>
+  </node>
+
+  <node id="GAP-WIDEVINE" kind="gap">
+    <name>Widevine DRM</name>
+    <description>Google's DRM for protected media content (Netflix, Disney+, etc.).</description>
+    <severity>medium</severity>
+    <reason>Widevine requires hardware-backed key provisioning tied to Android's TEE and Google licensing.</reason>
+    <impact>Apps streaming DRM-protected content cannot play protected media.</impact>
+    <mitigation-strategy>OH has its own DRM framework. Apps requiring DRM must integrate with OH's media DRM APIs. Unprotected media plays normally through the runtime's media pipeline.</mitigation-strategy>
+  </node>
+
+  <!-- ─── Stub translation rules that gaps mitigate ──── -->
+
+  <node id="TR-GMS-STUB" kind="translation-rule">
+    <name>GMS Stub Layer</name>
+    <description>Provides stub implementations for GMS APIs that throw UnsupportedOperationException. Allows apps to start and gracefully degrade rather than crash on missing classes.</description>
+    <transform>gap</transform>
+    <confidence>theoretical</confidence>
+    <source-pattern>com.google.android.gms.* / com.google.firebase.*</source-pattern>
+    <target-pattern>Stub classes that throw UnsupportedOperationException on method calls</target-pattern>
+    <error-semantics>All GMS method calls throw UnsupportedOperationException with message identifying the missing service</error-semantics>
+  </node>
+
+  <!-- ─── Edges ────────────────────────────────────── -->
+
+  <edge id="GAP-E-GMS-MIT" kind="mitigates" source="GAP-GMS" target="TR-GMS-STUB"/>
+  <edge id="GAP-E-BILLING-MIT" kind="mitigates" source="GAP-PLAY-BILLING" target="TR-GMS-STUB"/>
+  <edge id="GAP-E-WIDEVINE-MIT" kind="mitigates" source="GAP-WIDEVINE" target="TR-GMS-STUB"/>
+
+</spec-elements>

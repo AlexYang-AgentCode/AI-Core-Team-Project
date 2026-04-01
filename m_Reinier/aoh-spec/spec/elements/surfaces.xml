@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<spec-elements>
+
+  <!-- ═══ Surface Contracts ═══
+       The rendering boundary between Android runtime and ArkUI.
+       All surface operations are RUNTIME-INTERNAL -- the Surface Bridge
+       module handles them. No translation rules needed. The pipes and
+       OH APIs describe what the runtime connects to internally. -->
+
+  <!-- ─── Pipes: how the runtime communicates with ArkUI ──── -->
+
+  <node id="PIPE-SURFACE" kind="pipe">
+    <name>Surface Frame Pipe</name>
+    <description>The primary rendering pipe. Android runtime requests an empty frame buffer from ArkUI, draws into it, returns the completed frame for compositing into ArkUI's scene graph.</description>
+    <protocol>shared-memory frame buffer</protocol>
+    <serialization>raw pixel buffer (RGBA8888 or platform-negotiated format)</serialization>
+    <latency_class>sync</latency_class>
+    <direction>bidirectional</direction>
+  </node>
+
+  <node id="PIPE-INPUT" kind="pipe">
+    <name>Input Event Pipe</name>
+    <description>Routes touch/key events from ArkUI's input system back to Android's input dispatch. ArkUI detects events on the Android surface region and forwards MotionEvent/KeyEvent data to the runtime.</description>
+    <protocol>direct call</protocol>
+    <serialization>MotionEvent/KeyEvent structs</serialization>
+    <latency_class>sync</latency_class>
+    <direction>oh-to-android</direction>
+  </node>
+
+  <node id="PIPE-LIFECYCLE-SYNC" kind="pipe">
+    <name>Lifecycle Sync Pipe</name>
+    <description>Synchronizes OH Ability lifecycle events with Android Activity lifecycle.</description>
+    <protocol>direct call</protocol>
+    <serialization>lifecycle state enum</serialization>
+    <latency_class>sync</latency_class>
+    <direction>oh-to-android</direction>
+  </node>
+
+  <!-- ─── OH APIs that the runtime connects to internally ──── -->
+
+  <node id="OH-XCOMPONENT" kind="oh-api">
+    <name>XComponent Surface</name>
+    <description>ArkUI XComponent with type='surface' provides a NativeWindow for external rendering. The runtime's Surface Bridge uses this to get its drawing surface.</description>
+    <signature>XComponent({ id: string, type: 'surface' })</signature>
+    <module>@ohos.arkui.XComponent</module>
+    <category>graphics</category>
+  </node>
+
+  <node id="OH-NATIVEWINDOW" kind="oh-api">
+    <name>NativeWindow</name>
+    <description>OH native window handle obtained from XComponent. Provides buffer queue for GPU rendering.</description>
+    <signature>OH_NativeWindow / OHNativeWindow</signature>
+    <module>native_window</module>
+    <category>graphics</category>
+  </node>
+
+  <node id="OH-INPUT-EVENT" kind="oh-api">
+    <name>ArkUI Input Events</name>
+    <description>ArkUI touch and key event system that captures events on XComponent surface area.</description>
+    <signature>XComponent.onTouch(event: TouchEvent)</signature>
+    <module>@ohos.arkui.XComponent</module>
+    <category>input</category>
+  </node>
+
+</spec-elements>

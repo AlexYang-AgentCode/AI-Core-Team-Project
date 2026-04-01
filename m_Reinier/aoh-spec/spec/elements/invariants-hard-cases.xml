@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<spec-elements>
+
+  <!-- ═══ Hard Case Invariants ═══
+       Rules for complex translation node kinds: session, async-boundary,
+       threading-contract, protocol, wrapper, ordering-constraint.
+       These are domain spec elements -- they live in this project, not in the engine.
+       The aoh-spec engine validates this project via --target. -->
+
+  <!-- ─── Session invariants ────────────────────────────────────────────── -->
+
+  <node id="AOH-INV-SESSION-HAS-STATES" kind="invariant">
+    <name>Sessions must define state machines</name>
+    <description>Every session must define both Android and OH state machines.</description>
+    <predicate>forall node in graph.nodes WHERE node.kind == session: node.android_states IS NOT EMPTY AND node.oh_states IS NOT EMPTY</predicate>
+    <severity>error</severity>
+  </node>
+
+  <node id="AOH-INV-SESSION-HAS-MAP" kind="invariant">
+    <name>Sessions must define state mapping</name>
+    <description>Every session must map Android states to OH states.</description>
+    <predicate>forall node in graph.nodes WHERE node.kind == session: node.state_map IS NOT EMPTY</predicate>
+    <severity>error</severity>
+  </node>
+
+  <node id="AOH-INV-SESSION-HAS-TRANSITIONS" kind="invariant">
+    <name>Sessions must define transitions</name>
+    <description>Every session must define its transition table.</description>
+    <predicate>forall node in graph.nodes WHERE node.kind == session: node.transitions IS NOT EMPTY</predicate>
+    <severity>error</severity>
+  </node>
+
+  <node id="AOH-INV-SESSION-GOVERNED" kind="invariant">
+    <name>Sessions must govern APIs</name>
+    <description>Every session must govern at least one android-api via governs edge.</description>
+    <predicate>forall node in graph.nodes WHERE node.kind == session: count(outEdges(node, governs)) > 0</predicate>
+    <severity>error</severity>
+  </node>
+
+  <!-- ─── Async boundary invariants ─────────────────────────────────────── -->
+
+  <node id="AOH-INV-ASYNC-HAS-MODELS" kind="invariant">
+    <name>Async boundaries must specify models</name>
+    <description>Every async boundary must specify the threading model on both sides.</description>
+    <predicate>forall node in graph.nodes WHERE node.kind == async-boundary: node.android_model IS NOT EMPTY AND node.oh_model IS NOT EMPTY</predicate>
+    <severity>error</severity>
+  </node>
+
+  <node id="AOH-INV-ASYNC-HAS-STRATEGY" kind="invariant">
+    <name>Async boundaries must have bridge strategy</name>
+    <description>Every async boundary must specify how the gap is bridged.</description>
+    <predicate>forall node in graph.nodes WHERE node.kind == async-boundary: node.bridge_strategy IS NOT EMPTY</predicate>
+    <severity>error</severity>
+  </node>
+
+  <node id="AOH-INV-ASYNC-BRIDGED" kind="invariant">
+    <name>Async boundaries must link to rules</name>
+    <description>Every async boundary must be linked to at least one translation-rule.</description>
+    <predicate>forall node in graph.nodes WHERE node.kind == async-boundary: count(outEdges(node, bridges)) > 0</predicate>
+    <severity>error</severity>
+  </node>
+
+  <!-- ─── Threading contract invariants ─────────────────────────────────── -->
+
+  <node id="AOH-INV-THREADING-HAS-MODELS" kind="invariant">
+    <name>Threading contracts must specify models</name>
+    <description>Every threading contract must specify the model on both sides.</description>
+    <predicate>forall node in graph.nodes WHERE node.kind == threading-contract: node.android_threading IS NOT EMPTY AND node.oh_threading IS NOT EMPTY</predicate>
+    <severity>error</severity>
+  </node>
+
+  <node id="AOH-INV-THREADING-HAS-GUARANTEES" kind="invariant">
+    <name>Threading contracts must document guarantees</name>
+    <description>Every threading contract must document what guarantees are preserved.</description>
+    <predicate>forall node in graph.nodes WHERE node.kind == threading-contract: node.guarantees_preserved IS NOT EMPTY</predicate>
+    <severity>error</severity>
+  </node>
+
+  <!-- ─── Protocol invariants ───────────────────────────────────────────── -->
+
+  <node id="AOH-INV-PROTOCOL-HAS-STEPS" kind="invariant">
+    <name>Protocols must define steps</name>
+    <description>Every protocol must define its interaction steps.</description>
+    <predicate>forall node in graph.nodes WHERE node.kind == protocol: node.steps IS NOT EMPTY</predicate>
+    <severity>error</severity>
+  </node>
+
+  <node id="AOH-INV-PROTOCOL-HAS-TRANSPORT" kind="invariant">
+    <name>Protocols must specify transport</name>
+    <description>Every protocol must specify transport mechanisms on both sides.</description>
+    <predicate>forall node in graph.nodes WHERE node.kind == protocol: node.android_transport IS NOT EMPTY AND node.oh_transport IS NOT EMPTY</predicate>
+    <severity>error</severity>
+  </node>
+
+  <node id="AOH-INV-PROTOCOL-HAS-SERIALIZATION" kind="invariant">
+    <name>Protocols must specify serialization</name>
+    <description>Every protocol must specify serialization formats on both sides.</description>
+    <predicate>forall node in graph.nodes WHERE node.kind == protocol: node.serialization_android IS NOT EMPTY AND node.serialization_oh IS NOT EMPTY</predicate>
+    <severity>error</severity>
+  </node>
+
+  <node id="AOH-INV-PROTOCOL-IMPLEMENTED" kind="invariant">
+    <name>Protocols should have implementations</name>
+    <description>Every protocol should be implemented by at least one translation-rule.</description>
+    <predicate>forall node in graph.nodes WHERE node.kind == protocol: count(inEdges(node, implements-protocol)) > 0</predicate>
+    <severity>warning</severity>
+  </node>
+
+  <!-- ─── Wrapper invariants ────────────────────────────────────────────── -->
+
+  <node id="AOH-INV-WRAPPER-HAS-INTERFACES" kind="invariant">
+    <name>Wrappers must specify both sides</name>
+    <description>Every wrapper must specify what Android interface it implements and what OH object it holds.</description>
+    <predicate>forall node in graph.nodes WHERE node.kind == wrapper: node.android_interface IS NOT EMPTY AND node.oh_delegate IS NOT EMPTY</predicate>
+    <severity>error</severity>
+  </node>
+
+  <node id="AOH-INV-WRAPPER-HAS-LIFECYCLE" kind="invariant">
+    <name>Wrappers must have lifecycle</name>
+    <description>Every wrapper must describe its creation, usage, and destruction lifecycle.</description>
+    <predicate>forall node in graph.nodes WHERE node.kind == wrapper: node.lifecycle IS NOT EMPTY</predicate>
+    <severity>error</severity>
+  </node>
+
+  <node id="AOH-INV-WRAPPER-LINKED" kind="invariant">
+    <name>Wrappers must link to rules</name>
+    <description>Every wrapper must be linked to at least one translation-rule.</description>
+    <predicate>forall node in graph.nodes WHERE node.kind == wrapper: count(outEdges(node, wraps)) > 0</predicate>
+    <severity>error</severity>
+  </node>
+
+  <!-- ─── Ordering constraint invariants ────────────────────────────────── -->
+
+  <node id="AOH-INV-ORDERING-HAS-GUARANTEE" kind="invariant">
+    <name>Ordering constraints must document guarantee</name>
+    <description>Every ordering constraint must document the Android-side guarantee.</description>
+    <predicate>forall node in graph.nodes WHERE node.kind == ordering-constraint: node.android_guarantee IS NOT EMPTY</predicate>
+    <severity>error</severity>
+  </node>
+
+  <node id="AOH-INV-ORDERING-PRESERVATION" kind="invariant">
+    <name>Ordering constraints must state preservation</name>
+    <description>Every ordering constraint must state whether it is preserved.</description>
+    <predicate>forall node in graph.nodes WHERE node.kind == ordering-constraint: node.preserved IS NOT EMPTY</predicate>
+    <severity>error</severity>
+  </node>
+
+  <node id="AOH-INV-ORDERING-LOST-MITIGATED" kind="invariant">
+    <name>Lost orderings should have mitigation</name>
+    <description>Lost ordering guarantees should have a mitigation strategy.</description>
+    <predicate>forall node in graph.nodes WHERE node.kind == ordering-constraint AND node.preserved == no: node.mitigation IS NOT EMPTY</predicate>
+    <severity>warning</severity>
+  </node>
+
+  <!-- ─── New edge type constraints ─────────────────────────────────────── -->
+
+  <node id="AOH-INV-EDGE-GOVERNS" kind="invariant">
+    <name>governs edge constraint</name>
+    <description>governs edges must go from session to android-api.</description>
+    <predicate>forall edge in graph.edges WHERE edge.kind == governs: source.kind == session AND target.kind == android-api</predicate>
+    <severity>error</severity>
+  </node>
+
+  <node id="AOH-INV-EDGE-BRIDGES" kind="invariant">
+    <name>bridges edge constraint</name>
+    <description>bridges edges must go from async-boundary to translation-rule.</description>
+    <predicate>forall edge in graph.edges WHERE edge.kind == bridges: source.kind == async-boundary AND target.kind == translation-rule</predicate>
+    <severity>error</severity>
+  </node>
+
+  <node id="AOH-INV-EDGE-CONSTRAINS" kind="invariant">
+    <name>constrains edge constraint</name>
+    <description>constrains edges must go from threading-contract to translation-rule or session.</description>
+    <predicate>forall edge in graph.edges WHERE edge.kind == constrains: source.kind == threading-contract AND target.kind IN [translation-rule, session]</predicate>
+    <severity>error</severity>
+  </node>
+
+  <node id="AOH-INV-EDGE-IMPLEMENTS-PROTOCOL" kind="invariant">
+    <name>implements-protocol edge constraint</name>
+    <description>implements-protocol edges must go from translation-rule to protocol.</description>
+    <predicate>forall edge in graph.edges WHERE edge.kind == implements-protocol: source.kind == translation-rule AND target.kind == protocol</predicate>
+    <severity>error</severity>
+  </node>
+
+  <node id="AOH-INV-EDGE-WRAPS" kind="invariant">
+    <name>wraps edge constraint</name>
+    <description>wraps edges must go from wrapper to translation-rule.</description>
+    <predicate>forall edge in graph.edges WHERE edge.kind == wraps: source.kind == wrapper AND target.kind == translation-rule</predicate>
+    <severity>error</severity>
+  </node>
+
+  <node id="AOH-INV-EDGE-ORDERS" kind="invariant">
+    <name>orders edge constraint</name>
+    <description>orders edges must go from ordering-constraint to translation-rule or session.</description>
+    <predicate>forall edge in graph.edges WHERE edge.kind == orders: source.kind == ordering-constraint AND target.kind IN [translation-rule, session]</predicate>
+    <severity>error</severity>
+  </node>
+
+</spec-elements>

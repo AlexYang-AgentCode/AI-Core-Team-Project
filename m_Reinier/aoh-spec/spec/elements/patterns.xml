@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<spec-elements>
+
+  <!-- ═══ Core Translation Patterns ═══
+       Every translation rule must be an instance-of one of these patterns.
+       All translation happens inside the single-layer Android runtime.
+       The runtime traps API calls via class loading and either executes
+       them locally or calls OH directly. No shim layer. -->
+
+  <node id="P-DIRECT" kind="pattern">
+    <name>Direct Equivalence</name>
+    <description>OH API has identical or near-identical signature. Runtime loads a class whose method body directly calls the OH equivalent.</description>
+    <template>Runtime class loader resolves android.X to a class whose method() body calls @ohos.Y.method() with identical arguments. No argument adaptation. The runtime class IS the OH call.</template>
+    <frequency>~60% of mappable APIs</frequency>
+  </node>
+
+  <node id="P-TRAP" kind="pattern">
+    <name>Trap and Call</name>
+    <description>Runtime traps the Android API call, adapts arguments or return types, and calls the OH equivalent directly. The adaptation logic lives in the runtime class implementation.</description>
+    <template>Runtime class loader resolves android.X to a class whose method(A, B) converts A→A', B→B', calls @ohos.Y.method(A', B'), converts result back. All logic is in the runtime class itself -- no separate translation layer.</template>
+    <frequency>~25% of mappable APIs (former shim + rename patterns)</frequency>
+  </node>
+
+  <node id="P-LIFECYCLE" kind="pattern">
+    <name>Lifecycle State Machine Mapping</name>
+    <description>Android lifecycle state machine mapped to OH lifecycle state machine. The runtime's lifecycle manager handles state compression/expansion internally.</description>
+    <template>Android state machine (Activity: 6 states) maps to OH state machine (UIAbility: 4 states). The runtime's lifecycle manager synthesizes intermediate callbacks when OH fires a consolidated event. All logic is in the runtime, not a separate layer.</template>
+    <frequency>Activity, Service, Fragment, BroadcastReceiver lifecycles</frequency>
+  </node>
+
+  <node id="P-CALLBACK" kind="pattern">
+    <name>Callback / Listener Rewiring</name>
+    <description>Android listener interface rewired to OH event handler inside the runtime class implementation.</description>
+    <template>Runtime class for View resolves setOnXListener() by storing the callback, then registers with OH's event system. When OH fires the event, the runtime class invokes the stored Android callback. All wiring is internal to the runtime class.</template>
+    <frequency>All UI events, sensor callbacks, broadcast receivers</frequency>
+  </node>
+
+  <node id="P-IPC" kind="pattern">
+    <name>IPC Translation</name>
+    <description>Cross-process communication trapped by the runtime and routed to OH's IPC mechanisms.</description>
+    <template>When app code calls ContentProvider.query() or sends a Broadcast, the runtime's replacement class translates the call to OH's DataShare/CommonEvent. Serialization conversion (Parcelable→Sequenceable) happens inside the runtime class.</template>
+    <frequency>All inter-process and inter-app communication</frequency>
+  </node>
+
+  <node id="P-RESOURCE" kind="pattern">
+    <name>Resource Lookup Translation</name>
+    <description>Android resource system (R.x.y) trapped by runtime and resolved through OH resource system.</description>
+    <template>Runtime's replacement Resources class resolves R.string.name to $r('app.string.name'). Resource file format conversion happens at build time. Runtime class handles the ID mapping.</template>
+    <frequency>All resource references</frequency>
+  </node>
+
+  <node id="P-SURFACE" kind="pattern">
+    <name>Surface Delegation</name>
+    <description>Android rendering primitives draw into an ArkUI-provided empty frame. The runtime's graphics stack (AOSP code) operates on a surface obtained from ArkUI XComponent.</description>
+    <template>Runtime acquires NativeWindow from ArkUI XComponent. HWUI/Skia draw into this buffer. ArkUI composites the result. Input events route back through the same XComponent. The runtime's own AOSP graphics code runs unmodified.</template>
+    <frequency>All View drawing, Canvas ops, hardware-accelerated rendering</frequency>
+  </node>
+
+  <node id="P-PASSTHROUGH" kind="pattern">
+    <name>Runtime Passthrough</name>
+    <description>API stays entirely within the Android runtime. Actual AOSP code executes. No OH involvement, no trapping needed.</description>
+    <template>The runtime ships the real AOSP implementation. View.onMeasure(), layout pass, animation interpolation, text shaping -- all execute as genuine Android code inside the runtime. The class loader loads the original AOSP class.</template>
+    <frequency>All internal graphics, layout, text rendering, collections, utilities</frequency>
+  </node>
+
+  <node id="P-GAP" kind="pattern">
+    <name>Gap / No Equivalent</name>
+    <description>Android API has no OH equivalent. Runtime loads a stub class that provides graceful degradation.</description>
+    <template>Runtime's class loader resolves the class to a stub implementation. Methods throw UnsupportedOperationException or return safe defaults. App can check for support and degrade gracefully. No crash on class load, only on unsupported method call.</template>
+    <frequency>~1% of APIs (GMS, Play Services, vendor-specific)</frequency>
+  </node>
+
+</spec-elements>

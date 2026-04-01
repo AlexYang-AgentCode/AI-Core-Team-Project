@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<spec-elements>
+
+  <!-- ═══ Runtime-Resident Modules: Graphics & Rendering ═══
+       Everything in this file STAYS in the Android runtime.
+       Android draws into an empty frame provided by ArkUI. -->
+
+  <!-- ─── Runtime Modules ─────────────────────────────────── -->
+
+  <node id="RT-VIEW-SYSTEM" kind="runtime-module">
+    <name>View System</name>
+    <description>Android View hierarchy: measure, layout, draw cycle. ViewGroup tree traversal, invalidation, requestLayout. The entire View class family stays in the runtime.</description>
+    <category>graphics</category>
+    <footprint>Core AOSP view framework (~2MB)</footprint>
+    <aosp-packages>android.view</aosp-packages>
+  </node>
+
+  <node id="RT-CANVAS" kind="runtime-module">
+    <name>Canvas &amp; Drawing</name>
+    <description>android.graphics.Canvas, Paint, Path, Bitmap, drawXxx operations. The 2D drawing API that Views use to render themselves.</description>
+    <category>graphics</category>
+    <footprint>Canvas + Skia bindings (~5MB)</footprint>
+    <aosp-packages>android.graphics</aosp-packages>
+  </node>
+
+  <node id="RT-HWUI" kind="runtime-module">
+    <name>Hardware-Accelerated Rendering</name>
+    <description>HWUI / RenderThread pipeline. DisplayList recording, GPU command batching, frame submission. This is what actually pushes pixels to the surface.</description>
+    <category>graphics</category>
+    <footprint>HWUI + GPU driver interface (~3MB)</footprint>
+    <aosp-packages>android.view.HardwareRenderer</aosp-packages>
+  </node>
+
+  <node id="RT-TEXT" kind="runtime-module">
+    <name>Text Rendering</name>
+    <description>Text shaping, font loading, layout (StaticLayout, DynamicLayout), line breaking, bidi. Depends on ICU and HarfBuzz.</description>
+    <category>graphics</category>
+    <footprint>Text stack + ICU data (~8MB)</footprint>
+    <aosp-packages>android.text,android.graphics.Typeface</aosp-packages>
+  </node>
+
+  <node id="RT-ANIMATION" kind="runtime-module">
+    <name>Animation Framework</name>
+    <description>ValueAnimator, ObjectAnimator, AnimatorSet, ViewPropertyAnimator, interpolators. Driven by Choreographer vsync.</description>
+    <category>graphics</category>
+    <footprint>~0.5MB</footprint>
+    <aosp-packages>android.animation,android.view.animation</aosp-packages>
+  </node>
+
+  <node id="RT-LAYOUT" kind="runtime-module">
+    <name>Layout Managers</name>
+    <description>LinearLayout, RelativeLayout, FrameLayout, ConstraintLayout measure/layout logic. Part of the View system but distinct subsystem.</description>
+    <category>graphics</category>
+    <footprint>~1MB</footprint>
+    <aosp-packages>android.widget</aosp-packages>
+  </node>
+
+  <node id="RT-INPUT" kind="runtime-module">
+    <name>Input Dispatch</name>
+    <description>MotionEvent, KeyEvent dispatch through View hierarchy. Touch target resolution, gesture detection, focus management.</description>
+    <category>input</category>
+    <footprint>~0.5MB</footprint>
+    <aosp-packages>android.view.MotionEvent,android.view.KeyEvent</aosp-packages>
+  </node>
+
+  <node id="RT-SURFACE-BRIDGE" kind="runtime-module">
+    <name>Surface Bridge</name>
+    <description>The bridge between Android's rendering pipeline and ArkUI's frame. Requests an empty surface from ArkUI, hands it to HWUI for drawing, returns the completed frame for compositing.</description>
+    <category>graphics</category>
+    <footprint>Custom bridge layer (~0.2MB)</footprint>
+  </node>
+
+  <!-- ─── Runtime Module Dependencies ─────────────────────── -->
+
+  <edge id="RT-E-VIEW-CANVAS" kind="requires" source="RT-VIEW-SYSTEM" target="RT-CANVAS"/>
+  <edge id="RT-E-VIEW-LAYOUT" kind="requires" source="RT-VIEW-SYSTEM" target="RT-LAYOUT"/>
+  <edge id="RT-E-VIEW-INPUT" kind="requires" source="RT-VIEW-SYSTEM" target="RT-INPUT"/>
+  <edge id="RT-E-CANVAS-HWUI" kind="requires" source="RT-CANVAS" target="RT-HWUI"/>
+  <edge id="RT-E-CANVAS-TEXT" kind="requires" source="RT-CANVAS" target="RT-TEXT"/>
+  <edge id="RT-E-HWUI-BRIDGE" kind="requires" source="RT-HWUI" target="RT-SURFACE-BRIDGE"/>
+  <edge id="RT-E-ANIM-VIEW" kind="requires" source="RT-ANIMATION" target="RT-VIEW-SYSTEM"/>
+
+  <!-- ─── Android APIs classified as runtime-resident ─────── -->
+
+  <node id="AA-VIEW-DRAW" kind="android-api">
+    <name>View.draw(Canvas)</name>
+    <description>The core drawing callback. Every View renders itself here. Stays entirely in the Android runtime's rendering pipeline.</description>
+    <signature>android.view.View.draw(Canvas)</signature>
+    <category>graphics</category>
+    <complexity>1</complexity>
+  </node>
+
+  <node id="AA-VIEW-MEASURE" kind="android-api">
+    <name>View.onMeasure(int, int)</name>
+    <description>Measure pass for determining View dimensions. Internal to the View system.</description>
+    <signature>android.view.View.onMeasure(int, int)</signature>
+    <category>graphics</category>
+    <complexity>1</complexity>
+  </node>
+
+  <node id="AA-VIEW-LAYOUT" kind="android-api">
+    <name>View.onLayout(boolean, int, int, int, int)</name>
+    <description>Layout pass for positioning child Views. Internal to the View system.</description>
+    <signature>android.view.View.onLayout(boolean, int, int, int, int)</signature>
+    <category>graphics</category>
+    <complexity>1</complexity>
+  </node>
+
+  <node id="AA-CANVAS-DRAWTEXT" kind="android-api">
+    <name>Canvas.drawText(String, float, float, Paint)</name>
+    <description>Draw text on a Canvas. Uses the text rendering subsystem internally.</description>
+    <signature>android.graphics.Canvas.drawText(String, float, float, Paint)</signature>
+    <category>graphics</category>
+    <complexity>1</complexity>
+  </node>
+
+  <node id="AA-CANVAS-DRAWRECT" kind="android-api">
+    <name>Canvas.drawRect(float, float, float, float, Paint)</name>
+    <description>Draw a rectangle on a Canvas.</description>
+    <signature>android.graphics.Canvas.drawRect(float, float, float, float, Paint)</signature>
+    <category>graphics</category>
+    <complexity>1</complexity>
+  </node>
+
+  <node id="AA-INVALIDATE" kind="android-api">
+    <name>View.invalidate()</name>
+    <description>Mark a View as needing redraw. Triggers the draw pass on next frame.</description>
+    <signature>android.view.View.invalidate()</signature>
+    <category>graphics</category>
+    <complexity>1</complexity>
+  </node>
+
+  <!-- ─── Classification edges: these APIs → runtime modules ── -->
+
+  <edge id="CL-DRAW" kind="classified-as" source="AA-VIEW-DRAW" target="RT-VIEW-SYSTEM"/>
+  <edge id="CL-MEASURE" kind="classified-as" source="AA-VIEW-MEASURE" target="RT-VIEW-SYSTEM"/>
+  <edge id="CL-LAYOUT" kind="classified-as" source="AA-VIEW-LAYOUT" target="RT-VIEW-SYSTEM"/>
+  <edge id="CL-DRAWTEXT" kind="classified-as" source="AA-CANVAS-DRAWTEXT" target="RT-CANVAS"/>
+  <edge id="CL-DRAWRECT" kind="classified-as" source="AA-CANVAS-DRAWRECT" target="RT-CANVAS"/>
+  <edge id="CL-INVALIDATE" kind="classified-as" source="AA-INVALIDATE" target="RT-VIEW-SYSTEM"/>
+
+</spec-elements>

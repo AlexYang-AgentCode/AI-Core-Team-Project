@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<spec-elements>
+
+  <!-- ═══ OH-Delegated: Storage APIs ═══
+       Android storage APIs trapped by the runtime and routed directly to OH.
+       The runtime loads replacement classes whose implementations call OH APIs. -->
+
+  <!-- ─── Android APIs ──────────────────────────────── -->
+
+  <node id="AA-SHARED-PREFS" kind="android-api">
+    <name>SharedPreferences</name>
+    <description>Key-value persistent storage. getSharedPreferences, getString, putString, apply, commit.</description>
+    <signature>android.content.SharedPreferences</signature>
+    <category>storage</category>
+    <complexity>2</complexity>
+    <api-level>1</api-level>
+  </node>
+
+  <node id="AA-FILE-IO" kind="android-api">
+    <name>File I/O</name>
+    <description>java.io.File, FileInputStream, FileOutputStream, internal/external storage access.</description>
+    <signature>java.io.File</signature>
+    <category>storage</category>
+    <complexity>2</complexity>
+  </node>
+
+  <node id="AA-SQLITE" kind="android-api">
+    <name>SQLiteDatabase</name>
+    <description>Local SQL database. openOrCreateDatabase, execSQL, rawQuery, insert, update, delete.</description>
+    <signature>android.database.sqlite.SQLiteDatabase</signature>
+    <category>storage</category>
+    <complexity>3</complexity>
+  </node>
+
+  <node id="AA-CONTENT-PROVIDER" kind="android-api">
+    <name>ContentProvider</name>
+    <description>Cross-app data access via URI-based queries. query, insert, update, delete with content:// URIs.</description>
+    <signature>android.content.ContentProvider</signature>
+    <category>ipc</category>
+    <complexity>4</complexity>
+  </node>
+
+  <!-- ─── OH APIs ──────────────────────────────────── -->
+
+  <node id="OH-PREFERENCES" kind="oh-api">
+    <name>@ohos.data.preferences</name>
+    <description>OH key-value persistent storage. getPreferences, get, put, flush.</description>
+    <signature>data_preferences.getPreferences(context, name)</signature>
+    <module>@ohos.data.preferences</module>
+    <category>storage</category>
+  </node>
+
+  <node id="OH-FILE-FS" kind="oh-api">
+    <name>@ohos.file.fs</name>
+    <description>OH file system operations. open, read, write, close, stat, mkdir.</description>
+    <signature>fs.openSync(path, mode)</signature>
+    <module>@ohos.file.fs</module>
+    <category>storage</category>
+  </node>
+
+  <node id="OH-RDB" kind="oh-api">
+    <name>@ohos.data.relationalStore</name>
+    <description>OH relational database. getRdbStore, executeSql, querySql, insert, update, delete.</description>
+    <signature>relationalStore.getRdbStore(context, config)</signature>
+    <module>@ohos.data.relationalStore</module>
+    <category>storage</category>
+  </node>
+
+  <node id="OH-DATA-ABILITY" kind="oh-api">
+    <name>DataShareExtensionAbility</name>
+    <description>OH cross-app data sharing. Analogous to ContentProvider but uses DataShare URI scheme.</description>
+    <signature>DataShareExtensionAbility</signature>
+    <module>@ohos.application.DataShareExtensionAbility</module>
+    <category>ipc</category>
+  </node>
+
+  <!-- ─── Translation Rules ────────────────────────── -->
+
+  <node id="TR-SHARED-PREFS" kind="translation-rule">
+    <name>SharedPreferences → @ohos.data.preferences</name>
+    <description>Runtime loads a replacement SharedPreferences class whose getString/putString methods call OH preferences directly. apply() calls flush(). commit() calls flush() with await.</description>
+    <transform>trap-and-call</transform>
+    <confidence>theoretical</confidence>
+    <implementation-class>com.aoh.runtime.content.SharedPreferencesImpl</implementation-class>
+    <source-pattern>context.getSharedPreferences(name, mode).edit().putString(key, val).apply()</source-pattern>
+    <target-pattern>preferences.put(key, val); preferences.flush()</target-pattern>
+    <data-transform>String/int/float/boolean/Set types map directly. Mode flags (MODE_PRIVATE) ignored (always private in OH).</data-transform>
+    <threading-model>apply() is async in Android; flush() is async in OH. commit() blocks; await flush() blocks.</threading-model>
+    <error-semantics>OH flush() can throw; map to commit() returning false</error-semantics>
+  </node>
+
+  <node id="TR-FILE-IO" kind="translation-rule">
+    <name>java.io.File → @ohos.file.fs</name>
+    <description>Runtime loads replacement File/FileInputStream/FileOutputStream classes. Their implementations call OH filesystem APIs directly. Path translation from Android sandbox to OH sandbox built into the runtime class.</description>
+    <transform>trap-and-call</transform>
+    <confidence>theoretical</confidence>
+    <implementation-class>com.aoh.runtime.io.File</implementation-class>
+    <source-pattern>new File(context.getFilesDir(), name); new FileOutputStream(file)</source-pattern>
+    <target-pattern>fs.openSync(context.filesDir + '/' + name, fs.OpenMode.CREATE | fs.OpenMode.READ_WRITE)</target-pattern>
+    <data-transform>Android path (data/data/pkg/files/) → OH path (context.filesDir). Stream-based I/O → fd-based I/O.</data-transform>
+    <threading-model>Both support sync. Android streams are blocking; OH fs ops have sync variants.</threading-model>
+    <error-semantics>IOException → BusinessError with errno mapping</error-semantics>
+  </node>
+
+  <node id="TR-SQLITE" kind="translation-rule">
+    <name>SQLiteDatabase → @ohos.data.relationalStore</name>
+    <description>Runtime loads a replacement SQLiteDatabase class. Its execSQL/rawQuery methods call OH relational store directly. Both use SQL underneath.</description>
+    <transform>trap-and-call</transform>
+    <confidence>theoretical</confidence>
+    <implementation-class>com.aoh.runtime.database.SQLiteDatabaseImpl</implementation-class>
+    <source-pattern>SQLiteDatabase.openOrCreateDatabase(path, null); db.execSQL(sql); db.rawQuery(sql, args)</source-pattern>
+    <target-pattern>relationalStore.getRdbStore(context, config); store.executeSql(sql); store.querySql(sql, args)</target-pattern>
+    <data-transform>Cursor → ResultSet. ContentValues → ValuesBucket. Database path auto-managed by OH.</data-transform>
+    <threading-model>Both default to sync on caller thread.</threading-model>
+    <error-semantics>SQLiteException → BusinessError. Constraint violations map to error codes.</error-semantics>
+  </node>
+
+  <node id="TR-CONTENT-PROVIDER" kind="translation-rule">
+    <name>ContentProvider → DataShareExtensionAbility</name>
+    <description>Runtime loads a replacement ContentResolver class. Its query/insert/update/delete methods call OH DataShare directly. URI scheme and predicate builder conversion built into the runtime class.</description>
+    <transform>trap-and-transform</transform>
+    <confidence>theoretical</confidence>
+    <implementation-class>com.aoh.runtime.content.ContentResolverImpl</implementation-class>
+    <source-pattern>contentResolver.query(uri, projection, selection, selectionArgs, sortOrder)</source-pattern>
+    <target-pattern>dataShareHelper.query(uri, predicates, columns)</target-pattern>
+    <data-transform>content:// URI → datashare:// URI. Selection string → DataSharePredicates. Cursor → ResultSet.</data-transform>
+    <threading-model>Both use IPC. Android Binder; OH DataShare IPC.</threading-model>
+    <error-semantics>SecurityException if caller lacks permission.</error-semantics>
+  </node>
+
+  <!-- ─── Pipe ──────────────────────────────────────── -->
+
+  <node id="PIPE-STORAGE" kind="pipe">
+    <name>Storage Call Path</name>
+    <description>The runtime's internal call path for storage APIs. In-process direct calls for preferences and file I/O. OH IPC for DataShare/ContentProvider.</description>
+    <protocol>direct call</protocol>
+    <serialization>none (in-process for local storage)</serialization>
+    <latency-class>sync</latency-class>
+    <direction>android-to-oh</direction>
+  </node>
+
+  <!-- ─── Edges ────────────────────────────────────── -->
+
+  <edge id="ST-E-PREFS-DEL" kind="delegates-to" source="AA-SHARED-PREFS" target="TR-SHARED-PREFS"/>
+  <edge id="ST-E-FILE-DEL" kind="delegates-to" source="AA-FILE-IO" target="TR-FILE-IO"/>
+  <edge id="ST-E-SQL-DEL" kind="delegates-to" source="AA-SQLITE" target="TR-SQLITE"/>
+  <edge id="ST-E-CP-DEL" kind="delegates-to" source="AA-CONTENT-PROVIDER" target="TR-CONTENT-PROVIDER"/>
+
+  <edge id="ST-E-PREFS-PRD" kind="produces" source="TR-SHARED-PREFS" target="OH-PREFERENCES"/>
+  <edge id="ST-E-FILE-PRD" kind="produces" source="TR-FILE-IO" target="OH-FILE-FS"/>
+  <edge id="ST-E-SQL-PRD" kind="produces" source="TR-SQLITE" target="OH-RDB"/>
+  <edge id="ST-E-CP-PRD" kind="produces" source="TR-CONTENT-PROVIDER" target="OH-DATA-ABILITY"/>
+
+  <!-- ContentProvider needs a pipe (trap-and-transform crosses IPC boundary) -->
+  <edge id="ST-E-CP-PIPE" kind="routed-through" source="TR-CONTENT-PROVIDER" target="PIPE-STORAGE"/>
+
+  <edge id="ST-E-PREFS-PAT" kind="instance-of" source="TR-SHARED-PREFS" target="P-TRAP"/>
+  <edge id="ST-E-FILE-PAT" kind="instance-of" source="TR-FILE-IO" target="P-TRAP"/>
+  <edge id="ST-E-SQL-PAT" kind="instance-of" source="TR-SQLITE" target="P-TRAP"/>
+  <edge id="ST-E-CP-PAT" kind="instance-of" source="TR-CONTENT-PROVIDER" target="P-IPC"/>
+
+</spec-elements>
