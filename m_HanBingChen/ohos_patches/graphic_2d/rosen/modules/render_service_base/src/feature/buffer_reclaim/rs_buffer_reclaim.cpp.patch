@@ -1,0 +1,24 @@
+--- a/rosen/modules/render_service_base/src/feature/buffer_reclaim/rs_buffer_reclaim.cpp
++++ b/rosen/modules/render_service_base/src/feature/buffer_reclaim/rs_buffer_reclaim.cpp
+Description: Fix -Werror,-Wformat on aarch64: %u -> %zu for size_t (std::set::size_type)
+  weekly_20260302 has this bug; fixed in later 6.1-Release commits.
+
+@@ -48,7 +48,7 @@
+-    RS_LOGI("DoBufferReclaim: bufferReclaimNumsSet_=%{public}u", bufferReclaimNumsSet_.size());
++    RS_LOGI("DoBufferReclaim: bufferReclaimNumsSet_=%{public}zu", bufferReclaimNumsSet_.size());
+
+@@ -70,7 +70,7 @@
+-    RS_LOGI("DoBufferResume: bufferReclaimNumsSet_=%{public}u", bufferReclaimNumsSet_.size());
++    RS_LOGI("DoBufferResume: bufferReclaimNumsSet_=%{public}zu", bufferReclaimNumsSet_.size());
+
+@@ -85,7 +85,7 @@
+-    RS_LOGI("CheckBufferReclaim: bufferReclaimNumsSet_=%{public}u", bufferReclaimNumsSet_.size());
++    RS_LOGI("CheckBufferReclaim: bufferReclaimNumsSet_=%{public}zu", bufferReclaimNumsSet_.size());
+
+@@ -95,7 +95,7 @@
+-    RS_LOGI("RemoveBufferReclaim: bufferReclaimNumsSet_=%{public}u", bufferReclaimNumsSet_.size());
++    RS_LOGI("RemoveBufferReclaim: bufferReclaimNumsSet_=%{public}zu", bufferReclaimNumsSet_.size());
+
+Apply command:
+  sed -i 's/bufferReclaimNumsSet_=%{public}u/bufferReclaimNumsSet_=%{public}zu/g' \
+    ~/oh/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/feature/buffer_reclaim/rs_buffer_reclaim.cpp

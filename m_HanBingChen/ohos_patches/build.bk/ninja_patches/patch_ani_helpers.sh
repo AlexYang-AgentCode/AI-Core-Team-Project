@@ -1,0 +1,1 @@
+sed -i "10s|^build arkcompiler/runtime_core/libani_helpers.z.so ./lib.unstripped/arkcompiler/runtime_core/libani_helpers.z.so: solink.*|build arkcompiler/runtime_core/libani_helpers.z.so lib.unstripped/arkcompiler/runtime_core/libani_helpers.z.so: phony|" ~/oh/out/rk3588/obj/arkcompiler/runtime_core/static_core/plugins/ets/runtime/libani_helpers/ani_helpers.ninja

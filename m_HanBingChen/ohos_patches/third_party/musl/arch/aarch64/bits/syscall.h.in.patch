@@ -1,0 +1,25 @@
+--- a/third_party/musl/arch/aarch64/bits/syscall.h.in
++++ b/third_party/musl/arch/aarch64/bits/syscall.h.in
+@@ -300,3 +300,21 @@
+ #define __NR_landlock_create_ruleset	444
+ #define __NR_landlock_add_rule	445
+ #define __NR_landlock_restrict_self	446
++
++/* aarch64 is natively 64-bit time, provide time64 aliases for musl compat */
++#define __NR_futex_time64            __NR_futex
++#define __NR_ppoll_time64            __NR_ppoll
++#define __NR_clock_gettime64         __NR_clock_gettime
++#define __NR_clock_settime64         __NR_clock_settime
++#define __NR_clock_adjtime64         __NR_clock_adjtime
++#define __NR_clock_getres_time64     __NR_clock_getres
++#define __NR_clock_nanosleep_time64  __NR_clock_nanosleep
++#define __NR_timer_gettime64         __NR_timer_gettime
++#define __NR_timer_settime64         __NR_timer_settime
++#define __NR_timerfd_gettime64       __NR_timerfd_gettime
++#define __NR_timerfd_settime64       __NR_timerfd_settime
++#define __NR_utimensat_time64        __NR_utimensat
++#define __NR_recvmmsg_time64         __NR_recvmmsg
++#define __NR_mq_timedsend_time64     __NR_mq_timedsend
++#define __NR_mq_timedreceive_time64  __NR_mq_timedreceive
++#define __NR_rt_sigtimedwait_time64  __NR_rt_sigtimedwait
++#define __NR_sched_rr_get_interval_time64  __NR_sched_rr_get_interval

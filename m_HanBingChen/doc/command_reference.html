@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>编译调试常用命令参考</title>
+<style>
+  body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; margin: 30px 60px; background: #fafafa; color: #333; line-height: 1.7; }
+  h1 { background: linear-gradient(135deg, #1a237e, #283593); color: #fff; padding: 18px 28px; border-radius: 6px; margin-top: 30px; }
+  h2 { background: linear-gradient(135deg, #0d47a1, #1565c0); color: #fff; padding: 12px 22px; border-radius: 5px; margin-top: 36px; }
+  h3 { background: linear-gradient(135deg, #e3f2fd, #bbdefb); color: #0d47a1; padding: 8px 16px; border-radius: 4px; margin-top: 24px; border-left: 4px solid #1565c0; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+  th { background: #e3f2fd; color: #0d47a1; padding: 10px 14px; text-align: left; border: 1px solid #ccc; }
+  td { padding: 8px 14px; border: 1px solid #ddd; vertical-align: top; }
+  tr:nth-child(even) { background: #f5f5f5; }
+  code { background: #263238; color: #80cbc4; padding: 2px 6px; border-radius: 3px; font-family: "Cascadia Code", "Consolas", monospace; font-size: 0.92em; }
+  pre { background: #263238; color: #eeffff; padding: 16px 20px; border-radius: 6px; overflow-x: auto; font-family: "Cascadia Code", "Consolas", monospace; font-size: 0.9em; line-height: 1.6; }
+  pre .comment { color: #546e7a; }
+  .toc { background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 20px 28px; margin: 20px 0; }
+  .toc a { text-decoration: none; color: #1565c0; display: block; padding: 3px 0; }
+  .toc a:hover { color: #0d47a1; text-decoration: underline; }
+  .toc-h2 { font-weight: bold; margin-top: 8px; }
+  .toc-h3 { padding-left: 20px; }
+  .note { background: #fff3e0; border-left: 4px solid #ff9800; padding: 10px 16px; margin: 12px 0; border-radius: 4px; }
+  .warn { background: #fce4ec; border-left: 4px solid #e53935; padding: 10px 16px; margin: 12px 0; border-radius: 4px; }
+  .info { background: #e3f2fd; border-left: 4px solid #1565c0; padding: 10px 16px; margin: 12px 0; border-radius: 4px; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 0.82em; font-weight: bold; margin-right: 4px; }
+  .tag-local { background: #e8f5e9; color: #2e7d32; }
+  .tag-ecs { background: #e3f2fd; color: #1565c0; }
+  .tag-device { background: #fff3e0; color: #e65100; }
+  .tag-github { background: #f3e5f5; color: #7b1fa2; }
+</style>
+</head>
+<body>
+
+<h1 id="top">编译调试常用命令参考</h1>
+
+<p>本文档整理了 Android-OH Adapter 项目开发过程中的常用命令，涵盖文件传输、编译构建、设备调试、代码同步四大类操作。</p>
+
+<div class="info">
+<b>环境概览</b><br>
+<b>本机 (Windows 11):</b> <code>D:\code\adapter\</code> — 项目源码、设计文档<br>
+<b>ECS 云服务器 (Ubuntu 20.04):</b> <code>ssh oh-build</code> (root@1.95.175.212) — OH/AOSP 编译环境<br>
+<b>DAYU600 开发板:</b> Unisoc UMS9620, OpenHarmony 6.1, 通过 USB + hdc 连接<br>
+<b>GitHub:</b> <code>Iceberg-Chen-v1.0</code> 分支, <code>m_HanBingChen/</code> 子目录
+</div>
+
+<!-- ==================== 目录 ==================== -->
+<div class="toc">
+<b>目录</b>
+<a class="toc-h2" href="#ch1">1. 本机 ↔ ECS 云服务器</a>
+<a class="toc-h3" href="#ch1-1">1.1 SSH 连接</a>
+<a class="toc-h3" href="#ch1-2">1.2 文件上传（本机 → ECS）</a>
+<a class="toc-h3" href="#ch1-3">1.3 文件下载（ECS → 本机）</a>
+<a class="toc-h3" href="#ch1-4">1.4 远程执行命令</a>
+<a class="toc-h3" href="#ch1-5">1.5 构建产物同步</a>
+
+<a class="toc-h2" href="#ch2">2. ECS 编译构建</a>
+<a class="toc-h3" href="#ch2-1">2.1 OH 系统服务编译</a>
+<a class="toc-h3" href="#ch2-2">2.2 AOSP Framework 编译</a>
+<a class="toc-h3" href="#ch2-3">2.3 AOSP 原生库交叉编译</a>
+<a class="toc-h3" href="#ch2-4">2.4 补丁管理</a>
+<a class="toc-h3" href="#ch2-5">2.5 一键构建</a>
+
+<a class="toc-h2" href="#ch3">3. 本机 ↔ DAYU600 设备</a>
+<a class="toc-h3" href="#ch3-1">3.1 设备连接与基本操作</a>
+<a class="toc-h3" href="#ch3-2">3.2 文件部署（本机 → 设备）</a>
+<a class="toc-h3" href="#ch3-3">3.3 日志与调试</a>
+<a class="toc-h3" href="#ch3-4">3.4 脚本化部署</a>
+<a class="toc-h3" href="#ch3-5">3.5 设备信息查询</a>
+
+<a class="toc-h2" href="#ch4">4. 本机 ↔ GitHub</a>
+<a class="toc-h3" href="#ch4-1">4.1 基础同步</a>
+<a class="toc-h3" href="#ch4-2">4.2 Plumbing 方式推送（免 clone）</a>
+</div>
+
+<!-- ==================== 第1章 ==================== -->
+<h2 id="ch1">1. 本机 ↔ ECS 云服务器</h2>
+
+<h3 id="ch1-1">1.1 SSH 连接</h3>
+
+<p>SSH 配置（<code>~/.ssh/config</code>）已预设 <code>oh-build</code> 别名：</p>
+<pre>
+<span class="comment"># 登录 ECS</span>
+ssh oh-build
+
+<span class="comment"># 带端口转发（如需访问 ECS 上的 Web 服务）</span>
+ssh -L 8080:localhost:8080 oh-build
+</pre>
+
+<h3 id="ch1-2">1.2 文件上传（本机 → ECS）</h3>
+
+<pre>
+<span class="comment"># 上传单个文件</span>
+scp D:/code/adapter/framework/activity/java/ActivityManagerAdapter.java \
+    oh-build:~/adapter/framework/activity/java/
+
+<span class="comment"># 上传整个目录</span>
+scp -r D:/code/adapter/framework/ oh-build:~/adapter/framework/
+
+<span class="comment"># 上传补丁文件到服务器</span>
+scp -r D:/code/adapter/ohos_patches/ oh-build:~/adapter/ohos_patches/
+scp -r D:/code/adapter/aosp_patches/ oh-build:~/adapter/aosp_patches/
+
+<span class="comment"># 同步 build 目录到服务器（本地修改后）</span>
+scp -r D:/code/adapter/build/ oh-build:~/adapter/build/
+</pre>
+
+<h3 id="ch1-3">1.3 文件下载（ECS → 本机）</h3>
+
+<pre>
+<span class="comment"># 下载编译产物</span>
+scp -r oh-build:~/adapter/out/ D:/code/adapter/out/
+
+<span class="comment"># 下载编译日志</span>
+scp oh-build:~/adapter/build/oh_build.log D:/code/adapter/build/
+
+<span class="comment"># 同步 build 脚本回本地（服务器修改后）</span>
+scp -r oh-build:~/adapter/build/ D:/code/adapter/build/
+
+<span class="comment"># 下载单个编译产物</span>
+scp oh-build:~/adapter/out/oh-services/ability/ability_runtime/libabilityms.z.so \
+    D:/code/adapter/out/
+</pre>
+
+<h3 id="ch1-4">1.4 远程执行命令</h3>
+
+<pre>
+<span class="comment"># 在 ECS 上执行单条命令</span>
+ssh oh-build "ls -la ~/adapter/out/"
+
+<span class="comment"># 查看 ECS 磁盘空间</span>
+ssh oh-build "df -h"
+
+<span class="comment"># 查看编译进程</span>
+ssh oh-build "ps aux | grep ninja"
+
+<span class="comment"># 远程查看编译日志尾部</span>
+ssh oh-build "tail -50 ~/adapter/build/oh_build.log"
+</pre>
+
+<h3 id="ch1-5">1.5 构建产物同步</h3>
+
+<div class="info">
+<b>原则：</b>ECS 服务器是编译环境的 source of truth。本地 <code>build/</code> 是备份。<br>
+服务器端修改后 → <code>scp -r oh-build:~/adapter/build/ D:/code/adapter/build/</code><br>
+本地修改后 → <code>scp -r D:/code/adapter/build/ oh-build:~/adapter/build/</code>
+</div>
+
+<pre>
+<span class="comment"># 完整同步：服务器 → 本地（推荐在编译完成后执行）</span>
+scp -r oh-build:~/adapter/out/ D:/code/adapter/out/
+scp -r oh-build:~/adapter/build/ D:/code/adapter/build/
+
+<span class="comment"># 完整同步：本地 → 服务器（推荐在本地修改代码后执行）</span>
+scp -r D:/code/adapter/framework/ oh-build:~/adapter/framework/
+scp -r D:/code/adapter/ohos_patches/ oh-build:~/adapter/ohos_patches/
+</pre>
+
+<!-- ==================== 第2章 ==================== -->
+<h2 id="ch2">2. ECS 编译构建</h2>
+
+<div class="note">
+以下命令均在 ECS 服务器上执行（<code>ssh oh-build</code> 后操作）。
+</div>
+
+<h3 id="ch2-1">2.1 OH 系统服务编译</h3>
+
+<table>
+<tr><th>产物</th><th>Ninja Target</th><th>输出路径（设备上）</th></tr>
+<tr><td><code>libabilityms.z.so</code></td><td>abilityms</td><td><code>/system/lib64/platformsdk/</code></td></tr>
+<tr><td><code>libappms.z.so</code></td><td>libappms</td><td><code>/system/lib64/</code></td></tr>
+<tr><td><code>libscene_session_manager.z.so</code></td><td>scene_session_manager</td><td><code>/system/lib64/platformsdk/</code></td></tr>
+<tr><td><code>libscene_session.z.so</code></td><td>scene_session</td><td><code>/system/lib64/platformsdk/</code></td></tr>
+<tr><td><code>libbms.z.so</code></td><td>libbms</td><td><code>/system/lib64/</code></td></tr>
+</table>
+
+<pre>
+<span class="comment"># 方式一：使用封装脚本（推荐，自动处理补丁 apply/revert）</span>
+cd ~/adapter
+bash build/oh_build.sh
+
+<span class="comment"># 方式二：手动编译单个目标</span>
+cd ~/oh
+./build.sh --product-name dayu210 --ccache \
+    --gn-args allow_sanitize_debug=true \
+    --build-target abilityms
+
+<span class="comment"># 编译多个目标</span>
+./build.sh --product-name dayu210 --ccache \
+    --gn-args allow_sanitize_debug=true \
+    --build-target abilityms \
+    --build-target libappms \
+    --build-target scene_session_manager \
+    --build-target scene_session \
+    --build-target libbms
+
+<span class="comment"># 收集编译产物到 adapter/out/</span>
+bash ~/adapter/build/collect_oh_artifacts.sh
+</pre>
+
+<h3 id="ch2-2">2.2 AOSP Framework 编译</h3>
+
+<pre>
+<span class="comment"># 初始化 AOSP 编译环境</span>
+cd ~/aosp
+export ALLOW_MISSING_DEPENDENCIES=true
+export BUILD_BROKEN_DISABLE_BAZEL=1
+source build/envsetup.sh
+lunch oh_adapter-eng
+
+<span class="comment"># 或使用封装脚本（等效）</span>
+source ~/adapter/build/build_env.sh
+
+<span class="comment"># 编译 framework.jar（Java 平台无关层）</span>
+m framework-minus-apex -j16
+
+<span class="comment"># 编译 adapter 的 Java 库</span>
+m oh-adapter-framework -j16
+
+<span class="comment"># 编译 Hello World 测试 APK</span>
+m OHAdapterHelloWorld -j16
+
+<span class="comment"># 编译产物位置</span>
+<span class="comment"># framework.jar → out/target/product/generic_arm64/system/framework/framework.jar</span>
+</pre>
+
+<h3 id="ch2-3">2.3 AOSP 原生库交叉编译</h3>
+
+<div class="info">
+使用 OH 工具链（clang + musl）交叉编译 AOSP 原生库，使其能在 OH 系统上运行。
+</div>
+
+<pre>
+<span class="comment"># 使用封装脚本（按依赖层级顺序编译）</span>
+cd ~/adapter
+bash build/cross_compile_100pct.sh --oh-root=~/oh --aosp-root=~/aosp
+
+<span class="comment"># 编译层级：</span>
+<span class="comment">#   Layer 1: bionic_compat（兼容层）</span>
+<span class="comment">#   Layer 2: liblog, libbase, libcutils, libutils, libnativehelper</span>
+<span class="comment">#   Layer 3: libsigchain, libdexfile, libartbase, libartpalette, libart</span>
+
+<span class="comment"># 编译产物 → adapter/out/native/*.so</span>
+</pre>
+
+<h3 id="ch2-4">2.4 补丁管理</h3>
+
+<pre>
+<span class="comment"># 应用 AOSP 补丁（编译前）</span>
+bash ~/adapter/build/apply_patches.sh --aosp-root=~/aosp
+
+<span class="comment"># 应用 OH 补丁（oh_build.sh 会自动处理，也可手动）</span>
+bash ~/adapter/build/apply_oh_patches.sh
+
+<span class="comment"># 回退 OH 补丁（编译后清理）</span>
+bash ~/adapter/build/revert_oh_patches.sh
+</pre>
+
+<div class="warn">
+<b>重要：</b>绝对不要直接修改 <code>~/oh/</code> 或 <code>~/aosp/</code> 源码。所有修改通过 patch 文件管理，编译后必须 revert。
+</div>
+
+<h3 id="ch2-5">2.5 一键构建</h3>
+
+<pre>
+<span class="comment"># 一键构建所有组件</span>
+cd ~/adapter
+./build.sh --target=all --oh-root=~/oh --aosp-root=~/aosp
+
+<span class="comment"># 仅构建 OH 系统服务</span>
+./build.sh --target=oh-services --oh-root=~/oh
+
+<span class="comment"># 仅构建 AOSP framework</span>
+./build.sh --target=aosp-framework --aosp-root=~/aosp
+
+<span class="comment"># 清理后重新构建</span>
+./build.sh --target=all --oh-root=~/oh --aosp-root=~/aosp --clean
+</pre>
+
+<!-- ==================== 第3章 ==================== -->
+<h2 id="ch3">3. 本机 ↔ DAYU600 设备</h2>
+
+<h3 id="ch3-1">3.1 设备连接与基本操作</h3>
+
+<pre>
+<span class="comment"># 查看 hdc 版本</span>
+hdc -v
+
+<span class="comment"># 列出已连接设备</span>
+hdc list targets
+
+<span class="comment"># 重启 hdc 服务（连接异常时使用）</span>
+hdc kill
+hdc start
+hdc list targets
+
+<span class="comment"># 进入设备 shell</span>
+hdc shell
+
+<span class="comment"># 重启设备</span>
+hdc shell reboot
+
+<span class="comment"># 挂载 /system 为可写（部署前必须执行）</span>
+hdc shell mount -o rw,remount /
+hdc shell mount -o rw,remount /system
+</pre>
+
+<h3 id="ch3-2">3.2 文件部署（本机 → 设备）</h3>
+
+<h4>手动部署单个 .so 文件</h4>
+<pre>
+<span class="comment"># 1. 挂载为可写</span>
+hdc shell mount -o rw,remount /system
+
+<span class="comment"># 2. 备份原文件</span>
+hdc shell "cp /system/lib64/platformsdk/libabilityms.z.so \
+              /system/lib64/platformsdk/libabilityms.z.so.bak"
+
+<span class="comment"># 3. 推送新文件</span>
+hdc file send D:/code/adapter/out/oh-services/ability/ability_runtime/libabilityms.z.so \
+    /system/lib64/platformsdk/libabilityms.z.so
+
+<span class="comment"># 4. 设置权限</span>
+hdc shell chmod 644 /system/lib64/platformsdk/libabilityms.z.so
+
+<span class="comment"># 5. 重启生效</span>
+hdc shell reboot
+</pre>
+
+<h4>部署路径速查表</h4>
+<table>
+<tr><th>产物</th><th>设备路径</th></tr>
+<tr><td>OH 系统服务 <code>*.z.so</code></td><td><code>/system/lib64/platformsdk/</code></td></tr>
+<tr><td><code>framework.jar</code></td><td><code>/system/android/framework/</code></td></tr>
+<tr><td><code>oh-adapter-framework.jar</code></td><td><code>/system/android/framework/</code></td></tr>
+<tr><td>Android 原生库 <code>*.so</code></td><td><code>/system/android/lib64/</code></td></tr>
+<tr><td><code>appspawn-x</code></td><td><code>/system/bin/</code></td></tr>
+<tr><td><code>liboh_adapter_bridge.z.so</code></td><td><code>/system/lib64/</code></td></tr>
+<tr><td><code>libapk_installer.z.so</code></td><td><code>/system/lib64/</code></td></tr>
+<tr><td><code>appspawn_x.cfg</code></td><td><code>/system/etc/init/</code></td></tr>
+<tr><td><code>appspawn_x_sandbox.json</code></td><td><code>/system/etc/</code></td></tr>
+</table>
+
+<h4>从设备拉取文件</h4>
+<pre>
+<span class="comment"># 拉取单个文件</span>
+hdc file recv /system/lib64/platformsdk/libabilityms.z.so D:/code/adapter/out/device/
+
+<span class="comment"># 拉取设备上的配置文件</span>
+hdc file recv /system/etc/init/appspawn_x.cfg D:/code/adapter/out/device/
+</pre>
+
+<h3 id="ch3-3">3.3 日志与调试</h3>
+
+<pre>
+<span class="comment"># 实时查看全部日志</span>
+hdc hilog
+
+<span class="comment"># 按 tag 过滤 adapter 相关日志</span>
+hdc hilog | grep -E "OH_AMAdapter|OH_ATMAdapter|OH_WMAdapter|OH_WSAdapter"
+
+<span class="comment"># 按 tag 过滤 ability manager 日志</span>
+hdc hilog | grep -i "AbilityManager"
+
+<span class="comment"># 按 tag 过滤 appspawn-x 日志</span>
+hdc hilog | grep "appspawn-x"
+
+<span class="comment"># 清除日志缓冲区（重新开始抓取前）</span>
+hdc shell hilog -r
+
+<span class="comment"># 保存日志到本地文件</span>
+hdc hilog > D:/code/adapter/out/hilog_$(date +%Y%m%d_%H%M%S).txt
+
+<span class="comment"># 查看内核日志</span>
+hdc shell dmesg
+
+<span class="comment"># 抓取 crash 日志</span>
+hdc shell "cat /data/log/faultlog/faultlogger/cppcrash-*" > D:/code/adapter/out/crash.log
+
+<span class="comment"># 抓取 hilog 持久化日志</span>
+hdc file recv /data/log/hilog/ D:/code/adapter/out/hilog_persist/
+</pre>
+
+<h3 id="ch3-4">3.4 脚本化部署</h3>
+
+<div class="info">
+<code>deploy.sh</code> 位于 ECS 服务器 <code>~/adapter/build/deploy.sh</code>。<br>
+如果在本机直接使用，需先将编译产物下载到本地 <code>out/</code> 目录。
+</div>
+
+<pre>
+<span class="comment"># 检查设备连接与部署状态</span>
+bash build/deploy.sh --target=check
+
+<span class="comment"># 部署全部组件</span>
+bash build/deploy.sh --target=all --reboot
+
+<span class="comment"># 仅部署 OH 系统服务</span>
+bash build/deploy.sh --target=oh-services
+
+<span class="comment"># 仅部署 Android 运行时</span>
+bash build/deploy.sh --target=android-rt
+
+<span class="comment"># 仅部署 adapter 层</span>
+bash build/deploy.sh --target=adapter --reboot
+</pre>
+
+<h3 id="ch3-5">3.5 设备信息查询</h3>
+
+<pre>
+<span class="comment"># 操作系统版本</span>
+hdc shell param get const.ohos.fullname
+
+<span class="comment"># API 版本</span>
+hdc shell param get const.ohos.apiversion
+
+<span class="comment"># 设备型号</span>
+hdc shell param get const.product.model
+
+<span class="comment"># 查看 adapter 是否启用</span>
+hdc shell param get persist.oh.adapter.enabled
+
+<span class="comment"># 查看 appspawn-x 进程状态</span>
+hdc shell pidof appspawn-x
+
+<span class="comment"># 查看系统服务进程</span>
+hdc shell pidof ability_manager_service
+hdc shell pidof window_manager_service
+hdc shell pidof bundle_manager_service
+
+<span class="comment"># 查看文件是否存在及大小</span>
+hdc shell ls -la /system/lib64/platformsdk/libabilityms.z.so
+
+<span class="comment"># 查看磁盘使用</span>
+hdc shell df -h
+
+<span class="comment"># 查看 CPU / 内存信息</span>
+hdc shell cat /proc/cpuinfo | head -20
+hdc shell cat /proc/meminfo | head -10
+
+<span class="comment"># 杀掉系统服务（替换 .so 前）</span>
+hdc shell "kill -9 $(pidof ability_manager_service)"
+hdc shell "kill -9 $(pidof window_manager_service)"
+hdc shell "kill -9 $(pidof bundle_manager_service)"
+</pre>
+
+<!-- ==================== 第4章 ==================== -->
+<h2 id="ch4">4. 本机 ↔ GitHub</h2>
+
+<div class="info">
+<b>仓库：</b><code>https://github.com/AlexYang-AgentCode/AI-Core-Team-Project</code><br>
+<b>分支：</b><code>Iceberg-Chen-v1.0</code><br>
+<b>映射：</b>本地 <code>D:\code\adapter/</code> → 仓库 <code>m_HanBingChen/</code>
+</div>
+
+<div class="warn">
+<b>注意：</b>该仓库中其他目录包含 Windows 不支持的文件路径名，无法直接 clone/checkout。<br>
+使用 git plumbing 命令（无需 checkout）推送文件。
+</div>
+
+<h3 id="ch4-1">4.1 基础同步</h3>
+
+<pre>
+<span class="comment"># 查看远程分支状态</span>
+git ls-remote https://github.com/AlexYang-AgentCode/AI-Core-Team-Project.git Iceberg-Chen-v1.0
+</pre>
+
+<h3 id="ch4-2">4.2 Plumbing 方式推送（免 clone）</h3>
+
+<p>使用 git plumbing 命令直接构建 tree 并推送，避免 checkout 导致的 Windows 路径问题：</p>
+
+<pre>
+<span class="comment"># ===== 配置 =====</span>
+REPO="https://github.com/AlexYang-AgentCode/AI-Core-Team-Project.git"
+BRANCH="Iceberg-Chen-v1.0"
+TARGET_DIR="m_HanBingChen/doc"   <span class="comment"># 仓库内目标路径</span>
+SOURCE_DIR="/d/code/adapter/doc" <span class="comment"># 本地源目录</span>
+
+<span class="comment"># ===== 1. 初始化临时仓库，浅拉取远程 HEAD =====</span>
+TMPDIR=$(mktemp -d /tmp/gh_sync_XXXXXX)
+cd "$TMPDIR"
+git init && git remote add origin $REPO
+git config user.email "iceberg@adapter.dev"
+git config user.name "Iceberg Chen"
+git fetch origin $BRANCH --depth=1
+PARENT=$(git rev-parse FETCH_HEAD)
+
+<span class="comment"># ===== 2. 为所有文件创建 blob 对象 =====</span>
+TREE_INPUT=""
+for f in $SOURCE_DIR/*.html $SOURCE_DIR/*.txt; do
+    name=$(basename "$f")
+    blob=$(git hash-object -w "$f")
+    TREE_INPUT="${TREE_INPUT}100644 blob ${blob}\t${name}\n"
+done
+DOC_TREE=$(printf "$TREE_INPUT" | git mktree)
+
+<span class="comment"># ===== 3. 构建目录层级（合并到现有 repo tree） =====</span>
+PARENT_TREE=$(git cat-file -p $PARENT | head -1 | awk '{print $2}')
+M_SHA=$(git ls-tree $PARENT_TREE | grep "m_HanBingChen" | awk '{print $3}')
+NEW_M=$( \
+    (git ls-tree "$M_SHA" | grep -v "	doc$"; \
+     echo "040000 tree $DOC_TREE	doc") | \
+    sort -t$'\t' -k2 | git mktree \
+)
+NEW_ROOT=$( \
+    (git ls-tree "$PARENT_TREE" | grep -v "	m_HanBingChen$"; \
+     echo "040000 tree $NEW_M	m_HanBingChen") | \
+    sort -t$'\t' -k2 | git mktree \
+)
+
+<span class="comment"># ===== 4. 创建 commit 并推送 =====</span>
+COMMIT=$(echo "Sync docs" | git commit-tree "$NEW_ROOT" -p "$PARENT")
+git push origin "$COMMIT":refs/heads/$BRANCH
+
+<span class="comment"># ===== 5. 清理 =====</span>
+rm -rf "$TMPDIR"
+</pre>
+
+<div class="note">
+<b>提示：</b>修改 <code>TARGET_DIR</code> 和 <code>SOURCE_DIR</code> 可同步不同目录（如 <code>framework/</code>）。<br>
+认证通过 Windows Credential Manager 自动处理（<code>credential.helper=manager</code>）。
+</div>
+
+<!-- ==================== 附录 ==================== -->
+<h2 id="appendix">附录：快速参考卡片</h2>
+
+<h3>常用操作 → 命令速查</h3>
+
+<table>
+<tr><th>场景</th><th>命令</th></tr>
+<tr>
+    <td>检查设备是否连接</td>
+    <td><code>hdc list targets</code></td>
+</tr>
+<tr>
+    <td>hdc 连不上，重启服务</td>
+    <td><code>hdc kill && hdc start && hdc list targets</code></td>
+</tr>
+<tr>
+    <td>登录 ECS</td>
+    <td><code>ssh oh-build</code></td>
+</tr>
+<tr>
+    <td>ECS 上编译 OH 服务</td>
+    <td><code>cd ~/adapter && bash build/oh_build.sh</code></td>
+</tr>
+<tr>
+    <td>ECS → 本机拉产物</td>
+    <td><code>scp -r oh-build:~/adapter/out/ D:/code/adapter/out/</code></td>
+</tr>
+<tr>
+    <td>本机 → 设备推 .so</td>
+    <td><code>hdc file send local.so /system/lib64/platformsdk/xxx.z.so</code></td>
+</tr>
+<tr>
+    <td>设备实时日志</td>
+    <td><code>hdc hilog</code></td>
+</tr>
+<tr>
+    <td>adapter 日志过滤</td>
+    <td><code>hdc hilog | grep OH_AMAdapter</code></td>
+</tr>
+<tr>
+    <td>设备 crash 日志</td>
+    <td><code>hdc shell "cat /data/log/faultlog/faultlogger/cppcrash-*"</code></td>
+</tr>
+<tr>
+    <td>部署全部 + 重启</td>
+    <td><code>bash build/deploy.sh --target=all --reboot</code></td>
+</tr>
+<tr>
+    <td>同步 doc 到 GitHub</td>
+    <td>见 <a href="#ch4-2">4.2 节</a> plumbing 脚本</td>
+</tr>
+</table>
+
+<p style="text-align: center; color: #999; margin-top: 40px; font-size: 0.85em;">
+— 文档生成日期: 2026-03-23 —
+</p>
+
+</body>
+</html>

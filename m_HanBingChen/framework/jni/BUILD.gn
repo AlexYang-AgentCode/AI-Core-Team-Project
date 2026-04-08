@@ -1,0 +1,128 @@
+# BUILD.gn for oh_adapter_bridge — core JNI bridge library
+#
+# This library contains all JNI native methods for the adapter layer,
+# bridging Android Framework Java calls to OH system services via OH IPC.
+#
+# Previously defined as cc_library_shared in Android.bp, but migrated to
+# OH BUILD.gn because:
+#   1. It links against OH IPC libraries (ipc_core, samgr_proxy) which are
+#      only available in the OH build environment
+#   2. It must be compiled with OH toolchain (clang + musl libc) to run
+#      on the OH system — AOSP Soong produces bionic-linked binaries
+#   3. The AOSP Android.bp had OH deps commented out as a workaround;
+#      BUILD.gn resolves this properly
+#
+# Android.bp now only builds platform-independent artifacts (Java/APK).
+
+import("//build/ohos.gni")
+
+config("oh_adapter_bridge_config") {
+  include_dirs = [
+    "../core/jni",
+    "../activity/jni",
+    "../window/jni",
+    "../surface/jni",
+    "../broadcast/jni",
+    "../contentprovider/jni",
+    "../package-manager/jni",
+    # Android runtime headers (from cross-compiled AOSP)
+    "//third_party/aosp/libnativehelper/include_jni",
+    "//third_party/aosp/frameworks/base/core/jni/include",
+    "//third_party/aosp/system/core/libutils/include",
+    "//third_party/aosp/system/core/liblog/include",
+    "//third_party/aosp/system/core/libcutils/include",
+    # OH system service headers
+    "//foundation/ability/ability_runtime/interfaces/inner_api/ability_manager/include",
+    "//foundation/ability/ability_runtime/interfaces/inner_api/app_manager/include",
+    "//foundation/window/window_manager/interfaces/innerkits/wm",
+    "//foundation/graphic/graphic_2d/rosen/modules/render_service_client/core",
+    "//foundation/graphic/graphic_surface/interfaces/inner_api/surface",
+    "//foundation/communication/ipc/interfaces/innerkits/ipc_core/include",
+    "//foundation/distributeddatamgr/datamgr_service/interfaces/inner_api/datashare/include",
+    "//foundation/bundlemanager/bundle_framework/interfaces/inner_api/appexecfwk_base/include",
+  ]
+
+  cflags_cc = [
+    "-std=c++17",
+    "-Wall",
+    "-Werror",
+    "-fPIC",
+  ]
+
+  defines = [
+    "OH_ADAPTER_BRIDGE",
+    "LOG_TAG=\"OH_AdapterBridge\"",
+  ]
+}
+
+ohos_shared_library("oh_adapter_bridge") {
+  sources = [
+    # core: JNI entry point, JavaVM management, callback dispatch
+    "../core/jni/adapter_bridge.cpp",
+    "../core/jni/oh_callback_handler.cpp",
+
+    # activity: AMS/ATMS bridges, lifecycle, Intent/Want conversion
+    "../activity/jni/oh_ability_manager_client.cpp",
+    "../activity/jni/oh_app_mgr_client.cpp",
+    "../activity/jni/app_scheduler_adapter.cpp",
+    "../activity/jni/ability_scheduler_adapter.cpp",
+    "../activity/jni/ability_connection_adapter.cpp",
+    "../activity/jni/intent_want_converter.cpp",
+    "../activity/jni/lifecycle_state_mapper.cpp",
+
+    # window: WMS/WindowSession bridges, input event bridging
+    "../window/jni/oh_window_manager_client.cpp",
+    "../window/jni/oh_input_bridge.cpp",
+    "../window/jni/window_callback_adapter.cpp",
+    "../window/jni/session_stage_adapter.cpp",
+    "../window/jni/window_manager_agent_adapter.cpp",
+
+    # surface: RSSurfaceNode + IGraphicBufferProducer bridging
+    "../surface/jni/oh_surface_bridge.cpp",
+    "../surface/jni/oh_graphic_buffer_producer.cpp",
+
+    # broadcast: CommonEvent / BroadcastReceiver bridging
+    "../broadcast/jni/oh_common_event_client.cpp",
+    "../broadcast/jni/common_event_subscriber_adapter.cpp",
+
+    # contentprovider: DataShare / ContentProvider bridging
+    "../contentprovider/jni/oh_datashare_client.cpp",
+
+    # package-manager: BMS client (PackageManager queries)
+    "../package-manager/jni/oh_bundle_mgr_client.cpp",
+  ]
+
+  configs = [ ":oh_adapter_bridge_config" ]
+
+  # OH system dependencies
+  external_deps = [
+    "hilog:libhilog",
+    "c_utils:utils",
+    "ipc:ipc_core",
+    "samgr:samgr_proxy",
+    "ability_runtime:ability_manager",
+    "ability_runtime:app_manager",
+    "window_manager:libwm",
+    "graphic_2d:librender_service_client",
+    "graphic_surface:surface",
+    "common_event_service:cesfwk_innerkits",
+    "data_share:datashare_consumer",
+    "bundle_framework:appexecfwk_base",
+    "bundle_framework:appexecfwk_core",
+  ]
+
+  # Android runtime libraries (cross-compiled for OH)
+  deps = [
+    "//third_party/aosp/libnativehelper:libnativehelper",
+  ]
+
+  ldflags = [ "-ldl" ]
+
+  output_name = "oh_adapter_bridge"
+  install_enable = true
+  install_images = [ "system" ]
+  module_install_dir = "lib64"
+
+  part_name = "oh_adapter"
+  subsystem_name = "oh_adapter"
+}

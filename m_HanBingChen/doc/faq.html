@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Android-OH 适配项目 FAQ — 常见问题与解决方案</title>
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-dark: #0d47a1;
+    --accent: #e8710a;
+    --bg: #fafafa;
+    --card-bg: #fff;
+    --text: #333;
+    --text-light: #666;
+    --border: #e0e0e0;
+    --code-bg: #f5f5f5;
+    --high: #c62828;
+    --medium: #ef6c00;
+    --low: #2e7d32;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', 'Microsoft YaHei', Tahoma, sans-serif; background: var(--bg); color: var(--text); line-height: 1.8; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 20px 30px; }
+  h1 { color: var(--primary-dark); font-size: 1.9em; border-bottom: 3px solid var(--primary); padding-bottom: 12px; margin: 30px 0 20px; background: linear-gradient(90deg, #e3f2fd, transparent); padding: 10px 16px; }
+  h2 { color: var(--primary); font-size: 1.4em; margin: 28px 0 14px; border-left: 4px solid var(--primary); padding-left: 12px; background: linear-gradient(90deg, #f0f7ff, transparent); padding: 8px 12px; }
+  h3 { color: var(--text); font-size: 1.1em; margin: 18px 0 10px; }
+  h4 { color: #5c6bc0; margin: 14px 0 8px; }
+  p { margin: 8px 0; }
+  ul, ol { margin: 8px 0 8px 24px; }
+  li { margin: 4px 0; }
+  .header { background: linear-gradient(135deg, #1565c0, #00695c); color: white; padding: 40px 30px; margin: -20px -30px 30px; }
+  .header h1 { color: white; border-bottom-color: rgba(255,255,255,0.3); background: none; }
+  .header p { color: rgba(255,255,255,0.9); font-size: 1.05em; }
+  .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; margin: 16px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.92em; }
+  th { background: var(--primary); color: white; padding: 10px 12px; text-align: left; }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:hover td { background: #f0f7ff; }
+  code { background: var(--code-bg); padding: 2px 6px; border-radius: 3px; font-family: 'Cascadia Code', Consolas, monospace; font-size: 0.9em; }
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px; padding: 16px; overflow-x: auto; font-size: 0.88em; line-height: 1.5; margin: 12px 0; }
+  pre code { background: none; padding: 0; }
+  .toc { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; margin: 20px 0; }
+  .toc ul { list-style: none; padding-left: 0; }
+  .toc li { padding: 3px 0; }
+  .toc a { color: var(--primary); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .toc .sub { padding-left: 24px; }
+  .toc .sub2 { padding-left: 48px; }
+  .note { background: #fff3e0; border-left: 4px solid var(--accent); padding: 12px 16px; margin: 12px 0; border-radius: 0 4px 4px 0; }
+  .warn { background: #fce4ec; border-left: 4px solid var(--high); padding: 12px 16px; margin: 12px 0; border-radius: 0 4px 4px 0; }
+  .info { background: #e3f2fd; border-left: 4px solid #1e88e5; padding: 12px 16px; margin: 16px 0; border-radius: 0 4px 4px 0; }
+  .ok { background: #e8f5e9; border-left: 4px solid var(--low); padding: 12px 16px; margin: 12px 0; border-radius: 0 4px 4px 0; }
+  .faq-item { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; margin: 16px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .faq-item h3 { color: var(--high); margin-top: 0; }
+  .faq-item .solution h4 { color: var(--low); }
+  .faq-item .error { background: #ffebee; border: 1px solid #ef9a9a; border-radius: 4px; padding: 8px 12px; margin: 8px 0; font-family: 'Cascadia Code', Consolas, monospace; font-size: 0.88em; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.8em; font-weight: 600; color: white; margin-right: 4px; }
+  .tag-gn { background: #7b1fa2; }
+  .tag-ninja { background: #c62828; }
+  .tag-aosp { background: #2e7d32; }
+  .tag-deploy { background: #1565c0; }
+  .tag-debug { background: #ef6c00; }
+  .tag-resolved { background: #4caf50; }
+  .tag-pending { background: #ff9800; }
+  footer { margin-top: 40px; padding: 20px 0; border-top: 1px solid var(--border); color: var(--text-light); font-size: 0.85em; text-align: center; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+  <h1>Android-OH 适配项目 FAQ</h1>
+  <p>常见问题与解决方案汇总 — 持续更新</p>
+  <p>最后更新：2026-03-23</p>
+</div>
+
+<!-- ==================== 目录 ==================== -->
+<div class="toc">
+  <h2 style="margin-top:0; background:none;">目录</h2>
+  <ul>
+    <li><a href="#ch1">1. OH 编译问题（GN 阶段）</a></li>
+    <li class="sub"><a href="#q1-1">Q1.1 Missing SDK Components</a></li>
+    <li class="sub"><a href="#q1-2">Q1.2 Missing ace_ets2bundle Component</a></li>
+    <li class="sub"><a href="#q1-3">Q1.3 CFI Sanitizer Assertion Failure</a></li>
+    <li class="sub"><a href="#q1-4">Q1.4 turbojpeg_static Visibility Error</a></li>
+    <li class="sub"><a href="#q1-5">Q1.5 graphic_utils_lite Not Found</a></li>
+    <li class="sub"><a href="#q1-6">Q1.6 Missing Rust Crate Components</a></li>
+    <li class="sub"><a href="#q1-7">Q1.7 autotools Not Installed</a></li>
+    <li class="sub"><a href="#q1-8">Q1.8 Missing Python pyyaml</a></li>
+
+    <li><a href="#ch2">2. OH 编译问题（Ninja 阶段）</a></li>
+    <li class="sub"><a href="#q2-1">Q2.1 musl syscall.h 缺少 SYS_* 别名</a></li>
+    <li class="sub"><a href="#q2-2">Q2.2 Unknown Build Target</a></li>
+
+    <li><a href="#ch3">3. AOSP / Android 运行时编译问题</a></li>
+    <li class="sub"><a href="#q3-1">Q3.1 ABI 不兼容：Bionic vs musl</a></li>
+    <li class="sub"><a href="#q3-2">Q3.2 AOSP framework.jar 部分同步依赖问题</a></li>
+    <li class="sub"><a href="#q3-3">Q3.3 Missing Module Stubs</a></li>
+    <li class="sub"><a href="#q3-4">Q3.4 ART/libart.so 交叉编译缺头文件与宏冲突</a></li>
+    <li class="sub"><a href="#q3-5">Q3.5 Missing AOSP Repositories</a></li>
+    <li class="sub"><a href="#q3-6">Q3.6 libdexfile.so / libartbase.so 产物缺失</a></li>
+
+    <li><a href="#ch4">4. DAYU600 连接 / 烧录 / 部署问题</a></li>
+    <li class="sub"><a href="#q4-1">Q4.1 hdc 连接设备失败</a></li>
+    <li class="sub"><a href="#q4-2">Q4.2 /system 分区只读无法写入 / mount '/system' not in /proc/mounts</a></li>
+    <li class="sub"><a href="#q4-3">Q4.3 SELinux 权限拒绝</a></li>
+    <li class="sub"><a href="#q4-3b">Q4.3b hdc file send 绝对路径拼接错误</a></li>
+    <li class="sub"><a href="#q4-4">Q4.4 首次部署缺少系统文件</a></li>
+    <li class="sub"><a href="#q4-4b">Q4.4b 替换系统服务 .so 后设备 Panic（严重）</a></li>
+    <li class="sub"><a href="#q4-4c">Q4.4c cp 备份文件报 Read-only file system</a></li>
+    <li class="sub"><a href="#q4-4d">Q4.4d 部署时 .so 文件路径不存在</a></li>
+    <li class="sub"><a href="#q4-5">Q4.5 Dalvik Cache 冲突</a></li>
+
+    <li><a href="#ch5">5. 开发调试问题</a></li>
+    <li class="sub"><a href="#q5-1">Q5.1 appspawn-x 进程未启动</a></li>
+    <li class="sub"><a href="#q5-2">Q5.2 Native Library 加载失败</a></li>
+    <li class="sub"><a href="#q5-3">Q5.3 沙箱挂载失败</a></li>
+    <li class="sub"><a href="#q5-4">Q5.4 编译隔离违规</a></li>
+
+    <li><a href="#ch6">6. 附录：关键路径与编译状态速查</a></li>
+  </ul>
+</div>
+
+<!-- ==================== 第1章 ==================== -->
+<h1 id="ch1">1. OH 编译问题（GN 阶段）</h1>
+
+<div class="info">
+  <strong>适用环境：</strong>云服务器 <code>ssh oh-build</code>（Ubuntu 20.04），OH 6.1-Release，<code>dayu210</code> 构建目标。
+</div>
+
+<!-- Q1.1 -->
+<div class="faq-item" id="q1-1">
+  <h3><span class="tag tag-gn">GN</span><span class="tag tag-resolved">已解决</span> Q1.1 Missing SDK Components</h3>
+  <div class="error">ERROR: OHOS component : (sdk) not found</div>
+  <p><strong>原因：</strong>GN 配置阶段引用了 SDK 相关组件，但 <code>dayu210</code> 产品配置中未包含 SDK 构建。</p>
+  <div class="solution">
+    <h4>解决方案</h4>
+    <p>应用补丁 <code>build/oh_build_patches/ets2abc_config.gni.patch</code>：</p>
+    <ul>
+      <li>将 <code>ohos_ets_api_deps</code>、<code>ohos_ets_arkts_deps</code>、<code>ohos_ets_kits_deps</code> 设为空字符串</li>
+      <li>注释掉 <code>external_deps</code> 中的 SDK 引用</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Q1.2 -->
+<div class="faq-item" id="q1-2">
+  <h3><span class="tag tag-gn">GN</span><span class="tag tag-resolved">已解决</span> Q1.2 Missing ace_ets2bundle Component</h3>
+  <div class="error">ERROR: OHOS component : (ace_ets2bundle) not found</div>
+  <p><strong>原因：</strong>HAP 编译模板中引用了 <code>ace_ets2bundle</code> 和 <code>ace_js2bundle</code>，但这些组件不在构建目标中。</p>
+  <div class="solution">
+    <h4>解决方案</h4>
+    <p>应用补丁 <code>build/oh_build_patches/app_internal.gni.patch</code>，注释掉相关引用，改用静态路径。</p>
+  </div>
+</div>
+
+<!-- Q1.3 -->
+<div class="faq-item" id="q1-3">
+  <h3><span class="tag tag-gn">GN</span><span class="tag tag-resolved">已解决</span> Q1.3 CFI Sanitizer Assertion Failure</h3>
+  <div class="error">CFI sanitizer Assertion failed</div>
+  <p><strong>原因：</strong>部分测试模块未完整配置 sanitizer 检查。</p>
+  <div class="solution">
+    <h4>解决方案</h4>
+    <p>在构建命令中添加参数跳过 sanitizer 检查（不影响系统服务库功能）：</p>
+    <pre><code>./build.sh --product-name dayu210 --ccache --gn-args allow_sanitize_debug=true</code></pre>
+  </div>
+</div>
+
+<!-- Q1.4 -->
+<div class="faq-item" id="q1-4">
+  <h3><span class="tag tag-gn">GN</span><span class="tag tag-resolved">已解决</span> Q1.4 turbojpeg_static Visibility Error</h3>
+  <div class="error">camera_pipeline_core dependency on turbojpeg_static is rejected due to visibility restrictions</div>
+  <p><strong>原因：</strong><code>turbojpeg_static</code> 的 <code>visibility</code> 列表中未包含 <code>camera_pipeline_core</code>。</p>
+  <div class="solution">
+    <h4>解决方案</h4>
+    <p>应用补丁 <code>build/oh_build_patches/libjpeg_turbo_BUILD.gn.patch</code>，将 <code>camera_pipeline_core</code> 加入 visibility 列表。</p>
+  </div>
+</div>
+
+<!-- Q1.5 -->
+<div class="faq-item" id="q1-5">
+  <h3><span class="tag tag-gn">GN</span><span class="tag tag-resolved">已解决</span> Q1.5 graphic_utils_lite Not Found</h3>
+  <div class="error">graphic_utils_lite not found</div>
+  <p><strong>原因：</strong>该组件仅适用于 lite 系统，standard 系统中不存在。</p>
+  <div class="solution">
+    <h4>解决方案</h4>
+    <p>应用补丁 <code>build/oh_build_patches/ui_lite_updater_BUILD.gn.patch</code>，注释掉 <code>graphic_utils_lite:utils_lite</code> 依赖。</p>
+  </div>
+</div>
+
+<!-- Q1.6 -->
+<div class="faq-item" id="q1-6">
+  <h3><span class="tag tag-gn">GN</span><span class="tag tag-resolved">已解决</span> Q1.6 Missing Rust Crate Components</h3>
+  <div class="error">rust_libc not found</div>
+  <p><strong>原因：</strong>产品配置中缺少 Rust crate 组件声明。</p>
+  <div class="solution">
+    <h4>解决方案</h4>
+    <p>在 <code>dayu210_config.json</code> 产品配置中添加缺失的 Rust crate 组件。参见 <code>build/oh_build_patches/dayu210_config.json</code>。</p>
+  </div>
+</div>
+
+<!-- Q1.7 -->
+<div class="faq-item" id="q1-7">
+  <h3><span class="tag tag-gn">GN</span><span class="tag tag-resolved">已解决</span> Q1.7 autotools Not Installed</h3>
+  <div class="error">libnl install.sh fails due to missing autotools</div>
+  <p><strong>原因：</strong>构建服务器缺少 autotools 工具链。</p>
+  <div class="solution">
+    <h4>解决方案</h4>
+    <pre><code>apt-get install -y autoconf automake libtool</code></pre>
+    <p>参见 <code>build/config.sh</code> 第 158-160 行。</p>
+  </div>
+</div>
+
+<!-- Q1.8 -->
+<div class="faq-item" id="q1-8">
+  <h3><span class="tag tag-gn">GN</span><span class="tag tag-resolved">已解决</span> Q1.8 Missing Python pyyaml</h3>
+  <div class="error">Python missing pyyaml module during build configuration</div>
+  <p><strong>原因：</strong>OH 构建环境的 Python 缺少 <code>pyyaml</code> 模块。</p>
+  <div class="solution">
+    <h4>解决方案</h4>
+    <pre><code>python3 -m pip install pyyaml</code></pre>
+    <p>参见 <code>build/config.sh</code> 第 150-153 行。</p>
+  </div>
+</div>
+
+<!-- ==================== 第2章 ==================== -->
+<h1 id="ch2">2. OH 编译问题（Ninja 阶段）</h1>
+
+<!-- Q2.1 -->
+<div class="faq-item" id="q2-1">
+  <h3><span class="tag tag-ninja">Ninja</span><span class="tag tag-resolved">已解决</span> Q2.1 musl syscall.h 缺少 SYS_* 别名</h3>
+  <div class="error">SYS_futex_time64 undefined</div>
+  <p><strong>原因：</strong>OH 的 musl 生成的 <code>bits/syscall.h</code> 仅包含 <code>__NR_*</code> 定义，缺少 <code>SYS_*</code> 别名。当 <code>SYS_futex</code> 未定义时，musl 回退机制尝试使用未定义的 <code>SYS_futex_time64</code>，导致编译失败。</p>
+  <div class="solution">
+    <h4>解决方案</h4>
+    <ol>
+      <li>运行 GN 后、Ninja 前，执行修复脚本 <code>build/oh_build_patches/musl_syscall_fix.sh</code></li>
+      <li>脚本用 <code>sed</code> 从 <code>__NR_*</code> 生成 <code>SYS_*</code> 别名，追加到 <code>out/rk3588/obj/.../include/bits/syscall.h</code></li>
+      <li><code>oh_build.sh</code> 会在检测到此错误时自动执行</li>
+    </ol>
+  </div>
+</div>
+
+<!-- Q2.2 -->
+<div class="faq-item" id="q2-2">
+  <h3><span class="tag tag-ninja">Ninja</span><span class="tag tag-resolved">已解决</span> Q2.2 Unknown Build Target</h3>
+  <div class="error">ninja: unknown target 'appmgr'</div>
+  <p><strong>原因：</strong>使用了错误的构建目标名称。</p>
+  <div class="solution">
+    <h4>解决方案</h4>
+    <p>使用正确的目标名：</p>
+    <table>
+      <tr><th>错误名称</th><th>正确目标名</th><th>产物</th></tr>
+      <tr><td><code>appmgr</code></td><td><code>libappms</code></td><td><code>libappms.z.so</code></td></tr>
+      <tr><td>—</td><td><code>abilityms</code></td><td><code>libabilityms.z.so</code></td></tr>
+      <tr><td>—</td><td><code>scene_session_manager</code></td><td><code>libscene_session_manager.z.so</code></td></tr>
+      <tr><td>—</td><td><code>scene_session</code></td><td><code>libscene_session.z.so</code></td></tr>
+      <tr><td>—</td><td><code>libbms</code></td><td><code>libbms.z.so</code></td></tr>
+    </table>
+    <p>参见 <code>doc/build_analysis.html</code> 第 8.2 节。</p>
+  </div>
+</div>
+
+<!-- ==================== 第3章 ==================== -->
+<h1 id="ch3">3. AOSP / Android 运行时编译问题</h1>
+
+<!-- Q3.1 -->
+<div class="faq-item" id="q3-1">
+  <h3><span class="tag tag-aosp">AOSP</span><span class="tag tag-resolved">已解决</span> Q3.1 ABI 不兼容：Bionic vs musl</h3>
+  <p><strong>现象：</strong>AOSP Soong 编译出的 native .so 无法在 OH 系统上运行。</p>
+  <p><strong>原因：</strong>AOSP 使用 Android Bionic libc，OH 使用 musl libc。两套 C 运行时在 TLS、pthread、malloc 等方面的实现完全不同，二进制 ABI 不兼容。</p>
+  <div class="solution">
+    <h4>解决方案</h4>
+    <p>采用分离编译策略：</p>
+    <ul>
+      <li><strong>Java / DEX bytecode</strong>：由 AOSP Soong 编译（平台无关）</li>
+      <li><strong>Native C++ 代码</strong>：由 OH Clang 使用 <code>--target=aarch64-linux-ohos</code> 交叉编译，链接 musl libc</li>
+    </ul>
+    <p>参见 <code>doc/build_analysis.html</code> 第 1.2 节。</p>
+  </div>
+</div>
+
+<!-- Q3.2 -->
+<div class="faq-item" id="q3-2">
+  <h3><span class="tag tag-aosp">AOSP</span><span class="tag tag-resolved">已解决</span> Q3.2 AOSP framework.jar 部分同步依赖问题</h3>
+  <p><strong>现象：</strong>部分同步 AOSP 源码后，许多模块因未声明依赖而编译失败。</p>
+  <div class="solution">
+    <h4>解决方案</h4>
+    <ol>
+      <li>Ninja 阶段使用 <code>ALLOW_MISSING_DEPENDENCIES=true</code>（注意：不能在 Soong 阶段使用）</li>
+      <li>应用 <code>build/aosp_build_patches/</code> 下的 17 个补丁文件</li>
+      <li>禁用 1309 个测试用 <code>Android.bp</code>（列表见 <code>disabled_bp_files.txt</code>）</li>
+      <li>向 <code>framework-minus-apex-defaults</code> 添加 23 个 module stubs</li>
+    </ol>
+    <p><strong>结果：</strong>framework.jar 编译成功（39 MB）。</p>
+    <pre><code>source build/envsetup.sh
+lunch oh_adapter-eng
+export ALLOW_MISSING_DEPENDENCIES=true
+export BUILD_BROKEN_DISABLE_BAZEL=1
+m framework-minus-apex -j16</code></pre>
+  </div>
+</div>
+
+<!-- Q3.3 -->
+<div class="faq-item" id="q3-3">
+  <h3><span class="tag tag-aosp">AOSP</span><span class="tag tag-resolved">已解决</span> Q3.3 Missing Module Stubs</h3>
+  <p><strong>现象：</strong>各种模块因缺少 stubs 而构建失败。</p>
+  <div class="solution">
+    <h4>解决方案</h4>
+    <p>为 updatable modules 添加 stubs 到 framework classpath。采用"渐进式同步"策略 — 从最小集合开始，按需根据错误信息同步模块。</p>
+  </div>
+</div>
+
+<!-- Q3.4 -->
+<div class="faq-item" id="q3-4">
+  <h3><span class="tag tag-aosp">AOSP</span><span class="tag tag-resolved">已解决</span> Q3.4 ART/libart.so 交叉编译缺头文件与宏冲突</h3>
+  <p><strong>现象：</strong>使用 OH Clang 交叉编译 libart.so 时出现大量头文件和宏定义冲突。</p>
+  <p>涉及的错误包括：</p>
+  <ul>
+    <li><code>nullptr_t</code> 在 musl <code>stddef.h</code> 中未定义</li>
+    <li><code>__promote</code> 模板缺失（libcxx-ohos 的 <code>cmath</code> 需要）</li>
+    <li><code>signbit</code>/<code>isfinite</code>/<code>isinf</code>/<code>isnan</code> 宏/函数冲突</li>
+    <li><code>using ::abs</code> 在 <code>cmath</code> 和 <code>cstdlib</code> 间命名冲突</li>
+    <li>缺少 kernel 5.10 userfaultfd 常量（<code>UFFD_FEATURE_MINOR_SHMEM</code>、<code>UFFDIO_CONTINUE</code>）</li>
+    <li><code>asm_defines.h</code> 缺失（通常由 cpp-define-generator 生成）</li>
+    <li><code>statslog_art.h</code> 缺失（通常由 statsd proto 生成器生成）</li>
+  </ul>
+  <div class="solution">
+    <h4>解决方案（按问题逐一对应）</h4>
+    <table>
+      <tr><th>问题</th><th>修复方式</th></tr>
+      <tr><td>musl <code>stddef.h</code> 缺 <code>nullptr_t</code></td><td>补丁添加 <code>nullptr_t</code> typedef</td></tr>
+      <tr><td><code>__promote</code> 模板缺失</td><td>注入兼容头文件 <code>libcxx_compat.h</code></td></tr>
+      <tr><td>math 宏冲突</td><td><code>musl_math_compat.h</code>：用 <code>__builtin_*</code> inline 函数替换 musl 宏</td></tr>
+      <tr><td><code>using ::abs</code> 冲突</td><td>补丁注释掉 libcxx cmath 中冲突的 <code>using ::abs</code> 指令</td></tr>
+      <tr><td>userfaultfd 常量缺失</td><td><code>uffd_compat.h</code>：提供 kernel 5.10 的缺失常量</td></tr>
+      <tr><td><code>asm_defines.h</code> 缺失</td><td>创建 stub，填入 ARM64 ART 内部结构体偏移量</td></tr>
+      <tr><td><code>statslog_art.h</code> 缺失</td><td>自动生成 98 个 statsd 枚举常量的 stub；编译时跳过 <code>statsd.cc</code></td></tr>
+      <tr><td>nativeloader API 缺失</td><td>提供 <code>OpenNativeLibrary</code> 等声明的 stub</td></tr>
+      <tr><td>ARM64 汇编入口缺失</td><td>18 个 quick entrypoint 函数用 <code>brk #0</code> 占位</td></tr>
+      <tr><td>sigchain.h 冲突</td><td>确保 ART 的 <code>sigchain.h</code> 优先级高于 musl 的 OH <code>sigchain.h</code></td></tr>
+      <tr><td><code>posix_strerror_r.cpp</code> 编译失败</td><td>添加 <code>-D_POSIX_SOURCE</code> 编译标志</td></tr>
+    </table>
+    <p><strong>当前状态：</strong>libart.so 已编译 226/227 个文件（完成 99.6%）。</p>
+    <p>参见 <code>doc/build_analysis.html</code> 第 8.3 节。</p>
+  </div>
+</div>
+
+<!-- Q3.5 -->
+<div class="faq-item" id="q3-5">
+  <h3><span class="tag tag-aosp">AOSP</span><span class="tag tag-resolved">已解决</span> Q3.5 Missing AOSP Repositories</h3>
+  <p><strong>现象：</strong>交叉编译时缺少部分 AOSP 仓库源码。</p>
+  <div class="solution">
+    <h4>解决方案</h4>
+    <p>额外同步以下 AOSP 仓库：</p>
+    <ul>
+      <li><code>external/dlmalloc</code></li>
+      <li><code>external/cpu_features</code></li>
+      <li><code>system/unwinding</code></li>
+      <li><code>external/tinyxml2</code></li>
+    </ul>
+  </div>
+</div>
+
+<!-- Q3.6 -->
+<div class="faq-item" id="q3-6">
+  <h3><span class="tag tag-aosp">AOSP</span><span class="tag tag-pending">待解决</span> Q3.6 libdexfile.so / libartbase.so 产物缺失</h3>
+  <p><strong>现象：</strong>两个库编译通过，但最终产物未出现在 <code>~/adapter/out/native/</code> 目录。</p>
+  <p><strong>影响：</strong>可能影响运行时 Dex 文件处理。</p>
+  <div class="solution">
+    <h4>解决方案</h4>
+    <p>需要重新编译确认产物生成路径。待验证中。</p>
+  </div>
+</div>
+
+<!-- ==================== 第4章 ==================== -->
+<h1 id="ch4">4. DAYU600 连接 / 烧录 / 部署问题</h1>
+
+<div class="info">
+  <strong>设备信息：</strong>HH-SCDAYU600，SoC: Unisoc UMS9620，OS: OpenHarmony 6.1.0.19，Kernel: Linux 5.15.180 aarch64
+</div>
+
+<!-- Q4.1 -->
+<div class="faq-item" id="q4-1">
+  <h3><span class="tag tag-deploy">部署</span><span class="tag tag-resolved">已解决</span> Q4.1 hdc 连接设备失败</h3>
+  <p><strong>现象：</strong><code>hdc list targets</code> 无输出或连接超时。</p>
+  <div class="solution">
+    <h4>解决方案</h4>
+    <pre><code># 验证设备连接
+hdc list targets
+# 预期输出: 5bb5b1ae00000000000000000823012c
+
+# 验证 shell 访问
+hdc shell "uname -a"
+# 预期输出: Linux localhost 5.15.180 ... aarch64</code></pre>
+    <p><strong>错误变体：</strong>执行 <code>hdc shell</code>/<code>hdc hilog</code> 等命令时报错：</p>
+    <div class="error">[Fail]ExecuteCommand need connect-key? please confirm a device by help info</div>
+    <p><strong>原因：</strong>hdc 未检测到设备，或连接了多个设备但未指定目标。</p>
+    <p><strong>排查步骤：</strong></p>
+    <ol>
+      <li>运行 <code>hdc list targets</code> 查看已连接设备</li>
+      <li>如果列出<strong>多个设备</strong>，使用 <code>-t</code> 指定设备 ID：
+        <pre><code>hdc -t 5bb5b1ae00000000000000000823012c hilog</code></pre>
+      </li>
+      <li>如果<strong>无设备</strong>列出，尝试重启 hdc 服务：
+        <pre><code>hdc kill
+hdc start
+hdc list targets</code></pre>
+      </li>
+    </ol>
+    <p>如仍无法连接，检查：</p>
+    <ul>
+      <li>USB 线缆是否为数据线（非仅充电）</li>
+      <li>驱动是否正确安装</li>
+      <li>是否有其他 hdc 进程占用（如 DevEco Studio）</li>
+      <li>Windows 设备管理器中是否识别到 HDC 设备</li>
+    </ul>
+    <p>参见 <code>doc/deployment_design.html</code> 第 1.3 节。</p>
+  </div>
+</div>
+
+<!-- Q4.2 -->
+<div class="faq-item" id="q4-2">
+  <h3><span class="tag tag-deploy">部署</span><span class="tag tag-resolved">已解决</span> Q4.2 /system 分区只读无法写入</h3>
+  <div class="error">Permission denied (when pushing files to /system)</div>
+  <p><strong>原因：</strong><code>/system</code> 目录默认以只读模式挂载，需要 remount 为读写。</p>
+  <div class="solution">
+    <h4>解决方案</h4>
+    <p>每次部署前重新挂载根分区为读写模式：</p>
+    <pre><code>hdc shell mount -o rw,remount /</code></pre>
+    <div class="warn">
+      <strong>常见错误：</strong>执行 <code>mount -o rw,remount /system</code> 会报错：<br>
+      <code>mount: '/system' not in /proc/mounts</code><br><br>
+      <strong>原因：</strong>DAYU600（OH 6.1）上 <code>/system</code> 不是独立挂载点，而是根分区 <code>/</code> 的子目录。因此必须 remount 根分区 <code>/</code>，而非 <code>/system</code>。<br><br>
+      <strong>注意：</strong>每次重启设备后需重新执行此命令。
+    </div>
+  </div>
+</div>
+
+<!-- Q4.3 -->
+<div class="faq-item" id="q4-3">
+  <h3><span class="tag tag-deploy">部署</span><span class="tag tag-resolved">已解决</span> Q4.3 SELinux 权限拒绝</h3>
+  <p><strong>现象：</strong>SELinux 策略拒绝 appspawn-x 执行或文件访问。</p>
+  <div class="solution">
+    <h4>解决方案</h4>
+    <p><strong>调试阶段</strong>（临时方案）：</p>
+    <pre><code>hdc shell setenforce 0</code></pre>
+    <p><strong>生产环境</strong>（正式方案）：通过 OH 构建的 <code>sepolicy</code> 模块添加 SELinux 策略文件。</p>
+    <p>需要配置的安全标签：</p>
+    <table>
+      <tr><th>路径</th><th>SELinux Label</th></tr>
+      <tr><td><code>/system/bin/appspawn-x</code></td><td><code>u:object_r:appspawn_x_exec:s0</code></td></tr>
+      <tr><td><code>/system/android/**</code></td><td><code>u:object_r:android_runtime_file:s0</code></td></tr>
+      <tr><td><code>/dev/unix/socket/appspawn_x</code></td><td><code>u:object_r:appspawn_x_socket:s0</code></td></tr>
+    </table>
+    <div class="warn"><strong>警告：</strong>生产环境必须使用 enforcing 模式，不可长期使用 permissive。</div>
+  </div>
+</div>
+
+<!-- Q4.3b -->
+<div class="faq-item" id="q4-3b">
+  <h3><span class="tag tag-deploy">部署</span><span class="tag tag-resolved">已解决</span> Q4.3b hdc file send 绝对路径拼接错误</h3>
+  <div class="error">[Fail]Error opening file: no such file or directory, path:D:\code\adapter\out\D:/code/adapter/out/oh-services/...</div>
+  <p><strong>原因：</strong>在 Windows 上使用 <code>hdc file send</code> 时，如果本地路径使用正斜杠的绝对路径（如 <code>D:/code/...</code>），hdc 会将其误判为相对路径，拼接到当前工作目录后面，导致路径重复变为 <code>D:\code\adapter\out\D:/code/adapter/out/...</code>。</p>
+  <div class="solution">
+    <h4>解决方案</h4>
+    <p><strong>方案1（推荐）：使用相对路径</strong></p>
+    <pre><code># 先 cd 到项目根目录，再用相对路径
+cd /d/code/adapter
+hdc file send out/oh-services/ability/ability_runtime/libabilityms.z.so /system/lib64/platformsdk/libabilityms.z.so</code></pre>
+    <p><strong>方案2：使用 Windows 反斜杠绝对路径</strong></p>
+    <pre><code>hdc file send D:\code\adapter\out\oh-services\ability\ability_runtime\libabilityms.z.so /system/lib64/platformsdk/libabilityms.z.so</code></pre>
+    <div class="warn"><strong>注意：</strong>不要在 hdc 本地路径中使用正斜杠的绝对路径（如 <code>D:/code/...</code>），hdc 会将其当作相对路径处理。</div>
+  </div>
+</div>
+
+<!-- Q4.4 -->
+<div class="faq-item" id="q4-4">
+  <h3><span class="tag tag-deploy">部署</span><span class="tag tag-resolved">已解决</span> Q4.4 首次部署缺少系统文件导致启动异常</h3>
+  <p><strong>现象：</strong>部署步骤不完整时，设备可能无法启动或应用崩溃。</p>
+  <div class="solution">
+    <h4>解决方案</h4>
+    <p>严格按照完整的 10 步部署流程执行：</p>
+    <ol>
+      <li>验证 hdc 连接</li>
+      <li>Remount 文件系统</li>
+      <li>备份原始 OH 系统服务（.bak 文件）</li>
+      <li>部署带补丁的 OH 服务</li>
+      <li>创建 Android 运行时目录</li>
+      <li>部署 Android Framework JAR 文件</li>
+      <li>部署 ART 运行时 Native 库</li>
+      <li>部署适配层产物</li>
+      <li>创建数据目录并设置系统属性</li>
+      <li>重启并验证</li>
+    </ol>
+    <p>参见 <code>doc/deployment_design.html</code> 第 6.1 节。</p>
+  </div>
+</div>
+
+<!-- Q4.4b -->
+<div class="faq-item" id="q4-4b">
+  <h3><span class="tag tag-deploy">部署</span><span class="tag tag-fix">严重</span><span class="tag tag-resolved">已解决</span> Q4.4b 替换系统服务 .so 后设备 Panic</h3>
+  <p><strong>现象：</strong>使用 <code>hdc file send</code> 推送编译好的 <code>libabilityms.z.so</code> 到设备 <code>/system/lib64/platformsdk/</code> 后，设备立即 panic 重启。</p>
+  <p><strong>根本原因分析（2026-03-23 确认）：</strong></p>
+  <ol>
+    <li><strong>Mission 类内存布局被改变（致命）：</strong>补丁将 <code>Mission</code> 类的 <code>abilityRecord_</code>（单个 shared_ptr，16 bytes）改为 <code>abilityStack_</code>（vector，24 bytes）+ <code>multiAbilityMode_</code>（bool），导致 sizeof(Mission) 改变。设备上其他未替换的 .so 仍按旧布局访问 Mission 对象，所有字段偏移错位 → 访问非法内存 → panic。</li>
+    <li><strong>IPC 虚表偏移：</strong>补丁在 <code>IAbilityManager</code> 接口新增了 <code>StartAbilityInMission()</code> 虚函数，改变了虚函数表布局。未替换的客户端库按旧虚表调用会导致函数地址错位。</li>
+    <li><strong>未同步替换关联 .so：</strong>只替换了 <code>libabilityms.z.so</code>，但 <code>libmissionmanager.z.so</code>、<code>libscene_session_manager.z.so</code> 等关联库仍是旧版本，ABI 不兼容。</li>
+    <li><strong>热替换正在运行的服务：</strong>foundation 进程 crash 后被 init 重启，加载了新 .so 但依赖库仍是旧版 → 立即 crash → 反复重启 → panic。</li>
+    <li><strong>OH 版本差异：</strong>编译源码为 OH 6.1-Release，设备运行 OH 6.1.0.19 (Canary1)，两者可能存在 ABI 差异。</li>
+  </ol>
+  <div class="solution">
+    <h4>紧急恢复</h4>
+    <p>设备 panic 后会自动重启，趁 hdc 可连接时立即恢复：</p>
+    <pre><code># 等设备重启后连接
+hdc list targets
+
+# 挂载读写
+hdc shell mount -o rw,remount /
+
+# 恢复备份
+hdc shell cp /system/lib64/platformsdk/libabilityms.z.so.bak /system/lib64/platformsdk/libabilityms.z.so
+hdc shell reboot</code></pre>
+    <div class="warn"><strong>如果没有备份：</strong>需要从设备出厂镜像中提取原始文件，或重新烧录出厂固件。</div>
+
+    <h4>正确部署方式</h4>
+    <ol>
+      <li><strong>备份所有要替换的文件</strong>：
+        <pre><code>hdc shell mount -o rw,remount /
+hdc shell cp /system/lib64/platformsdk/libabilityms.z.so /system/lib64/platformsdk/libabilityms.z.so.bak
+hdc shell cp /system/lib64/libappms.z.so /system/lib64/libappms.z.so.bak</code></pre>
+      </li>
+      <li><strong>直接替换所有 .so（无需停止 foundation）</strong>：
+        <p>Linux 上覆盖文件会创建新 inode，正在运行的进程仍引用旧 inode，不会立即 crash。只需在重启前完成所有文件替换。</p>
+        <pre><code># 先确认各 .so 在设备上的实际路径
+hdc shell "find /system/lib64 -name 'libabilityms*' -o -name 'libappms*' -o -name 'libscene_session_manager*' -o -name 'libscene_session.z*' -o -name 'libbms*'"
+
+# 一次性替换所有相互依赖的 .so
+hdc file send libabilityms.z.so /system/lib64/platformsdk/libabilityms.z.so
+hdc file send libappms.z.so &lt;设备上的实际路径&gt;</code></pre>
+        <div class="warn"><strong>不要使用 <code>kill $(pidof foundation)</code> 停止服务！</strong><br>
+        foundation 是 OH 核心进程，init 守护进程监控它。kill 后 init 判定关键服务异常，会直接触发设备重启。<br><br>
+        如需停止服务，使用 begetctl 服务管理命令（不触发重启）：
+        <pre><code># 先查服务名
+hdc shell "begetctl list | grep -i foundation"
+
+# 停止服务（注意是 stop_service，不是 stop）
+hdc shell begetctl stop_service foundationserver</code></pre>
+        <strong>注意：</strong><code>begetctl</code> 的子命令是 <code>stop_service</code>，不是 <code>stop</code>。可用 <code>begetctl</code> 不带参数查看命令列表。
+        </div>
+      </li>
+      <li><strong>确认 OH 版本一致性</strong>：
+        <pre><code>hdc shell param get const.ohos.fullname</code></pre>
+        <p>确保编译源码版本与设备系统版本一致。</p>
+      </li>
+      <li><strong>重启生效</strong>：
+        <pre><code>hdc shell reboot</code></pre>
+      </li>
+    </ol>
+    <div class="warn"><strong>核心教训：</strong>如果补丁修改了类的内存布局（新增/删除/重排成员变量）或虚函数表（新增虚函数），必须同时替换所有引用该类的 .so，否则 ABI 不兼容必然导致 crash。</div>
+  </div>
+</div>
+
+<!-- Q4.4c -->
+<div class="faq-item" id="q4-4c">
+  <h3><span class="tag tag-deploy">部署</span><span class="tag tag-resolved">已解决</span> Q4.4c cp 备份文件报 Read-only file system</h3>
+  <div class="error">cp: /system/lib64/platformsdk/libabilityms.z.so.bak: Read-only file system</div>
+  <p><strong>原因：</strong>每次设备重启后，根分区会自动恢复为只读模式。执行任何写操作前必须先 remount。</p>
+  <div class="solution">
+    <h4>解决方案</h4>
+    <p>每次重启后、执行写操作前，先执行：</p>
+    <pre><code>hdc shell mount -o rw,remount /</code></pre>
+    <p>然后再执行 cp / file send 等写操作。参见 <a href="#q4-2">Q4.2</a>。</p>
+  </div>
+</div>
+
+<!-- Q4.4d -->
+<div class="faq-item" id="q4-4d">
+  <h3><span class="tag tag-deploy">部署</span><span class="tag tag-resolved">已解决</span> Q4.4d 部署时 .so 文件路径不存在</h3>
+  <div class="error">cp: bad '/system/lib64/platformsdk/libappms.z.so': No such file or directory</div>
+  <p><strong>原因：</strong>不同的系统服务 .so 可能存放在不同目录下。不能假设所有 .so 都在 <code>/system/lib64/platformsdk/</code>，实际路径可能是 <code>/system/lib64/</code>、<code>/system/lib64/module/</code> 或其他子目录。</p>
+  <div class="solution">
+    <h4>解决方案</h4>
+    <p><strong>部署前先在设备上搜索 .so 的实际路径：</strong></p>
+    <pre><code># 搜索指定 .so 文件的实际位置
+hdc shell "find /system/lib64 -name 'libappms*'"
+
+# 更广泛搜索（全盘）
+hdc shell "find / -name 'libappms*' 2>/dev/null"
+
+# 批量查找所有需要替换的 .so 位置
+hdc shell "find /system/lib64 -name 'libabilityms*' -o -name 'libappms*' -o -name 'libscene_session_manager*' -o -name 'libscene_session.z*' -o -name 'libbms*'"</code></pre>
+    <p>确认实际路径后，再执行备份和替换操作。</p>
+    <div class="note"><strong>建议：</strong>首次部署前，先运行上述 find 命令，记录每个 .so 在设备上的真实路径，避免后续部署出错。</div>
+  </div>
+</div>
+
+<!-- Q4.5 -->
+<div class="faq-item" id="q4-5">
+  <h3><span class="tag tag-deploy">部署</span><span class="tag tag-resolved">已解决</span> Q4.5 Dalvik Cache 冲突</h3>
+  <p><strong>现象：</strong>更新 Java 代码后，旧的 DEX 优化缓存导致运行时崩溃。</p>
+  <div class="solution">
+    <h4>解决方案</h4>
+    <p>更新 Java 代码后清除 DEX 缓存并重启：</p>
+    <pre><code>hdc shell "rm -rf /data/misc/appspawnx/dalvik-cache/arm64/*"
+hdc shell reboot</code></pre>
+  </div>
+</div>
+
+<!-- ==================== 第5章 ==================== -->
+<h1 id="ch5">5. 开发调试问题</h1>
+
+<!-- Q5.1 -->
+<div class="faq-item" id="q5-1">
+  <h3><span class="tag tag-debug">调试</span> Q5.1 appspawn-x 进程未启动</h3>
+  <p><strong>现象：</strong>重启后 <code>pidof appspawn-x</code> 返回空。</p>
+  <div class="solution">
+    <h4>排查步骤</h4>
+    <pre><code># 查看日志
+hdc shell "hilog | grep AppSpawnX"
+
+# 检查系统属性
+hdc shell "param get persist.oh.adapter.enabled"</code></pre>
+    <p><strong>常见原因：</strong></p>
+    <ul>
+      <li>系统属性 <code>persist.oh.adapter.enabled</code> 未设置为 <code>true</code></li>
+      <li>appspawn-x 二进制文件权限不正确（缺少执行权限）</li>
+      <li>SELinux 拒绝执行（参见 <a href="#q4-3">Q4.3</a>）</li>
+      <li>缺少 init service 配置文件（<code>appspawn_x.cfg</code>）</li>
+    </ul>
+    <p>参见 <code>doc/deployment_design.html</code> 第 6.1 节 Step 10。</p>
+  </div>
+</div>
+
+<!-- Q5.2 -->
+<div class="faq-item" id="q5-2">
+  <h3><span class="tag tag-debug">调试</span> Q5.2 Native Library 加载失败</h3>
+  <div class="error">Unable to load library: liboh_adapter_bridge</div>
+  <p><strong>可能原因：</strong></p>
+  <ul>
+    <li>库路径未在 BOOTCLASSPATH 中正确设置</li>
+    <li>缺少依赖库</li>
+    <li>符号解析失败</li>
+  </ul>
+  <div class="solution">
+    <h4>解决方案</h4>
+    <pre><code># 检查库部署路径及依赖
+hdc shell "ls -la /system/android/lib64/liboh_adapter_bridge.so"
+
+# 查看加载错误日志
+hdc shell "hilog | grep 'liboh_adapter_bridge\|OH_Bridge\|dlopen\|error\|fail'"</code></pre>
+    <p>确认库文件存在、权限正确（755）、所有依赖 .so 均已部署。</p>
+  </div>
+</div>
+
+<!-- Q5.3 -->
+<div class="faq-item" id="q5-3">
+  <h3><span class="tag tag-debug">调试</span> Q5.3 沙箱挂载失败</h3>
+  <p><strong>现象：</strong>应用无法访问 framework 文件，因 <code>appspawn_x_sandbox.json</code> 中的挂载规则不正确。</p>
+  <div class="solution">
+    <h4>解决方案</h4>
+    <p>检查沙箱配置中的挂载规则：</p>
+    <ul>
+      <li>Framework 路径必须正确映射 Android 标准路径到实际位置</li>
+      <li><code>${bundleName}</code> 和 <code>${packageName}</code> 替换变量必须正常工作</li>
+      <li>正确使用 <code>bind</code>/<code>rec</code>/<code>ro</code>/<code>rw</code>/<code>nosuid</code> 挂载标志</li>
+    </ul>
+    <p>参见 <code>doc/deployment_design.html</code> 第 5.4 节。</p>
+  </div>
+</div>
+
+<!-- Q5.4 -->
+<div class="faq-item" id="q5-4">
+  <h3><span class="tag tag-debug">调试</span> Q5.4 编译隔离违规</h3>
+  <p><strong>现象：</strong>意外修改了上游 AOSP / OH 源码，破坏了构建可复现性。</p>
+  <div class="solution">
+    <h4>规则</h4>
+    <div class="warn"><strong>绝对不要直接修改 AOSP 或 OH 源码</strong>（<code>D:\code\android\</code> 或 <code>D:\code\ohos\</code>）。</div>
+    <p>正确做法：</p>
+    <ul>
+      <li>所有 AOSP 源码修改 → <code>aosp_patches/</code>（.patch 文件）</li>
+      <li>所有 OH 源码修改 → <code>ohos_patches/</code>（.patch 文件）</li>
+      <li>所有构建配置 → <code>adapter/build/</code></li>
+      <li>构建脚本负责：应用补丁 → 编译 → 还原补丁</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ==================== 第6章 ==================== -->
+<h1 id="ch6">6. 附录：关键路径与编译状态速查</h1>
+
+<h2>6.1 关键文件路径</h2>
+<div class="card">
+<table>
+  <tr><th>用途</th><th>路径</th></tr>
+  <tr><td>编译脚本</td><td><code>D:\code\adapter\build/</code>（本地备份）<br><code>~/adapter/build/</code>（云服务器，实际使用）</td></tr>
+  <tr><td>AOSP 补丁</td><td><code>D:\code\adapter\aosp_patches/</code></td></tr>
+  <tr><td>OH 补丁</td><td><code>D:\code\adapter\ohos_patches/</code></td></tr>
+  <tr><td>OH 编译补丁</td><td><code>D:\code\adapter\build\oh_build_patches/</code></td></tr>
+  <tr><td>编译分析文档</td><td><code>D:\code\adapter\doc\build_analysis.html</code></td></tr>
+  <tr><td>部署设计文档</td><td><code>D:\code\adapter\doc\deployment_design.html</code></td></tr>
+</table>
+</div>
+
+<h2>6.2 DAYU600 设备 .so 实际部署路径（已确认）</h2>
+<div class="card">
+<table>
+  <tr><th>编译产物</th><th>设备上实际路径</th></tr>
+  <tr><td><code>libabilityms.z.so</code></td><td><code>/system/lib64/platformsdk/libabilityms.z.so</code></td></tr>
+  <tr><td><code>libappms.z.so</code></td><td><code>/system/lib64/libappms.z.so</code></td></tr>
+  <tr><td><code>libscene_session_manager.z.so</code></td><td><code>/system/lib64/platformsdk/libscene_session_manager.z.so</code></td></tr>
+  <tr><td><code>libscene_session.z.so</code></td><td><code>/system/lib64/platformsdk/libscene_session.z.so</code></td></tr>
+  <tr><td><code>libbms.z.so</code></td><td><code>/system/lib64/libbms.z.so</code></td></tr>
+</table>
+<div class="note"><strong>注意：</strong>不同 .so 存放路径不同，不要假设都在同一目录下。部署前务必先用 <code>find</code> 确认。</div>
+</div>
+
+<h2>6.3 编译状态总览（截至 2026-03-20）</h2>
+<div class="card">
+<table>
+  <tr><th>产物</th><th>状态</th><th>大小</th></tr>
+  <tr><td>AOSP framework.jar</td><td><span class="tag tag-resolved">完成</span></td><td>39 MB</td></tr>
+  <tr><td>libabilityms.z.so</td><td><span class="tag tag-resolved">完成</span></td><td>6.2 MB</td></tr>
+  <tr><td>libappms.z.so</td><td><span class="tag tag-resolved">完成</span></td><td>2.4 MB</td></tr>
+  <tr><td>libscene_session_manager.z.so</td><td><span class="tag tag-resolved">完成</span></td><td>—</td></tr>
+  <tr><td>libscene_session.z.so</td><td><span class="tag tag-resolved">完成</span></td><td>—</td></tr>
+  <tr><td>libbms.z.so</td><td><span class="tag tag-resolved">完成</span></td><td>6.8 MB</td></tr>
+  <tr><td>liboh_adapter_bridge.so</td><td><span class="tag tag-resolved">完成</span></td><td>92 KB</td></tr>
+  <tr><td>libart.so</td><td><span class="tag tag-pending">99.6%</span></td><td>226/227 files</td></tr>
+  <tr><td>libdexfile.so / libartbase.so</td><td><span class="tag tag-pending">待验证</span></td><td>—</td></tr>
+</table>
+</div>
+
+<h2>6.4 常用编译命令</h2>
+<div class="card">
+<h4>OH 系统服务编译</h4>
+<pre><code>cd ~/oh && ./build.sh --product-name dayu210 --ccache \
+  --gn-args allow_sanitize_debug=true \
+  --build-target abilityms libappms scene_session_manager libbms</code></pre>
+
+<h4>AOSP framework.jar 编译</h4>
+<pre><code>cd ~/aosp
+export ALLOW_MISSING_DEPENDENCIES=true
+export BUILD_BROKEN_DISABLE_BAZEL=1
+source build/envsetup.sh
+lunch oh_adapter-eng
+m framework-minus-apex -j16</code></pre>
+
+<h4>部署快速检查</h4>
+<pre><code># 连接检查
+hdc list targets
+
+# 挂载读写
+hdc shell mount -o rw,remount /
+
+# 推送文件
+hdc file send local_file /system/target_path
+
+# 重启
+hdc shell reboot</code></pre>
+</div>
+
+<footer>
+  <p>Android-OH 适配项目 FAQ — 持续更新中</p>
+  <p>首次创建：2026-03-23 | 文档位置：<code>doc/faq.html</code></p>
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Android 运行时 ARM32 交叉编译报告</title>
+<style>
+body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; margin: 20px 40px; background: #fafafa; color: #333; }
+h1 { background: linear-gradient(135deg, #1a5276, #2980b9); color: #fff; padding: 16px 24px; border-radius: 6px; }
+h2 { background: linear-gradient(135deg, #1e8449, #27ae60); color: #fff; padding: 10px 18px; border-radius: 4px; margin-top: 30px; }
+h3 { background: #ecf0f1; padding: 8px 14px; border-left: 4px solid #2980b9; margin-top: 20px; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+th { background: #2c3e50; color: #fff; padding: 8px 12px; text-align: left; }
+td { border: 1px solid #ddd; padding: 6px 12px; }
+tr:nth-child(even) { background: #f2f2f2; }
+pre { background: #1e1e1e; color: #d4d4d4; padding: 12px; border-radius: 4px; overflow-x: auto; font-size: 13px; line-height: 1.4; }
+code { background: #eee; padding: 2px 6px; border-radius: 3px; font-size: 0.9em; }
+.ok { color: #27ae60; font-weight: bold; }
+.warn { color: #e67e22; font-weight: bold; }
+.fail { color: #c0392b; font-weight: bold; }
+a { color: #2980b9; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.toc { background: #fff; border: 1px solid #ddd; padding: 16px 24px; border-radius: 6px; margin: 16px 0; }
+.toc ul { list-style: none; padding-left: 0; }
+.toc li { padding: 3px 0; }
+.toc li::before { content: "\25B6"; color: #2980b9; margin-right: 8px; font-size: 0.8em; }
+.box { background: #eaf2f8; border: 1px solid #aed6f1; padding: 12px 18px; border-radius: 4px; margin: 12px 0; }
+.box-warn { background: #fdf2e9; border: 1px solid #f5cba7; }
+.box-err { background: #fdedec; border: 1px solid #f5b7b1; }
+</style>
+</head>
+<body>
+
+<h1>Android 运行时 ARM32 交叉编译报告</h1>
+<p>
+<strong>日期：</strong>2026-04-07<br>
+<strong>目标平台：</strong>arm-linux-ohos (ARM32, musl libc)<br>
+<strong>目标设备：</strong>DAYU200 (RK3568, 32-bit userspace)<br>
+<strong>编译工具链：</strong>OH Clang 15.0.4 (prebuilts/clang/ohos/linux-x86_64/llvm)<br>
+<strong>AOSP 版本：</strong>AOSP 14 (android-14.0.0_r1)<br>
+<strong>OH 版本：</strong>V7.0.0.18-strict (sdk 26.0.0.18)
+</p>
+
+<div class="toc">
+<strong>目录</strong>
+<ul>
+<li><a href="#ch1">1. 编译成果总览</a></li>
+<li><a href="#ch2">2. 遇到的问题及解决方案</a></li>
+<li><a href="#ch3">3. 修改的配置和源文件清单</a></li>
+<li><a href="#ch4">4. 后续注意事项与防错指南</a></li>
+<li><a href="#ch5">5. 已知限制与待解决项</a></li>
+</ul>
+</div>
+
+<!-- ==================== Chapter 1 ==================== -->
+<h2 id="ch1">1. 编译成果总览</h2>
+
+<p>共产出 <strong>16 个 .so</strong>，总计 19MB，分 4 层：</p>
+
+<table>
+<tr><th>层</th><th>库</th><th>编译率</th><th>大小</th><th>状态</th></tr>
+<tr><td>L1</td><td>libbionic_compat.so</td><td>4/4 (100%)</td><td>14K</td><td class="ok">✅</td></tr>
+<tr><td>L1.5</td><td>libart_runtime_stubs.so</td><td>1/1 (100%)</td><td>13K</td><td class="ok">✅</td></tr>
+<tr><td>L2</td><td>liblog.so</td><td>9/9 (100%)</td><td>123K</td><td class="ok">✅</td></tr>
+<tr><td>L2</td><td>libbase.so</td><td>16/16 (100%)</td><td>131K</td><td class="ok">✅</td></tr>
+<tr><td>L2</td><td>libcutils.so</td><td>15/15 (100%)</td><td>36K</td><td class="ok">✅</td></tr>
+<tr><td>L2</td><td>libutils.so</td><td>19/19 (100%)</td><td>209K</td><td class="ok">✅</td></tr>
+<tr><td>L2</td><td>libnativehelper.so</td><td>4/4 (100%)</td><td>27K</td><td class="ok">✅</td></tr>
+<tr><td>L3</td><td>libsigchain.so</td><td>1/1 (100%)</td><td>54K</td><td class="ok">✅</td></tr>
+<tr><td>L3</td><td>libdexfile.so</td><td>17/17 (100%)</td><td>431K</td><td class="ok">✅</td></tr>
+<tr><td>L3</td><td>libartbase.so</td><td>26/27 (96%)</td><td>269K</td><td class="warn">⚠️</td></tr>
+<tr><td>L3</td><td>libartpalette.so</td><td>1/1 (100%)</td><td>19K</td><td class="ok">✅</td></tr>
+<tr><td>L3</td><td>libart.so</td><td>207/236 (88%)</td><td>13M</td><td class="warn">⚠️ relaxed link</td></tr>
+<tr><td>L3</td><td>libvixl.so</td><td>23/25 (92%)</td><td>3.9M</td><td class="warn">⚠️</td></tr>
+<tr><td>L3</td><td>liblz4.so</td><td>4/4 (100%)</td><td>202K</td><td class="ok">✅</td></tr>
+<tr><td>L3</td><td>libziparchive.so</td><td>1/4 (25%)</td><td>27K</td><td class="warn">⚠️</td></tr>
+<tr><td>L4</td><td>libandroid_runtime.so</td><td>13/30 (43%)</td><td>215K</td><td class="warn">⚠️ relaxed link</td></tr>
+</table>
+
+<!-- ==================== Chapter 2 ==================== -->
+<h2 id="ch2">2. 遇到的问题及解决方案</h2>
+
+<h3>问题 1：std::atomic::is_always_lock_free 静态断言失败</h3>
+<div class="box-err box">
+<strong>现象：</strong>编译 ART 时出现 232 次 <code>static assertion failed due to requirement 'std::atomic&lt;unsigned int&gt;::is_always_lock_free'</code><br>
+<strong>根因：</strong>ARM32 上 <code>std::atomic&lt;uint64_t&gt;</code> 不是 lock-free（需要 libatomic）。ART 的 <code>thread.h</code> 和 <code>metrics.h</code> 中的 static_assert 假设所有目标平台都是 lock-free（仅在 arm64/x86_64 上成立）。<br>
+<strong>影响范围：</strong>所有 include <code>thread.h</code> 的 ART .cc 文件（约 200 个）<br>
+</div>
+<p><strong>解决方案：</strong>直接注释掉 6 处 static_assert（AOSP 工作副本修改）</p>
+<pre>
+// 文件: aosp/art/runtime/thread.h (2处)
+// 文件: aosp/art/libartbase/base/metrics/metrics.h (4处)
+sed -i 's|static_assert(std::atomic&lt;...&gt;::is_always_lock_free);|// static_assert(...); // ARM32 compat|'
+</pre>
+<div class="box">
+<strong>尝试过但失败的方案：</strong><br>
+① <code>#define is_always_lock_free is_always_lock_free || true</code> — 破坏了 libc++ &lt;atomic&gt; 头文件中的同名成员声明<br>
+② AOSP overlay 目录（-I 优先级覆盖）— 不生效，因为 ART 内部用相对路径 include，编译器优先找同目录文件
+</div>
+
+<h3>问题 2：cstdlib abs() using declaration 冲突</h3>
+<div class="box-err box">
+<strong>现象：</strong><code>cstdlib:123: error: target of using declaration conflicts with declaration already in scope</code><br>
+<strong>根因：</strong>OH libc++ 的 <code>&lt;cmath&gt;</code> 和 <code>&lt;cstdlib&gt;</code> 都做 <code>using ::abs</code>。当 <code>&lt;cmath&gt;</code> 先被 include 时，它声明了 <code>using ::abs</code>；后来 <code>&lt;cstdlib&gt;</code> 再次声明就冲突了。这是 OH libc++ 与 musl 的兼容性 bug。<br>
+<strong>影响范围：</strong>所有 include &lt;cstdlib&gt; 或 &lt;cmath&gt; 的 C++ 文件
+</div>
+<p><strong>解决方案（两步）：</strong></p>
+<ol>
+<li>注释 OH libc++ <code>cstdlib</code> 中的 <code>using ::abs</code> 和 <code>using ::div</code></li>
+<li>给 musl <code>stdlib.h</code> 的 abs/div 声明添加 <code>extern "C"</code> 包装，确保 C++ 链接正确</li>
+</ol>
+<pre>
+// 文件: oh/prebuilts/clang/.../libcxx-ohos/.../cstdlib (2处注释)
+// using ::abs _LIBCPP_USING_IF_EXISTS;  // patched
+// using ::div _LIBCPP_USING_IF_EXISTS;  // patched
+
+// 文件: oh/out/rk3568/.../musl/usr/include/arm-linux-ohos/stdlib.h
+// abs/labs/llabs 和 div/ldiv/lldiv 声明用 extern "C" { } 包裹
+</pre>
+<div class="box">
+<strong>尝试过但失败的方案：</strong><br>
+① <code>-Wno-error</code> — 无效，这是 hard error 不是 warning<br>
+② <code>#include &lt;cstdlib&gt;</code> 预包含（在 libcxx_compat.h 中）— 破坏了 ART 编译（cascade include 冲突）<br>
+③ <code>#ifndef __cplusplus</code> 隐藏 abs 声明 — L2 通过但 L3 找不到 abs 函数<br>
+④ C++ overloads (<code>inline long abs(long)</code>) — 与 libc++ 模板冲突
+</div>
+
+<h3>问题 3：musl math.h 宏与 std::isnan/isinf 冲突</h3>
+<div class="box-err box">
+<strong>现象：</strong>VIXL 和 fmtlib 中 <code>std::isnan(value)</code> 报 <code>expected unqualified-id</code><br>
+<strong>根因：</strong>musl <code>math.h</code> 将 <code>isnan</code>/<code>isinf</code> 定义为宏，展开后 <code>std::__builtin_isnan(value)</code> 不合法。libc++ <code>&lt;cmath&gt;</code> 的 <code>using ::isnan</code> 也因 musl 只提供宏而找不到函数。<br>
+<strong>影响范围：</strong>VIXL 全部 22 个文件，libart 中 2 个文件，fmtlib 相关文件
+</div>
+<p><strong>解决方案：</strong>创建 <code>vixl_math_fix.h</code> 前置头文件（通过 <code>-include</code> 传入）</p>
+<pre>
+// vixl_math_fix.h 策略:
+// 1. #include &lt;math.h&gt;         — 先让 musl 定义宏
+// 2. #undef isnan/isinf/...   — 去掉宏
+// 3. 提供全局命名空间的函数替代（使用 __builtin_isnan 等）
+//    — 满足 libc++ cmath 的 using ::isnan 需求
+</pre>
+<div class="box">
+<strong>尝试过但失败的方案：</strong><br>
+① 全局 <code>#undef isnan</code> 在 math.h 末尾 — 破坏了所有 C 代码中使用 isnan() 宏的地方<br>
+② 在 ART_DEFS 中全局加 <code>-include vixl_math_fix.h</code> — 因其中的函数定义与 libc++ cmath 冲突，导致 L3 全面退步<br>
+③ <code>-Disnan=__builtin_isnan</code> — 不适用于 <code>std::isnan</code> 形式
+</div>
+
+<h3>问题 4：ARM 汇编入口点编译失败</h3>
+<div class="box-err box">
+<strong>现象：</strong><code>quick_entrypoints_arm.S</code> 报 <code>"Thread::thread_local_pos/end must be consecutive"</code> 和 <code>invalid instruction</code><br>
+<strong>根因：</strong>ARM asm 入口点依赖 <code>asm_support_gen.h</code>（由 AOSP 完整编译生成的 Thread 字段偏移量头文件），交叉编译环境中不存在。<br>
+<strong>影响：</strong>libart 链接时缺少 13 个 hidden symbol（art_quick_*）
+</div>
+<p><strong>解决方案：</strong></p>
+<ol>
+<li>跳过 ARM .S 文件编译（从 bld 命令移除）</li>
+<li>创建 C stub 文件提供 13 个 hidden symbol 的空实现（<code>__builtin_trap()</code>）</li>
+<li>libart 使用 <code>-Wl,--unresolved-symbols=ignore-all</code> relaxed 链接</li>
+</ol>
+<pre>
+// art_entrypoints_stub.c — 13 个 stub
+__attribute__((visibility("hidden"))) void art_quick_proxy_invoke_handler(void) { __builtin_trap(); }
+__attribute__((visibility("hidden"))) void art_quick_to_interpreter_bridge(void) { __builtin_trap(); }
+// ... 共 13 个
+</pre>
+
+<h3>问题 5：头文件路径不全</h3>
+<div class="box-warn box">
+<strong>现象：</strong><code>fatal error: 'dlmalloc.h' file not found</code> 等，约 10 种不同头文件<br>
+<strong>根因：</strong>aarch64 版脚本的 ART_INC 路径不包含部分 AOSP 子项目<br>
+<strong>影响：</strong>约 80 个文件编译失败
+</div>
+<p><strong>解决方案：</strong>在 ART_INC 中补充 9 组 include 路径</p>
+<pre>
+-I$A/external/dlmalloc
+-I$A/external/cpu_features/include
+-I$A/art/cmdline
+-I$A/art/libelffile
+-I$A/external/googletest/googletest/include
+-I$A/libnativehelper/include_platform_header_only
+-I$A/art/libnativeloader/include
+-I$A/art/libnativebridge/include
+-I$A/system/libziparchive/incfs_support/include
+</pre>
+
+<h3>问题 6：编译/链接顺序依赖</h3>
+<div class="box-warn box">
+<strong>现象：</strong>libart 链接时 <code>unable to find library -lvixl</code><br>
+<strong>根因：</strong>脚本中 libart 在 VIXL/LZ4/ziparchive 之前编译，链接时这些库的 .so 还不存在<br>
+</div>
+<p><strong>解决方案：</strong>调整脚本中的编译顺序，VIXL/LZ4/ziparchive 移到 ART Runtime 之前</p>
+
+<h3>问题 7：bionic_compat 自引用链接</h3>
+<div class="box-warn box">
+<strong>现象：</strong>所有库链接失败，<code>unable to find library -lbionic_compat</code><br>
+<strong>根因：</strong>bld() 函数统一给所有库加 <code>-lbionic_compat</code>，但 bionic_compat 自身不应链接自己<br>
+</div>
+<p><strong>解决方案：</strong>在 bld() 中为 bionic_compat 和 art_runtime_stubs 特殊处理，不加 <code>-lbionic_compat</code></p>
+
+<!-- ==================== Chapter 3 ==================== -->
+<h2 id="ch3">3. 修改的配置和源文件清单</h2>
+
+<h3>3.1 AOSP 源文件修改（工作副本）</h3>
+<table>
+<tr><th>#</th><th>文件</th><th>修改内容</th><th>备份</th></tr>
+<tr><td>1</td><td><code>aosp/art/runtime/thread.h</code></td><td>注释 2 处 is_always_lock_free static_assert</td><td>.bak</td></tr>
+<tr><td>2</td><td><code>aosp/art/libartbase/base/metrics/metrics.h</code></td><td>注释 4 处 is_always_lock_free static_assert</td><td>.bak</td></tr>
+</table>
+
+<h3>3.2 OH 工具链/系统头文件修改</h3>
+<table>
+<tr><th>#</th><th>文件</th><th>修改内容</th><th>备份</th></tr>
+<tr><td>1</td><td><code>oh/prebuilts/.../libcxx-ohos/.../cstdlib</code></td><td>注释 <code>using ::abs</code> 和 <code>using ::div</code></td><td>.bak</td></tr>
+<tr><td>2</td><td><code>oh/out/rk3568/.../musl/.../stdlib.h</code></td><td>abs/div 声明添加 <code>extern "C"</code> 包装</td><td>.bak</td></tr>
+</table>
+
+<h3>3.3 Adapter 兼容层文件（新增/修改）</h3>
+<table>
+<tr><th>#</th><th>文件</th><th>用途</th></tr>
+<tr><td>1</td><td><code>bionic_compat/include/libcxx_compat.h</code></td><td>C++ 标准库兼容：nullptr_t、__promote、PAGE_SIZE、__ANDROID_API__、setprogname stub 等</td></tr>
+<tr><td>2</td><td><code>bionic_compat/include/vixl_math_fix.h</code></td><td>musl math.h 宏修复：#undef isnan 后提供 __builtin 函数替代</td></tr>
+<tr><td>3</td><td><code>bionic_compat/include/server_configurable_flags/get_flags.h</code></td><td>Stub：返回默认值</td></tr>
+<tr><td>4</td><td><code>bionic_compat/include/art/arm32_atomic_compat.h</code></td><td>ARM32 原子操作兼容说明（未实际使用）</td></tr>
+<tr><td>5</td><td><code>/tmp/art_entrypoints_stub.c</code></td><td>13 个 ARM quick entrypoint 空实现 stub</td></tr>
+</table>
+
+<h3>3.4 编译脚本</h3>
+<table>
+<tr><th>文件</th><th>说明</th></tr>
+<tr><td><code>adapter/build/cross_compile_arm32.sh</code></td><td>ARM32 交叉编译主脚本（基于 aarch64 版本适配）</td></tr>
+</table>
+<p>脚本关键修改点：</p>
+<ul>
+<li><code>--target=aarch64-linux-ohos</code> → <code>--target=arm-linux-ohos</code></li>
+<li>musl sysroot: <code>aarch64-linux-ohos</code> → <code>arm-linux-ohos</code></li>
+<li>OH output: <code>rk3588/dayu210</code> → <code>rk3568</code></li>
+<li>ART arch: <code>arch/arm64/</code> → <code>arch/arm/</code></li>
+<li>默认路径: <code>/root/</code> → <code>/home/HanBingChen/</code></li>
+<li>bld() 函数: bionic_compat/art_runtime_stubs 不链接 -lbionic_compat</li>
+<li>bld() 函数: libart 链接全部 L2+L3 依赖库</li>
+<li>bld() 函数: relaxed link 使用 <code>--unresolved-symbols=ignore-all</code></li>
+<li>编译顺序: VIXL/LZ4/ziparchive 在 ART Runtime 之前</li>
+<li>ART_INC: 补充 9 组 include 路径</li>
+<li>ART asm: 跳过 .S 文件，使用 C stub 替代</li>
+<li>Layer 4: 新增 libandroid_runtime (trimmed) 编译</li>
+</ul>
+
+<!-- ==================== Chapter 4 ==================== -->
+<h2 id="ch4">4. 后续注意事项与防错指南</h2>
+
+<h3>4.1 重新编译前必做</h3>
+<div class="box">
+<ol>
+<li><strong>检查 AOSP 工作副本补丁</strong>：thread.h、metrics.h 的 static_assert 是否已注释。如果 AOSP 做过 repo sync，补丁会被覆盖，必须重新应用。</li>
+<li><strong>检查 OH cstdlib 补丁</strong>：<code>using ::abs</code> 是否已注释。OH 源码更新或重新 GN gen 后可能恢复。</li>
+<li><strong>检查 musl stdlib.h</strong>：<code>extern "C"</code> 包装是否存在。GN 重新生成 musl 后会丢失，需重新应用。</li>
+<li><strong>检查 musl stdlib.h 路径</strong>：路径是 <code>oh/out/rk3568/obj/third_party/musl/usr/include/arm-linux-ohos/stdlib.h</code>，<strong>注意是 rk3568 不是 rk3588</strong>。</li>
+</ol>
+</div>
+
+<h3>4.2 常见陷阱</h3>
+<table>
+<tr><th>陷阱</th><th>现象</th><th>预防措施</th></tr>
+<tr><td>在 libcxx_compat.h 中 include C++ 头文件</td><td>Layer 1 bionic_compat 编译失败（使用 <code>-nostdinc++</code>）</td><td>所有 C++ include 必须用 <code>__has_include(&lt;xxx&gt;)</code> guard</td></tr>
+<tr><td>全局 #undef math 宏</td><td>C 代码中 isnan() 宏调用全部失败</td><td>只在特定文件中通过 <code>-include vixl_math_fix.h</code> 局部修复</td></tr>
+<tr><td>#define 覆盖 C++ 类成员名</td><td><code>#define is_always_lock_free ...</code> 破坏 libc++ &lt;atomic&gt;</td><td>不要用宏覆盖 C++ 标准库成员名，改为修改源文件</td></tr>
+<tr><td>编译顺序不对</td><td>libart 链接找不到 -lvixl</td><td>确保依赖库在被依赖库之前编译</td></tr>
+<tr><td>aarch64 路径残留</td><td>找不到 musl sysroot</td><td>全局搜索替换 aarch64 → arm</td></tr>
+</table>
+
+<h3>4.3 新增目标平台时的检查清单</h3>
+<ol>
+<li>确认 <code>--target=</code> 和 musl lib 路径匹配（arm-linux-ohos vs aarch64-linux-ohos）</li>
+<li>确认 ART arch 子目录选择正确（arm/ vs arm64/）</li>
+<li>确认 <code>std::atomic</code> lock-free 特性（arm32 不支持 64-bit lock-free）</li>
+<li>确认 musl <code>stdlib.h</code> / <code>math.h</code> 的 C++ 兼容补丁已应用</li>
+<li>确认 OH libc++ <code>cstdlib</code> 的 <code>using ::abs</code> 补丁已应用</li>
+</ol>
+
+<!-- ==================== Chapter 5 ==================== -->
+<h2 id="ch5">5. 已知限制与待解决项</h2>
+
+<table>
+<tr><th>项目</th><th>现状</th><th>影响</th><th>解决方向</th></tr>
+<tr><td>libart quick entrypoints</td><td>C stub (<code>__builtin_trap</code>)</td><td>JIT/AOT 快速路径不可用，仅解释器模式</td><td>生成 <code>asm_support_gen.h</code> 后可编译真正的 ARM asm</td></tr>
+<tr><td>libart relaxed link</td><td>1155 个未定义符号</td><td>运行时需要其他库提供</td><td>补充 libc++、libz、libunwind 等依赖</td></tr>
+<tr><td>libandroid_runtime trimmed</td><td>13/30 文件编译</td><td>缺少 SQLite、Binder、Surface、Input 等 JNI</td><td>交叉编译 libsqlite3、libbinder 等子库</td></tr>
+<tr><td>libvixl 2 个文件失败</td><td>cpu-aarch64、code-buffer-vixl</td><td>aarch64 JIT 代码生成不可用（arm32 用 aarch32 即可）</td><td>非关键，aarch64 文件在 arm32 设备上不需要</td></tr>
+<tr><td>libziparchive 3/4 失败</td><td>缺 incfs_support、gtest</td><td>ZIP 解压功能受限</td><td>创建 stub 或补充头文件路径</td></tr>
+<tr><td>musl stdlib.h 补丁易丢失</td><td>GN 重新生成后恢复</td><td>需每次重新应用</td><td>编写自动化 patch 脚本，集成到编译流程</td></tr>
+</table>
+
+</body>
+</html>

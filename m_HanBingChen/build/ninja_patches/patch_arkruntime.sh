@@ -1,0 +1,1 @@
+sed -i "10s|^build arkcompiler/runtime_core/libarkruntime.so ./lib.unstripped/arkcompiler/runtime_core/libarkruntime.so: solink.*|build arkcompiler/runtime_core/libarkruntime.so lib.unstripped/arkcompiler/runtime_core/libarkruntime.so: phony|" ~/oh/out/rk3588/obj/arkcompiler/runtime_core/static_core/runtime/libarkruntime.ninja
