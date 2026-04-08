@@ -304,8 +304,11 @@ All modifications include fallback to original implementation if adapter initial
   - `adapter/out/aosp_fwk/` — Android Java artifacts (framework.jar, core-oj.jar, framework-res.apk)
   - `adapter/out/aosp_lib/` — Android native cross-compiled .so (libart, libandroid_runtime, libbase, libcutils, libutils, etc.)
   - `adapter/out/adapter/` — Adapter's own Java/JNI artifacts (oh-adapter-framework.jar, liboh_adapter_bridge.so)
-- At build time, use a script to apply patches to a working copy, build, then collect outputs — never modify the upstream repos in-place.
+- At build time, patches are applied directly to AOSP/OH source (with backup). Patches are NOT reverted after build — they persist for subsequent incremental builds.
 - This applies to both local development (`D:\code\`) and cloud server (`~/`) builds.
+- **编译产物保全规则**：在本项目编译时（含全量编译、增量编译），编译完成后必须保留所有能够成功编译的源代码和构建配置文件，以保证下次能够成功编译。具体要求：
+  - 在修改 AOSP (`~/aosp/`)、OH (`~/oh/`) 的原文件之前，必须先备份原文件（如 `cp file file.bak`）
+  - 编译完成后，必须将本次修改的 AOSP、OH 等原文件列表及修改之处记录到 `doc/build_patch_log.html`（追加记录，不覆盖已有内容）。每次编译都必须更新此文件，确保所有修改可追溯
 - **Build scripts live on the ECS cloud server** (`~/adapter/build/`). Local `D:\code\adapter\build\` is a backup for GitHub sync only. Always use the server's build scripts to compile — never run local build scripts directly. After server-side changes, sync back: `scp -r oh-build:~/adapter/build/ D:/code/adapter/build/`
 
 ### Build Division Principle
@@ -349,7 +352,7 @@ OH build system via `BUILD.gn` (GN + Ninja):
 - **Sync scope**: Only sync the following directories and files to GitHub:
   - Directories: `.claude`, `aosp_patches`, `build`, `doc`, `framework`, `ohos_patches`, `out`
   - Files: `build.sh`, `CLAUDE.md`
-  - Exclude everything else (e.g., `app/`, `prebuilts/`, `bundle.json`, etc.)
+  - Exclude: `app/`, `prebuilts/`, `bundle.json`, `out/bkup/`, etc.
 
 ### Sync Files to GitHub (without cloning)
 

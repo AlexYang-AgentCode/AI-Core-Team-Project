@@ -1837,10 +1837,12 @@ private:
 
 <h3>4.8.2 Native 库 ABI 选择策略</h3>
 
-<pre><code>// ABI 优先级（ARM64 设备）
+<pre><code>// ABI 优先级（根据设备架构选择）
+// DAYU200 (RK3568, 32-bit): armeabi-v7a 优先
+// DAYU600 (UMS9620, 64-bit): arm64-v8a 优先
 static const std::vector&lt;std::string&gt; kSupportedAbis = {
-    "arm64-v8a",      // 优先：64 位 ARM
-    "armeabi-v7a",    // 回退：32 位 ARM
+    "armeabi-v7a",    // 当前优先：32 位 ARM（DAYU200）
+    "arm64-v8a",      // 64 位 ARM（DAYU600 时切换为优先）
     "armeabi"         // 遗留：ARMv5
 };
 

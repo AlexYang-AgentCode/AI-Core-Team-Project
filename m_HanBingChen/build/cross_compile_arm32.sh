@@ -1,9 +1,7 @@
 #!/bin/bash
-# Cross-compile ALL layers to 100% using OH Clang
-# Usage: cross_compile_100pct.sh [--oh-root=PATH] [--aosp-root=PATH] [--verbose]
-#
-# Override paths via env vars or arguments:
-#   OH_ROOT=/path/to/oh AOSP_ROOT=/path/to/aosp ./cross_compile_100pct.sh
+# Cross-compile AOSP native libraries for ARM32 using OH Clang
+# Target: arm-linux-ohos (musl), for DAYU200 RK3568 (32-bit userspace)
+# Usage: cross_compile_arm32.sh [--oh-root=PATH] [--aosp-root=PATH] [--verbose]
 set -o pipefail
 
 # Parse args
@@ -27,7 +25,7 @@ CC=$OH/prebuilts/clang/ohos/linux-x86_64/llvm/bin/clang
 AS=$OH/prebuilts/clang/ohos/linux-x86_64/llvm/bin/clang
 READELF=$OH/prebuilts/clang/ohos/linux-x86_64/llvm/bin/llvm-readelf
 
-# Detect OH output dir (rk3588 or dayu210)
+# Detect OH output dir
 if [ -d "$OH/out/rk3568" ]; then OH_OUT="$OH/out/rk3568"
 elif [ -d "$OH/out/rk3588" ]; then OH_OUT="$OH/out/rk3588"
 else echo "ERROR: OH output dir not found"; exit 1; fi
@@ -37,16 +35,23 @@ ML=$SR/lib/arm-linux-ohos
 BC=$ADAPTER_ROOT/framework/appspawn-x/bionic_compat/include
 BC_SRC=$ADAPTER_ROOT/framework/appspawn-x/bionic_compat/src
 
-# NOTE: Do NOT add -isystem for clang builtin include (causes cstdlib abs conflict).
-# Instead, nullptr_t is defined in libcxx_compat.h which is force-included.
-COMMON="--target=arm-linux-ohos --sysroot=$SR -I$SR/include/arm-linux-ohos -fPIC -O2 -D__OHOS__ -D_GNU_SOURCE -D_POSIX_SOURCE -Wno-unused-parameter -Wno-format -Wno-sign-compare -Wno-missing-field-initializers -Wno-c99-designator -Wno-gnu-designator -Wno-extern-c-compat -Wno-deprecated-declarations -Wno-c++11-narrowing -Wno-error -include $BC/libcxx_compat.h -I$BC"
-CXXF="$CXX $COMMON -std=c++17"
-CF="$CC $COMMON -std=c11"
+# Shared warning/optimization flags (no libcxx_compat.h — added only for C++)
+WARN_FLAGS="-Wno-unused-parameter -Wno-format -Wno-sign-compare -Wno-missing-field-initializers -Wno-c99-designator -Wno-gnu-designator -Wno-extern-c-compat -Wno-deprecated-declarations -Wno-c++11-narrowing -Wno-error"
+COMMON_BASE="--target=arm-linux-ohos --sysroot=$SR -I$SR/include/arm-linux-ohos -fPIC -O2 -D__OHOS__ -D_GNU_SOURCE -D_POSIX_SOURCE $WARN_FLAGS"
+
+# C++ files: force-include libcxx_compat.h for bionic→musl bridging
+CXXF="$CXX $COMMON_BASE -include $BC/libcxx_compat.h -I$BC -std=c++17"
+# C files: no libcxx_compat.h (avoids C++ type leakage: bool, struct in extern "C")
+CF="$CC $COMMON_BASE -std=c11 -D__ANDROID_API__=34 -DPAGE_SIZE=4096"
 ASF="$AS --target=arm-linux-ohos -fPIC"
 LNK="$CXX --target=arm-linux-ohos -B$ML -L$ML -L$O -shared -fPIC"
+BUILTINS=$OH/prebuilts/clang/ohos/linux-x86_64/llvm/lib/clang/15.0.4/lib/arm-linux-ohos/libclang_rt.builtins.a
+# OH system lib paths for cross-lib linking
+OH_SYSLIB=$OH_OUT/packages/phone/system/lib
+OH_PLATFORMSDK=$OH_SYSLIB/platformsdk
 
 ART_DEFS="-DART_ARM32_SUPPRESS_LOCKFREE_ASSERT -DANDROID_HOST_MUSL -DART_STACK_OVERFLOW_GAP_arm=8192 -DART_STACK_OVERFLOW_GAP_arm64=8192 -DART_STACK_OVERFLOW_GAP_riscv64=8192 -DART_STACK_OVERFLOW_GAP_x86=8192 -DART_STACK_OVERFLOW_GAP_x86_64=8192 -DART_TARGET -DART_TARGET_LINUX -DART_BASE_ADDRESS=0x70000000 -DART_DEFAULT_GC_TYPE_IS_CMS -DIMT_SIZE=43"
-ART_INC="-I$O/aosp_overlay/art -I$O/aosp_overlay/art/libartbase -I$O/aosp_overlay/art/runtime -I$A/art -I$A/art/libdexfile -I$A/art/libartbase -I$A/art/runtime -I$A/art/libartpalette/include -I$A/art/libdexfile/external/include -I$A/art/libprofile -I$A/libnativehelper/include_jni -I$A/libnativehelper/include -I$A/libnativehelper/header_only_include -I$A/system/logging/liblog/include -I$A/system/libbase/include -I$A/system/core/include -I$A/system/core/libcutils/include -I$A/system/core/libutils/include -I$A/external/fmtlib/include -I$A/external/lz4/lib -I$A/external/zlib -I$A/system/libziparchive/include -I$A/external/vixl/src -I$A/frameworks/native/include -I$A/external/tinyxml2 -I$A/system/unwinding/libunwindstack/include -I$A/system/unwinding/libbacktrace/include -I$BC/art -I$A/external/dlmalloc -I$A/external/cpu_features/include -I$A/art/cmdline -I$A/art/libelffile -I$A/external/googletest/googletest/include -I$A/libnativehelper/include_platform_header_only -I$A/art/libnativeloader/include -I$A/art/libnativebridge/include -I$A/system/libziparchive/incfs_support/include"
+ART_INC="-I$A/art -I$A/art/libdexfile -I$A/art/libartbase -I$A/art/runtime -I$A/art/libartpalette/include -I$A/art/libdexfile/external/include -I$A/art/libprofile -I$A/libnativehelper/include_jni -I$A/libnativehelper/include -I$A/libnativehelper/header_only_include -I$A/system/logging/liblog/include -I$A/system/libbase/include -I$A/system/core/include -I$A/system/core/libcutils/include -I$A/system/core/libutils/include -I$A/external/fmtlib/include -I$A/external/lz4/lib -I$A/external/zlib -I$A/system/libziparchive/include -I$A/external/vixl/src -I$A/frameworks/native/include -I$A/external/tinyxml2 -I$A/system/unwinding/libunwindstack/include -I$A/system/unwinding/libbacktrace/include -I$BC/art -I$A/external/dlmalloc -I$A/external/cpu_features/include -I$A/art/cmdline -I$A/art/libelffile -I$A/external/googletest/googletest/include -I$A/libnativehelper/include_platform_header_only -I$A/art/libnativeloader/include -I$A/art/libnativebridge/include -I$A/system/libziparchive/incfs_support/include -I$A/art/odrefresh/include"
 
 mkdir -p $O
 REPORT=""
@@ -87,12 +92,13 @@ bld() {
     # Try strict link first, then fallback with unresolved symbols
     local link_mode="strict"
     local EXTRA_LIBS="-lbionic_compat"
-    [ "$N" = "bionic_compat" ] && EXTRA_LIBS=""
+    [ "$N" = "bionic_compat" ] && EXTRA_LIBS="-L$OH_PLATFORMSDK -lbegetutil.z"
     [ "$N" = "art_runtime_stubs" ] && EXTRA_LIBS=""
+    [ "$N" = "nativehelper" ] && EXTRA_LIBS="-lbionic_compat -llog"
     [ "$N" = "art" ] && EXTRA_LIBS="-lbionic_compat -llog -lbase -lcutils -lutils -lnativehelper -lsigchain -ldexfile -lartbase -lartpalette -lvixl -llz4 -lziparchive -lart_runtime_stubs"
-    if ! $LNK -o $O/lib$N.so $OB -lc $EXTRA_LIBS -ldl -lpthread 2>/tmp/cc100/${N}_link.err; then
+    if ! $LNK -o $O/lib$N.so $OB -lc $EXTRA_LIBS -ldl -lpthread $BUILTINS 2>/tmp/cc100/${N}_link.err; then
         link_mode="relaxed"
-        if ! $LNK -o $O/lib$N.so $OB -lc $EXTRA_LIBS -ldl -lpthread \
+        if ! $LNK -o $O/lib$N.so $OB -lc $EXTRA_LIBS -ldl -lpthread $BUILTINS \
             -Wl,--unresolved-symbols=ignore-all 2>/tmp/cc100/${N}_link2.err; then
             echo "  ❌ lib$N: $ok/$total (link failed)"
             REPORT="$REPORT\n  ❌ lib$N: $ok/$total (link failed)"
@@ -124,7 +130,7 @@ bld() {
 
 rm -rf /tmp/cc100 && mkdir -p /tmp/cc100
 echo "=========================================="
-echo "  Full Cross-Compilation (target: 100%)"
+echo "  ARM32 Cross-Compilation"
 echo "  OH Clang: $(basename $(dirname $(dirname $CXX)))"
 echo "  Target: arm-linux-ohos (musl)"
 echo "  Output: $O"
@@ -136,7 +142,7 @@ echo "=========================================="
 echo ""
 echo "--- Layer 1: bionic_compat ---"
 bld bionic_compat "-I$OH/base/startup/init/interfaces/innerkits/include/syspara -DPARAM_VALUE_LEN_MAX=96 -nostdinc++ -Wno-constant-conversion" \
-    $BC_SRC/system_properties.cpp $BC_SRC/malloc_compat.cpp $BC_SRC/fdsan_stubs.cpp $BC_SRC/misc_compat.cpp
+    $BC_SRC/system_properties.cpp $BC_SRC/malloc_compat.cpp $BC_SRC/fdsan_stubs.cpp $BC_SRC/misc_compat.cpp $BC_SRC/sync_builtins.c
 
 # ============================================================
 # Layer 1.5: ART runtime stubs (nativeloader, nativebridge, etc.)
@@ -164,18 +170,18 @@ bld utils "-I$A/system/core/libutils/include -I$A/system/core/libcutils/include 
     $A/system/core/libutils/Errors.cpp $A/system/core/libutils/FileMap.cpp $A/system/core/libutils/JenkinsHash.cpp $A/system/core/libutils/LightRefBase.cpp $A/system/core/libutils/Looper.cpp $A/system/core/libutils/NativeHandle.cpp $A/system/core/libutils/Printer.cpp $A/system/core/libutils/RefBase.cpp $A/system/core/libutils/SharedBuffer.cpp $A/system/core/libutils/StopWatch.cpp $A/system/core/libutils/String8.cpp $A/system/core/libutils/String16.cpp $A/system/core/libutils/StrongPointer.cpp $A/system/core/libutils/SystemClock.cpp $A/system/core/libutils/Threads.cpp $A/system/core/libutils/Timers.cpp $A/system/core/libutils/Tokenizer.cpp $A/system/core/libutils/Unicode.cpp $A/system/core/libutils/VectorImpl.cpp
 
 bld nativehelper "-I$A/libnativehelper/include -I$A/libnativehelper/include_jni -I$A/libnativehelper/header_only_include -I$A/system/logging/liblog/include -I$A/system/libbase/include -I$A/system/core/include" \
-    $A/libnativehelper/JNIHelp.c $A/libnativehelper/JniInvocation.c $A/libnativehelper/JniConstants.c $A/libnativehelper/JNIPlatformHelp.c
+    $A/libnativehelper/JNIHelp.c $A/libnativehelper/JniInvocation.c $A/libnativehelper/JniConstants.c $A/libnativehelper/JNIPlatformHelp.c $A/libnativehelper/DlHelp.c $A/libnativehelper/ExpandableString.c
 
 # ============================================================
 # Layer 3: ART sub-libraries
 # ============================================================
 echo ""
 echo "--- Layer 3: ART sub-libraries ---"
-bld sigchain "$ART_DEFS $ART_INC -fno-rtti" $A/art/sigchainlib/sigchain.cc
+bld sigchain "$ART_DEFS $ART_INC -fno-rtti -DHAVE_SIGCHAIN" $A/art/sigchainlib/sigchain.cc
 
-bld dexfile "$ART_DEFS $ART_INC -fno-rtti -include $BC/vixl_math_fix.h" $(ls $A/art/libdexfile/dex/*.cc | grep -v test)
+bld dexfile "$ART_DEFS $ART_INC -fno-rtti" $(ls $A/art/libdexfile/dex/*.cc | grep -v test)
 
-bld artbase "$ART_DEFS $ART_INC -fno-rtti -include $BC/vixl_math_fix.h" $(ls $A/art/libartbase/base/*.cc | grep -v test | grep -v windows | grep -v fuchsia)
+bld artbase "$ART_DEFS $ART_INC -fno-rtti" $(ls $A/art/libartbase/base/*.cc | grep -v test | grep -v windows | grep -v fuchsia)
 
 bld artpalette "$ART_DEFS $ART_INC -fno-rtti" $A/art/libartpalette/apex/palette.cc
 
@@ -186,11 +192,14 @@ echo ""
 echo "--- Layer 3: VIXL (ARM assembler) ---"
 VIXL_DIR=$A/external/vixl/src
 if [ -d "$VIXL_DIR" ]; then
+    # ARM32: exclude aarch64-specific files (cpu-aarch64, etc.)
     VIXL_FILES=$(find $VIXL_DIR -name "*.cc" \
         -not -name "*test*" -not -path "*/test/*" \
         -not -name "*example*" -not -name "*bench*" \
+        -not -name "*aarch64*" \
         | sort)
-    bld vixl "-I$A/external/vixl/src -include $BC/vixl_math_fix.h" $VIXL_FILES
+    # vixl_math_fix.h no longer needed: isnan/isinf/signbit fixes now in libcxx_compat.h
+    bld vixl "-I$A/external/vixl/src -DVIXL_INCLUDE_TARGET_A32" $VIXL_FILES
 else
     echo "  SKIP: VIXL not found at $VIXL_DIR"
 fi
@@ -221,37 +230,51 @@ else
 fi
 
 # ============================================================
-# FINAL REPORT
+# Layer 3: ART Runtime (largest component)
 # ============================================================
-echo ""
 echo ""
 echo "--- Layer 3: ART Runtime ---"
 
-# Collect runtime .cc files (exclude tests, non-arm64 arch, android-specific)
+# Collect runtime .cc files (exclude tests, non-arm arch, android-specific, LP64-only)
 RUNTIME_FILES=$(find $A/art/runtime -name "*.cc" \
     -not -name "*test*" -not -path "*/test/*" -not -name "*gtest*" \
     -not -name "*_android.cc" \
     -not -path "*/arch/arm64/*" -not -path "*/arch/x86/*" \
     -not -path "*/arch/x86_64/*" -not -path "*/arch/riscv64/*" \
+    -not -name "monitor_pool.cc" \
+    -not -name "statsd.cc" \
+    -not -name "mark_compact.cc" \
+    -not -name "nterp.cc" \
     | sort)
 
 # Count source files
 RUNTIME_COUNT=$(echo "$RUNTIME_FILES" | wc -l)
-echo "  Runtime source files: $RUNTIME_COUNT .cc files + ARM assembly stubs"
+echo "  Runtime source files: $RUNTIME_COUNT .cc files"
 
-# Compile ARM assembly entrypoints
-# Skip ARM assembly entrypoints (require asm_support_gen.h which needs full AOSP build)
-    # ART will use interpreter-only mode; quick entrypoints are for JIT/AOT fast paths
-    ASM_STUBS=""
+# Skip ARM assembly entrypoints (require asm_support_gen.h from full AOSP build)
+# ART will use interpreter-only mode; quick entrypoints are for JIT/AOT fast paths
+ASM_STUBS=""
 
-# Also include AOSP's arch/arm .cc files (C++ arch-specific code, NOT the .S files)
+# Include AOSP's arch/arm .cc files (C++ arch-specific code, NOT .S files)
 ARM_CC=$(find $A/art/runtime/arch/arm -name "*.cc" -not -name "*test*" 2>/dev/null | sort)
 
-bld art "$ART_DEFS $ART_INC -fno-rtti -I$BC_SRC -include $BC/vixl_math_fix.h" \
+bld art "$ART_DEFS $ART_INC -fno-rtti -I$BC_SRC" \
     $RUNTIME_FILES $ARM_CC $ASM_STUBS $BC_SRC/art_runtime_stubs.cpp
 
 # ============================================================
-# Layer 3: VIXL (ARM assembler used by ART JIT)
+# Sync to aosp_lib for deployment
+# ============================================================
+echo ""
+echo "--- Syncing to aosp_lib/ ---"
+AOSP_LIB="$ADAPTER_ROOT/out/aosp_lib"
+mkdir -p "$AOSP_LIB"
+for lib in $O/lib*.so; do
+    cp -v "$lib" "$AOSP_LIB/"
+done
+echo "  Synced $(ls $AOSP_LIB/lib*.so 2>/dev/null | wc -l) libraries to aosp_lib/"
+
+# ============================================================
+# FINAL REPORT
 # ============================================================
 echo "=========================================="
 echo "  FINAL REPORT"
@@ -301,7 +324,6 @@ AR_INC="-I$A/frameworks/base/core/jni -I$A/frameworks/base/core/jni/include \
 -I$A/libnativehelper/include_platform \
 -I$A/external/fmtlib/include \
 -I$A/art/runtime -I$A/art/libdexfile/external/include \
--include $BC/vixl_math_fix.h \
 -fno-rtti"
 
 RT_DIR=$A/frameworks/base/core/jni

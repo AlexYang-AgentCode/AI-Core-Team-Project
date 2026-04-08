@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>编译修改记录 — AOSP / OH 源码修改追踪</title>
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-dark: #0d47a1;
+    --accent: #e8710a;
+    --bg: #fafafa;
+    --card-bg: #fff;
+    --text: #333;
+    --text-light: #666;
+    --border: #e0e0e0;
+    --code-bg: #f5f5f5;
+    --aosp: #2e7d32;
+    --ohos: #1565c0;
+    --build: #ef6c00;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', 'Microsoft YaHei', Tahoma, sans-serif; background: var(--bg); color: var(--text); line-height: 1.8; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 20px 30px; }
+  h1 { color: var(--primary-dark); font-size: 1.9em; border-bottom: 3px solid var(--primary); padding-bottom: 12px; margin: 30px 0 20px; background: linear-gradient(90deg, #e3f2fd, transparent); padding: 10px 16px; }
+  h2 { color: var(--primary); font-size: 1.4em; margin: 28px 0 14px; border-left: 4px solid var(--primary); padding-left: 12px; background: linear-gradient(90deg, #f0f7ff, transparent); padding: 8px 12px; }
+  h3 { color: var(--text); font-size: 1.1em; margin: 18px 0 10px; }
+  p { margin: 8px 0; }
+  ul, ol { margin: 8px 0 8px 24px; }
+  li { margin: 4px 0; }
+  .header { background: linear-gradient(135deg, #1565c0, #00695c); color: white; padding: 40px 30px; margin: -20px -30px 30px; }
+  .header h1 { color: white; border-bottom-color: rgba(255,255,255,0.3); background: none; }
+  .header p { color: rgba(255,255,255,0.9); font-size: 1.05em; }
+  .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; margin: 16px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.92em; }
+  th { background: var(--primary); color: white; padding: 10px 12px; text-align: left; }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:hover td { background: #f0f7ff; }
+  code { background: var(--code-bg); padding: 2px 6px; border-radius: 3px; font-family: 'Cascadia Code', Consolas, monospace; font-size: 0.9em; }
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px; padding: 16px; overflow-x: auto; font-size: 0.88em; line-height: 1.5; margin: 12px 0; }
+  pre code { background: none; padding: 0; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.8em; font-weight: 600; color: white; margin-right: 4px; }
+  .tag-aosp { background: var(--aosp); }
+  .tag-ohos { background: var(--ohos); }
+  .tag-build { background: var(--build); }
+  .toc { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; margin: 16px 0; }
+  .toc ul { list-style: none; margin-left: 0; }
+  .toc li { margin: 6px 0; }
+  .toc a { color: var(--primary); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .note { background: #fff3e0; border-left: 4px solid var(--accent); padding: 12px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+  <h1>编译修改记录</h1>
+  <p>AOSP / OH 源码修改追踪 — 每次编译时追加记录，确保所有修改可追溯、可复现</p>
+</div>
+
+<!-- 目录 -->
+<div class="toc">
+  <h3>目录</h3>
+  <ul>
+    <li><a href="#ch1">1. 说明</a></li>
+    <li><a href="#ch2">2. OHOS 补丁</a>
+      <ul>
+        <li><a href="#ch2-1">2.1 Ability Runtime（ohos_patches/ability_rt/）</a></li>
+        <li><a href="#ch2-2">2.2 Bundle Framework（ohos_patches/bundle_framework/）</a></li>
+        <li><a href="#ch2-3">2.3 Graphics（ohos_patches/graphic_2d/）</a></li>
+        <li><a href="#ch2-4">2.4 OH 构建配置（ohos_patches/build/）</a></li>
+      </ul>
+    </li>
+    <li><a href="#ch3">3. AOSP 补丁</a>
+      <ul>
+        <li><a href="#ch3-1">3.1 Framework 入口拦截（aosp_patches/）</a></li>
+        <li><a href="#ch3-2">3.2 AOSP 构建裁剪（build/aosp_build_patches/）</a></li>
+      </ul>
+    </li>
+    <li><a href="#ch4">4. AOSP 交叉编译补丁 — 64 位（aarch64, DAYU600）</a>
+      <ul>
+        <li><a href="#ch4-1">4.1 musl 兼容补丁（ohos_patches/third_party/musl/）</a></li>
+        <li><a href="#ch4-2">4.2 OH 构建产出补丁（ohos_patches/build/）</a></li>
+      </ul>
+    </li>
+    <li><a href="#ch5">5. AOSP 交叉编译补丁 — 32 位（arm32, DAYU200）</a>
+      <ul>
+        <li><a href="#ch5-1">5.1 musl 兼容补丁</a></li>
+        <li><a href="#ch5-2">5.2 Adapter 兼容层修改（bionic_compat）</a></li>
+        <li><a href="#ch5-3">5.3 编译脚本修改</a></li>
+      </ul>
+    </li>
+    <li><a href="#ch6">6. Adapter 编译修改（appspawn-x + apk_installer）</a>
+      <ul>
+        <li><a href="#ch6-1">6.1 appspawn-x 编译</a></li>
+        <li><a href="#ch6-2">6.2 apk_installer 编译</a></li>
+      </ul>
+    </li>
+  </ul>
+</div>
+
+<h1 id="ch1">1. 说明</h1>
+
+<div class="card">
+<p>本文档记录每次编译（全量/增量）过程中对 AOSP 和 OH 源码的修改，包括：</p>
+<ul>
+  <li>修改的文件路径（服务器上的绝对路径）</li>
+  <li>修改内容摘要（改了什么、为什么改）</li>
+  <li>备份文件路径（<code>.bak</code> 文件位置）</li>
+  <li>修改时间</li>
+  <li>所属分类：<span class="tag tag-ohos">OHOS 补丁</span> <span class="tag tag-aosp">AOSP 补丁</span> <span class="tag tag-build">AOSP 交叉编译补丁</span></li>
+</ul>
+</div>
+
+<div class="note">
+  <strong>规则：</strong>修改 AOSP/OH 原文件前必须先备份（<code>cp file file.bak</code>）。编译完成后必须在本文档对应章节追加记录。补丁编译后不还原，持久保留给后续增量编译。
+</div>
+
+<h1 id="ch2">2. OHOS 补丁</h1>
+
+<p>修改 OH 源码以支持 Android 适配层功能。补丁目录：<code>adapter/ohos_patches/</code></p>
+
+<!-- ==================== 2.1 Ability Runtime ==================== -->
+<h2 id="ch2-1">2.1 Ability Runtime（ohos_patches/ability_rt/）</h2>
+
+<div class="card">
+<p>目标源码：<code>~/oh/foundation/ability/ability_runtime/</code></p>
+<table>
+<tr><th>分类</th><th>补丁文件<br>目标文件</th><th>修改内容</th><th>修改原因</th></tr>
+<tr>
+  <td><span class="tag tag-ohos">OHOS</span></td>
+  <td><code>ability_manager_interface.h.patch</code><br>→ <code>foundation/ability/ability_runtime/<br>interfaces/inner_api/ability_manager/include/<br>ability_manager_interface.h</code></td>
+  <td>新增 IPC 方法 <code>StartAbilityInMission(Want, missionId)</code></td>
+  <td>OH 原生不支持在已有 Mission 中压入新 Ability；Android 需要在同一 Task 中启动多个 Activity</td>
+</tr>
+<tr>
+  <td><span class="tag tag-ohos">OHOS</span></td>
+  <td><code>remote_client_manager.h.patch</code><br>→ <code>foundation/ability/ability_runtime/<br>services/appmgr/include/<br>remote_client_manager.h</code></td>
+  <td>新增 <code>GetAndroidSpawnClient()</code> 方法和 <code>androidSpawnClient_</code> 成员</td>
+  <td>Android 应用需要通过 appspawn-x 而非标准 appspawn 孵化进程（需启动 ART VM）</td>
+</tr>
+<tr>
+  <td><span class="tag tag-ohos">OHOS</span></td>
+  <td><code>app_mgr_service_inner.cpp.patch</code><br>→ <code>foundation/ability/ability_runtime/<br>services/appmgr/src/<br>app_mgr_service_inner.cpp</code></td>
+  <td>在 <code>StartProcess()</code> 中新增 <code>bundleType == APP_ANDROID</code> 检测，路由到 appspawn-x</td>
+  <td>OH AppMgr 默认只通过标准 appspawn 启动进程，需为 Android APK 增加 appspawn-x 路由分支</td>
+</tr>
+<tr>
+  <td><span class="tag tag-ohos">OHOS</span></td>
+  <td><code>mission.h</code>（整文件替换）<br>→ <code>foundation/ability/ability_runtime/<br>services/abilitymgr/include/mission/<br>mission.h</code></td>
+  <td>将 <code>abilityRecord_</code> 改为 <code>abilityStack_</code>（vector），新增 <code>PushAbility</code>、<code>PopAbility</code>、<code>FindAbilityByName</code>、<code>IsMultiAbilityMode</code> 等方法</td>
+  <td>OH Mission 原生只支持单 Ability；Android Task 可包含多个 Activity 的回退栈</td>
+</tr>
+<tr>
+  <td><span class="tag tag-ohos">OHOS</span></td>
+  <td><code>mission.cpp</code>（整文件替换）<br>→ <code>foundation/ability/ability_runtime/<br>services/abilitymgr/src/mission/<br>mission.cpp</code></td>
+  <td>实现多 Ability 栈方法；<code>GetAbilityRecord()</code> 返回栈顶（向后兼容）</td>
+  <td>mission.h 新增接口的实现，保持 OH 原生单 Ability 场景行为不变</td>
+</tr>
+<tr>
+  <td><span class="tag tag-ohos">OHOS</span></td>
+  <td><code>mission_list_manager_patch.cpp</code>（参考实现）<br>→ <code>foundation/ability/ability_runtime/<br>services/abilitymgr/src/mission/<br>mission_list_manager.cpp</code></td>
+  <td>提供 <code>StartAbilityInMission()</code> 实现；修改 <code>TerminateAbilityLocked()</code> 支持栈式弹出</td>
+  <td>MissionListManager 需配合 Mission 多 Ability 栈，实现 Activity finish 时的栈式回退</td>
+</tr>
+</table>
+</div>
+
+<!-- ==================== 2.2 Bundle Framework ==================== -->
+<h2 id="ch2-2">2.2 Bundle Framework（ohos_patches/bundle_framework/）</h2>
+
+<div class="card">
+<p>目标源码：<code>~/oh/foundation/bundlemanager/bundle_framework/</code></p>
+<table>
+<tr><th>分类</th><th>补丁文件<br>目标文件</th><th>修改内容</th><th>修改原因</th></tr>
+<tr>
+  <td><span class="tag tag-ohos">OHOS</span></td>
+  <td><code>bundle_constants.h.patch</code><br>→ <code>foundation/bundlemanager/bundle_framework/<br>interfaces/inner_api/appexecfwk_base/include/<br>bundle_constants.h</code></td>
+  <td>新增枚举值 <code>BundleType::APP_ANDROID = 10</code></td>
+  <td>OH BMS 无 Android 包类型标识，需要新增枚举以区分 APK 和 HAP</td>
+</tr>
+<tr>
+  <td><span class="tag tag-ohos">OHOS</span></td>
+  <td><code>bundle_mgr_host.cpp.patch</code><br>→ <code>foundation/bundlemanager/bundle_framework/<br>interfaces/inner_api/appexecfwk_core/src/<br>bundlemgr/bundle_mgr_host.cpp</code></td>
+  <td>修复格式化字符串：<code>%llu</code> → <code>%lu</code></td>
+  <td>aarch64 上 size_t 为 unsigned long，原代码格式说明符不匹配导致 <code>-Werror=format</code> 编译失败</td>
+</tr>
+<tr>
+  <td><span class="tag tag-ohos">OHOS</span></td>
+  <td><code>installd_interface.h.patch</code><br>→ <code>foundation/bundlemanager/bundle_framework/<br>services/bundlemgr/include/installd/<br>installd_interface.h</code></td>
+  <td>新增 5 个 IPC 方法（codes 90-94）：<code>CreateAndroidDataDir</code>、<code>ExtractApkNativeLibs</code>、<code>DexOptAndroid</code>、<code>RemoveAndroidDataDir</code>、<code>VerifyApkSignature</code></td>
+  <td>OH installd 无 Android APK 安装能力，需扩展 IPC 接口支持 APK 文件操作</td>
+</tr>
+<tr>
+  <td><span class="tag tag-ohos">OHOS</span></td>
+  <td><code>bundle_installer.cpp.patch</code><br>→ <code>foundation/bundlemanager/bundle_framework/<br>services/bundlemgr/src/<br>bundle_installer.cpp</code></td>
+  <td>新增 APK 检测（<code>.apk</code> 后缀）和 <code>ProcessApkInstall()</code> 流程：Manifest 解析、签名验证、UID 分配、BMS 注册</td>
+  <td>BMS 原生只处理 HAP 安装，需增加 APK 安装入口和完整流程</td>
+</tr>
+<tr>
+  <td><span class="tag tag-ohos">OHOS</span></td>
+  <td><code>installd_host_impl_android.cpp</code>（新增文件）<br>→ <code>foundation/bundlemanager/bundle_framework/<br>services/bundlemgr/src/installd/<br>installd_host_impl_android.cpp</code></td>
+  <td>实现 5 个 Android APK 安装 IPC 方法：数据目录创建、native lib 提取、dex2oat、目录清理、签名验证</td>
+  <td>installd_interface.h 中新增接口的服务端实现</td>
+</tr>
+</table>
+</div>
+
+<!-- ==================== 2.3 Graphics ==================== -->
+<h2 id="ch2-3">2.3 Graphics（ohos_patches/graphic_2d/）</h2>
+
+<div class="card">
+<p>目标源码：<code>~/oh/foundation/graphic/graphic_2d/</code></p>
+<table>
+<tr><th>分类</th><th>补丁文件<br>目标文件</th><th>修改内容</th><th>修改原因</th></tr>
+<tr>
+  <td><span class="tag tag-ohos">OHOS</span></td>
+  <td><code>rs_buffer_reclaim.cpp.patch</code><br>→ <code>foundation/graphic/graphic_2d/<br>rosen/modules/render_service_base/src/<br>feature/buffer_reclaim/rs_buffer_reclaim.cpp</code></td>
+  <td>修复格式化字符串：<code>%u</code> → <code>%zu</code></td>
+  <td>aarch64 上 size_t 格式说明符不匹配，<code>-Werror=format</code> 编译失败</td>
+</tr>
+</table>
+</div>
+
+<!-- ==================== 2.4 OH 构建配置 ==================== -->
+<h2 id="ch2-4">2.4 OH 构建配置（ohos_patches/build/）</h2>
+
+<div class="card">
+<p>目标源码：<code>~/oh/</code> 各子目录（GN/GNI 构建文件）</p>
+<table>
+<tr><th>分类</th><th>补丁文件<br>目标文件</th><th>修改内容</th><th>修改原因</th></tr>
+<tr>
+  <td><span class="tag tag-ohos">OHOS</span></td>
+  <td><code>ets2abc_config.gni.patch</code><br>→ <code>build/config/components/ets_frontend/<br>ets2abc_config.gni</code></td>
+  <td>禁用 ETS SDK 依赖（kits、api、arkts、ui_plugins），注释掉标准库依赖</td>
+  <td>本项目只编译系统服务模块，不需要完整 ETS 前端工具链，裁剪以减少编译依赖</td>
+</tr>
+<tr>
+  <td><span class="tag tag-ohos">OHOS</span></td>
+  <td><code>app_internal.gni.patch</code><br>→ <code>build/ohos/app/app_internal.gni</code></td>
+  <td>禁用 <code>ace_js2bundle</code> 依赖，ETS loader 路径改为静态</td>
+  <td>ace_js2bundle 模块不在编译目标内，动态路径解析失败导致 GN 报错</td>
+</tr>
+<tr>
+  <td><span class="tag tag-ohos">OHOS</span></td>
+  <td><code>libjpeg-turbo/BUILD.gn.patch</code><br>→ <code>third_party/libjpeg-turbo/BUILD.gn</code></td>
+  <td>为 <code>turbojpeg_static</code> 添加 camera pipeline 的 visibility 白名单</td>
+  <td>camera 模块引用 turbojpeg 但不在原始 visibility 列表中，GN 检查报错</td>
+</tr>
+<tr>
+  <td><span class="tag tag-ohos">OHOS</span></td>
+  <td><code>ui_lite/.../BUILD.gn.patch</code><br>→ <code>foundation/arkui/ui_lite/<br>ext/updater/BUILD.gn</code></td>
+  <td>注释掉 <code>graphic_utils_lite</code> 依赖</td>
+  <td>graphic_utils_lite 模块缺失导致 updater 编译失败，本项目不需要 updater</td>
+</tr>
+<tr>
+  <td><span class="tag tag-ohos">OHOS</span></td>
+  <td><code>dayu210_config.json</code>（整文件替换）<br>→ <code>productdefine/common/products/<br>dayu210.json</code></td>
+  <td>自定义产品配置文件，裁剪子系统列表至编译所需最小集</td>
+  <td>原始 config.json 包含全量子系统，部分子系统源码缺失导致 GN 报错</td>
+</tr>
+<tr>
+  <td><span class="tag tag-ohos">OHOS</span></td>
+  <td><code>ninja_patches/apply_all.sh</code>（入口脚本）<br>→ 运行时调用 <code>patch_arkruntime.sh</code>、<br><code>patch_ani_helpers.sh</code>、<code>patch_irtoc.sh</code></td>
+  <td>批量应用所有 ninja 补丁的入口脚本</td>
+  <td>统一执行 3 个 ninja 补丁，避免遗漏</td>
+</tr>
+</table>
+<p style="color: var(--text-light); font-size: 0.9em;"><strong>注：</strong><code>ohos_patches/build.bk/</code> 为 <code>ohos_patches/build/</code> 的旧版备份，内容相同，不再单独列出。</p>
+</div>
+
+<!-- ==================== 3. AOSP 补丁 ==================== -->
+<h1 id="ch3">3. AOSP 补丁</h1>
+
+<p>修改 AOSP 源码以安装适配层入口和裁剪不需要的模块。</p>
+
+<!-- ==================== 3.1 Framework 入口拦截 ==================== -->
+<h2 id="ch3-1">3.1 Framework 入口拦截（aosp_patches/）</h2>
+
+<div class="card">
+<p>目标源码：<code>~/aosp/frameworks/</code>｜补丁目录：<code>adapter/aosp_patches/frameworks/</code></p>
+<table>
+<tr><th>分类</th><th>补丁文件<br>目标文件</th><th>修改内容</th><th>修改原因</th></tr>
+<tr>
+  <td><span class="tag tag-aosp">AOSP</span></td>
+  <td><code>ActivityManager.java.patch</code><br>→ <code>frameworks/base/core/java/android/app/<br>ActivityManager.java</code></td>
+  <td>修改 <code>IActivityManagerSingleton.create()</code>：检测 OH 环境时返回 <code>ActivityManagerAdapter</code>，否则回退原始实现</td>
+  <td>Android AMS 入口拦截，将 IPC 路由到 OH AbilityManager</td>
+</tr>
+<tr>
+  <td><span class="tag tag-aosp">AOSP</span></td>
+  <td><code>ActivityTaskManager.java.patch</code><br>→ <code>frameworks/base/core/java/android/app/<br>ActivityTaskManager.java</code></td>
+  <td>修改 <code>IActivityTaskManagerSingleton.create()</code>：检测 OH 环境时返回 <code>ActivityTaskManagerAdapter</code>，否则回退原始实现</td>
+  <td>Android ATMS 入口拦截，将 Task 管理路由到 OH MissionManager</td>
+</tr>
+<tr>
+  <td><span class="tag tag-aosp">AOSP</span></td>
+  <td><code>ActivityThread.java.patch</code><br>→ <code>frameworks/base/core/java/android/app/<br>ActivityThread.java</code></td>
+  <td>修改 <code>getPackageManager()</code>：检测 OH 环境时返回 <code>PackageManagerAdapter</code>，否则回退原始 IPackageManager</td>
+  <td>Android PMS 入口拦截，将包管理路由到 OH BundleManager</td>
+</tr>
+<tr>
+  <td><span class="tag tag-aosp">AOSP</span></td>
+  <td><code>WindowManagerGlobal.java.patch</code><br>→ <code>frameworks/base/core/java/android/view/<br>WindowManagerGlobal.java</code></td>
+  <td>修改 <code>getWindowManagerService()</code> 和 <code>getWindowSession()</code>：检测 OH 环境时返回 <code>WindowManagerAdapter</code> / <code>WindowSessionAdapter</code></td>
+  <td>Android WMS/Session 入口拦截，将窗口管理路由到 OH SceneSession</td>
+</tr>
+</table>
+</div>
+
+<!-- ==================== 3.2 AOSP 构建裁剪 ==================== -->
+<h2 id="ch3-2">3.2 AOSP 构建裁剪（build/aosp_build_patches/）</h2>
+
+<div class="card">
+<p>目标源码：<code>~/aosp/</code>｜补丁目录：<code>adapter/build/aosp_build_patches/</code></p>
+<table>
+<tr><th>分类</th><th>补丁文件<br>目标文件</th><th>修改内容</th><th>修改原因</th></tr>
+<tr>
+  <td><span class="tag tag-aosp">AOSP</span></td>
+  <td><code>build_make.patch</code><br>→ <code>build/make/</code> 构建脚本</td>
+  <td>裁剪不需要的构建目标和路径</td>
+  <td>精简 AOSP 源码只编译 framework.jar，减少依赖和编译时间</td>
+</tr>
+<tr>
+  <td><span class="tag tag-aosp">AOSP</span></td>
+  <td><code>frameworks_base.patch</code><br>→ <code>frameworks/base/</code> 构建文件</td>
+  <td>调整 framework 模块构建配置</td>
+  <td>适配精简 AOSP 环境，移除缺失模块的依赖</td>
+</tr>
+<tr>
+  <td><span class="tag tag-aosp">AOSP</span></td>
+  <td><code>frameworks_base_disabled.patch</code><br>→ <code>frameworks/base/</code> 构建文件</td>
+  <td>禁用不需要的 framework 子模块</td>
+  <td>减少编译范围，避免缺少源码的模块报错</td>
+</tr>
+<tr>
+  <td><span class="tag tag-aosp">AOSP</span></td>
+  <td><code>art.patch</code><br>→ <code>art/</code> 构建文件</td>
+  <td>裁剪 ART 模块构建依赖</td>
+  <td>ART 完整编译不在当前目标内，仅保留 framework.jar 所需的最小依赖</td>
+</tr>
+<tr>
+  <td><span class="tag tag-aosp">AOSP</span></td>
+  <td><code>modules_Bluetooth.patch</code><br>→ <code>packages/modules/Bluetooth/</code></td>
+  <td>禁用 Bluetooth 模块构建</td>
+  <td>源码未完整同步，编译时缺少依赖报错</td>
+</tr>
+<tr>
+  <td><span class="tag tag-aosp">AOSP</span></td>
+  <td><code>modules_Wifi.patch</code><br>→ <code>packages/modules/Wifi/</code></td>
+  <td>禁用 Wifi 模块构建</td>
+  <td>同上</td>
+</tr>
+<tr>
+  <td><span class="tag tag-aosp">AOSP</span></td>
+  <td><code>modules_Media.patch</code><br>→ <code>packages/modules/Media/</code></td>
+  <td>禁用 Media 模块构建</td>
+  <td>同上</td>
+</tr>
+<tr>
+  <td><span class="tag tag-aosp">AOSP</span></td>
+  <td><code>modules_Connectivity.patch</code><br>→ <code>packages/modules/Connectivity/</code></td>
+  <td>禁用 Connectivity 模块构建</td>
+  <td>同上</td>
+</tr>
+<tr>
+  <td><span class="tag tag-aosp">AOSP</span></td>
+  <td><code>modules_Connectivity_tethering.patch</code><br>→ <code>packages/modules/Connectivity/Tethering/</code></td>
+  <td>禁用 Connectivity Tethering 子模块构建</td>
+  <td>同上，Tethering 为 Connectivity 的独立子模块</td>
+</tr>
+<tr>
+  <td><span class="tag tag-aosp">AOSP</span></td>
+  <td><code>modules_AdServices.patch</code><br>→ <code>packages/modules/AdServices/</code></td>
+  <td>禁用 AdServices 模块构建</td>
+  <td>同上</td>
+</tr>
+<tr>
+  <td><span class="tag tag-aosp">AOSP</span></td>
+  <td><code>modules_StatsD.patch</code><br>→ <code>packages/modules/StatsD/</code></td>
+  <td>禁用 StatsD 模块构建</td>
+  <td>同上</td>
+</tr>
+<tr>
+  <td><span class="tag tag-aosp">AOSP</span></td>
+  <td><code>modules_Virtualization.patch</code><br>→ <code>packages/modules/Virtualization/</code></td>
+  <td>禁用 Virtualization 模块构建</td>
+  <td>同上</td>
+</tr>
+<tr>
+  <td><span class="tag tag-aosp">AOSP</span></td>
+  <td><code>modules_Scheduling.patch</code><br>→ <code>packages/modules/Scheduling/</code></td>
+  <td>禁用 Scheduling 模块构建</td>
+  <td>同上</td>
+</tr>
+<tr>
+  <td><span class="tag tag-aosp">AOSP</span></td>
+  <td><code>modules_common.patch</code><br>→ <code>packages/modules/common/</code></td>
+  <td>禁用 modules common 构建</td>
+  <td>同上</td>
+</tr>
+<tr>
+  <td><span class="tag tag-aosp">AOSP</span></td>
+  <td><code>external_conscrypt.patch</code><br>→ <code>external/conscrypt/</code></td>
+  <td>裁剪 conscrypt 模块构建</td>
+  <td>conscrypt 部分依赖缺失，裁剪以通过编译</td>
+</tr>
+<tr>
+  <td><span class="tag tag-aosp">AOSP</span></td>
+  <td><code>external_icu.patch</code><br>→ <code>external/icu/</code></td>
+  <td>裁剪 ICU 模块构建</td>
+  <td>ICU 部分依赖缺失，裁剪以通过编译</td>
+</tr>
+<tr>
+  <td><span class="tag tag-aosp">AOSP</span></td>
+  <td><code>disabled_bp_files.txt</code><br>（配置清单，非补丁）</td>
+  <td>列出需要禁用的 Android.bp 文件路径（500+ 个）</td>
+  <td>精简 AOSP 编译范围的控制清单，配合 build_make.patch 使用</td>
+</tr>
+</table>
+</div>
+
+<!-- ==================== 4. AOSP 交叉编译补丁 — 64 位 ==================== -->
+<h1 id="ch4">4. AOSP 交叉编译补丁 — 64 位（aarch64, DAYU600）</h1>
+
+<p>使用 OH clang + musl 工具链交叉编译 AOSP 原生库 64 位版本（libart.so、libandroid_runtime.so 等）。<br>
+编译脚本：<code>cross_compile_100pct.sh</code>｜目标三元组：<code>aarch64-linux-ohos</code>｜产出目录：<code>out/native/</code></p>
+
+<!-- ==================== 4.1 musl 兼容补丁 ==================== -->
+<h2 id="ch4-1">4.1 musl 兼容补丁（ohos_patches/third_party/musl/）</h2>
+
+<div class="card">
+<p>目标源码：<code>~/oh/third_party/musl/</code>｜补丁目录：<code>adapter/ohos_patches/third_party/musl/</code></p>
+<p><strong>背景：</strong>AOSP 代码假定 bionic/glibc 环境（<code>SYS_*</code> 宏、time64 系统调用等），musl 头文件缺少这些定义导致交叉编译失败。</p>
+<table>
+<tr><th>分类</th><th>补丁文件<br>目标文件</th><th>修改内容</th><th>修改原因</th></tr>
+<tr>
+  <td><span class="tag tag-build">交叉编译</span></td>
+  <td><code>syscall.h.in.patch</code><br>→ <code>third_party/musl/arch/aarch64/<br>bits/syscall.h.in</code></td>
+  <td>追加 aarch64 time64 系统调用别名（<code>__NR_futex_time64</code> → <code>__NR_futex</code> 等）</td>
+  <td>aarch64 原生使用 64 位 time，无 time64 变体；AOSP art/runtime 引用 <code>SYS_futex_time64</code> 导致未定义错误</td>
+</tr>
+<tr>
+  <td><span class="tag tag-build">交叉编译</span></td>
+  <td><code>ADLTSection.h.patch</code><br>→ <code>third_party/musl/src/internal/<br>ADLTSection.h</code></td>
+  <td>位域类型从 <code>Elf64_Off</code> 改为 <code>unsigned long long</code></td>
+  <td>OH clang 编译 musl 头文件时 <code>Elf64_Off</code> 类型未定义或不匹配，阻塞 libart.so 链接</td>
+</tr>
+<tr>
+  <td><span class="tag tag-build">交叉编译</span></td>
+  <td><code>create_syscall.sh</code>（增强脚本）<br>→ <code>third_party/musl/scripts/<br>create_syscall.sh</code></td>
+  <td>增强：同时生成 <code>__NR_*</code> 和 <code>SYS_*</code> 定义，追加 time64 兼容别名</td>
+  <td>AOSP 代码使用 <code>SYS_*</code> 前缀（bionic/glibc 惯例），musl 原生只生成 <code>__NR_*</code>，从源头解决缺失问题</td>
+</tr>
+</table>
+</div>
+
+<!-- ==================== 4.2 OH 构建产出补丁 ==================== -->
+<h2 id="ch4-2">4.2 OH 构建产出补丁（ohos_patches/build/）</h2>
+
+<div class="card">
+<p>目标：<code>~/oh/out/rk3568/</code> 构建产出文件（ninja 文件、生成头文件）</p>
+<p><strong>背景：</strong>交叉编译依赖 OH 构建环境中的 arkcompiler/irtoc 等模块，这些模块存在 segfault 等问题无法直接编译，需通过 ninja 补丁绕过。</p>
+<table>
+<tr><th>分类</th><th>补丁文件<br>目标文件</th><th>修改内容</th><th>修改原因</th></tr>
+<tr>
+  <td><span class="tag tag-build">交叉编译</span></td>
+  <td><code>musl_syscall_fix.sh</code>（脚本）<br>→ 运行时修改 <code>out/rk3568/obj/<br>third_party/musl/.../bits/syscall.h</code></td>
+  <td>为 musl <code>syscall.h</code> 补充 <code>SYS_*</code> 别名（从 <code>__NR_*</code> 生成）</td>
+  <td>GN 生成后的 syscall.h 仍只有 <code>__NR_*</code> 定义，AOSP 代码使用 <code>SYS_*</code> 前缀导致编译失败</td>
+</tr>
+<tr>
+  <td><span class="tag tag-build">交叉编译</span></td>
+  <td><code>ninja_patches/patch_arkruntime.sh</code><br>→ <code>out/rk3568/obj/arkcompiler/<br>runtime_core/.../libarkruntime.ninja</code></td>
+  <td>将 solink 规则替换为 phony 规则</td>
+  <td>irtoc segfault 导致 libarkruntime.so 无法编译，改用设备预编译 .so 替代</td>
+</tr>
+<tr>
+  <td><span class="tag tag-build">交叉编译</span></td>
+  <td><code>ninja_patches/patch_ani_helpers.sh</code><br>→ <code>out/rk3568/obj/arkcompiler/<br>.../libani_helpers/ani_helpers.ninja</code></td>
+  <td>将 solink 规则替换为 phony 规则</td>
+  <td>libani_helpers 依赖 libarkruntime，同样因 irtoc 问题无法编译，使用设备 .so 替代</td>
+</tr>
+<tr>
+  <td><span class="tag tag-build">交叉编译</span></td>
+  <td><code>ninja_patches/patch_irtoc.sh</code><br>→ <code>out/rk3568/toolchain.ninja</code><br>（irtoc 相关行）</td>
+  <td>将 irtoc 对象生成命令替换为 touch 命令</td>
+  <td>irtoc 工具处理 interpreter_inline.bc 时 segfault，跳过编译避免阻塞整个构建</td>
+</tr>
+</table>
+</div>
+
+<!-- ==================== 5. AOSP 交叉编译补丁 — 32 位 ==================== -->
+<h1 id="ch5">5. AOSP 交叉编译补丁 — 32 位（arm32, DAYU200）</h1>
+
+<p>使用 OH clang + musl 工具链交叉编译 AOSP 原生库 32 位版本。<br>
+编译脚本：<code>cross_compile_arm32.sh</code>｜目标三元组：<code>arm-linux-ohos</code>｜产出目录：<code>out/native-arm32/</code><br>
+编译日期：2026-04-08｜产出：<strong>16 个 .so</strong>，libart.so 232/232 (100%) strict link，ART 内部 UND 符号 0，总错误 4</p>
+
+<div class="note">
+<strong>关键特性：</strong>32 位交叉编译<strong>不修改任何 AOSP 或 OH 源码</strong>。所有兼容性问题通过 adapter 自身的头文件（libcxx_compat.h、vixl_math_fix.h）和编译选项解决，完全遵循"编译隔离"原则。对比 64 位版本需修改 AOSP thread.h/metrics.h 和 OH cstdlib/stdlib.h，32 位方案更干净。
+</div>
+
+<!-- ==================== 5.1 musl 兼容补丁 ==================== -->
+<h2 id="ch5-1">5.1 musl 兼容补丁</h2>
+
+<div class="card">
+<p>32 位交叉编译复用第 4 章中的 musl 源码补丁（<code>syscall.h.in.patch</code>、<code>ADLTSection.h.patch</code>、<code>create_syscall.sh</code>），musl 源码修改对 arm32 和 aarch64 均生效。</p>
+<p>此外，32 位特有的差异：</p>
+<table>
+<tr><th>分类</th><th>补丁文件<br>目标文件</th><th>修改内容</th><th>修改原因</th></tr>
+<tr>
+  <td><span class="tag tag-build">交叉编译</span></td>
+  <td><code>musl_syscall_fix.sh</code>（脚本）<br>→ 运行时修改 <code>out/rk3568/obj/<br>third_party/musl/.../bits/syscall.h</code></td>
+  <td>为 arm32 musl <code>syscall.h</code> 补充 <code>SYS_*</code> 别名</td>
+  <td>同 64 位；arm32 sysroot 下的 syscall.h 同样缺少 <code>SYS_*</code> 定义</td>
+</tr>
+</table>
+<p style="color: var(--text-light);">（32 位交叉编译使用独立脚本直接编译，不依赖 OH ninja 构建流程，因此无需 ninja_patches）</p>
+</div>
+
+<!-- ==================== 5.2 Adapter 兼容层修改 ==================== -->
+<h2 id="ch5-2">5.2 Adapter 兼容层修改（bionic_compat）</h2>
+
+<div class="card">
+<p>目标文件：<code>adapter/framework/appspawn-x/bionic_compat/</code></p>
+<p><strong>背景：</strong>ARM32 musl 与 bionic 的差异比 aarch64 更大（缺少浮点 abs()、sigchain 不匹配、UFFD 定义缺失等），需在 adapter 兼容层中集中解决。</p>
+<table>
+<tr><th>分类</th><th>文件</th><th>修改内容</th><th>修改原因</th></tr>
+<tr>
+  <td><span class="tag tag-build">交叉编译</span></td>
+  <td><code>bionic_compat/include/<br>libcxx_compat.h</code><br>（§9 新增）</td>
+  <td>新增浮点 abs() 全局重载：<code>inline float abs(float)</code>、<code>inline double abs(double)</code>、<code>inline long double abs(long double)</code>。<strong>仅浮点类型，不含整型重载。</strong></td>
+  <td>musl <code>stdlib.h</code> 仅提供 <code>int abs(int)</code>。libc++ <code>cmath</code> 用 <code>using ::abs _LIBCPP_USING_IF_EXISTS;</code> 引入全局 abs，但 <code>::abs(double)</code> 不存在，导致 <code>poisson_distribution.h</code> 报 "unresolved using declaration"。若同时添加整型重载（long/long long）则与 musl 的 <code>int abs(int)</code> 产生歧义。</td>
+</tr>
+<tr>
+  <td><span class="tag tag-build">交叉编译</span></td>
+  <td><code>bionic_compat/include/<br>libcxx_compat.h</code><br>（§13 修改）</td>
+  <td>SigchainAction 结构体对齐 AOSP <code>art/sigchainlib/sigchain.h</code> 真实定义：字段改为 <code>sc_sigaction</code>、<code>sc_mask</code>（sigset_t）、<code>sc_flags</code>（unsigned long long）。新增 4 个弱符号声明：<code>AddSpecialSignalHandlerFn</code>、<code>RemoveSpecialSignalHandlerFn</code>、<code>EnsureFrontOfChain</code>、<code>SkipAddSignalHandler</code>。</td>
+  <td>旧 stub 字段（<code>bool sa_flags</code>）与 ART 代码使用的字段（<code>sc_mask</code>、<code>sc_flags</code>）不匹配，导致 fault_handler.cc 等 3 个文件编译失败。</td>
+</tr>
+<tr>
+  <td><span class="tag tag-build">交叉编译</span></td>
+  <td><code>bionic_compat/include/<br>libcxx_compat.h</code><br>（§14 新增）</td>
+  <td>新增 UFFD 内核接口定义：<code>UFFDIO_CONTINUE</code>（0xC018AA07）、<code>UFFD_PAGEFAULT_FLAG_MINOR</code>（1 &lt;&lt; 2）</td>
+  <td>musl ARM32 sysroot 的内核头文件较旧，缺少新版 userfaultfd ioctl 定义，导致 mark_compact.cc 编译失败</td>
+</tr>
+<tr>
+  <td><span class="tag tag-build">交叉编译</span></td>
+  <td><code>bionic_compat/include/<br>vixl_math_fix.h</code><br>（修改）</td>
+  <td>移除 abs() 5 个重载（float/double/long double/long/long long），仅保留 isnan/isinf/signbit/isfinite/isnormal/fpclassify 修复</td>
+  <td>abs() 重载已移至 libcxx_compat.h（force-include 全局生效）。vixl_math_fix.h 仅在 VIXL 目标使用 <code>-include</code>，保留 abs 会与 libcxx_compat.h 中的定义重复导致 "redefinition of 'abs'" 错误。</td>
+</tr>
+<tr>
+  <td><span class="tag tag-build">交叉编译</span></td>
+  <td><code>bionic_compat/src/<br>art_runtime_stubs.cpp</code><br>（§9 新增）</td>
+  <td>§10: 新增 <strong>243 个</strong> ARM ASM entrypoint C 桩（13 hidden + 230 regular），包括：解释器入口 (ExecuteNterpImpl/ExecuteSwitchImplAsm)、JNI 入口 (art_jni_*)、异常/控制流 (art_quick_deliver_exception/throw_*)、字段访问 (get/set_*)、类型解析 (resolve_*)、锁 (lock/unlock_*)、内存分配 (6 allocator × 24 变体 = 144，用 ALLOC_STUBS 宏批量生成)、读屏障 (read_barrier_mark_reg00-11) 等。所有桩实现为 <code>__builtin_trap()</code>。</td>
+  <td>ART 的 <code>art_quick_entrypoints_arm.S</code> 依赖 <code>asm_support_gen.h</code>（AOSP 完整编译生成），交叉编译环境无法生成。hidden 符号无法被 <code>--unresolved-symbols=ignore-all</code> 跳过；regular 符号在 RTLD_NOW 加载时必须解析。提供全量 C 桩使 libart.so 以 strict 模式链接且可被 RTLD_NOW 加载。</td>
+</tr>
+<tr>
+  <td><span class="tag tag-build">交叉编译</span></td>
+  <td><code>bionic_compat/include/<br>libcxx_compat.h</code><br>（§2 新增）</td>
+  <td>新增 musl math.h 宏修复：<code>#include &lt;math.h&gt;</code> 后 <code>#undef signbit/isfinite/isinf/isnan/isnormal/fpclassify</code>，提供 C++ 函数替代（利用 math.h include guard 防止后续重定义）</td>
+  <td>musl math.h 将 signbit/isnan 等定义为宏，导致 fmtlib 中 <code>std::signbit(value)</code> 展开为非法的 <code>std::__builtin_signbit(value)</code>。此修复全局生效（libcxx_compat.h force-include），无需再为每个目标单独 include vixl_math_fix.h</td>
+</tr>
+<tr>
+  <td><span class="tag tag-build">交叉编译</span></td>
+  <td><code>bionic_compat/include/<br>odr_statslog/odr_statslog.h</code><br>（修改）</td>
+  <td>新增 <code>odrefresh::UploadStatsIfAvailable(std::string*)</code> 内联桩声明</td>
+  <td>runtime.cc 引用此函数但 ART_INC 缺少 <code>art/odrefresh/include</code> 路径（已在脚本中补充后由 AOSP 原始头文件提供）</td>
+</tr>
+<tr>
+  <td><span class="tag tag-build">交叉编译</span></td>
+  <td><code>bionic_compat/src/<br>art_runtime_stubs.cpp</code><br>（§11 新增）</td>
+  <td>新增 <strong>73 个</strong> ART C++ mangled name trap 桩，覆盖排除文件产生的内部符号：operator&lt;&lt; (~30 个枚举/类型打印)、ProfileCompilationInfo (~16 个)、InstructionSetFeatures (~10 个，x86/arm64/riscv64)、MarkCompact (3 个)、metrics/statsd (7 个) 等。另含 1 个静态数据成员 (ProfileSampleAnnotation::kNone) 用 <code>char[64]</code> 提供存储。</td>
+  <td>libart.so 的 257 个 _ZN3art 未解析符号中，184 个由 libartbase+libdexfile 运行时提供，剩余 73 个来自排除文件（nterp/statsd/mark_compact/monitor_pool），RTLD_NOW 加载时必须有符号定义。提供 trap 桩后 ART 内部 UND 符号 <strong>降为 0</strong>。</td>
+</tr>
+</table>
+</div>
+
+<!-- ==================== 5.3 编译脚本修改 ==================== -->
+<h2 id="ch5-3">5.3 编译脚本修改</h2>
+
+<div class="card">
+<p>文件：<code>adapter/build/cross_compile_arm32.sh</code>（基于 64 位版 <code>cross_compile_100pct.sh</code> 重写）</p>
+<table>
+<tr><th>修改项</th><th>64位原始值</th><th>32位修改后</th><th>修改原因</th></tr>
+<tr>
+  <td>目标三元组</td>
+  <td><code>aarch64-linux-ohos</code></td>
+  <td><code>arm-linux-ohos</code></td>
+  <td>ARM32 目标架构</td>
+</tr>
+<tr>
+  <td>musl lib 路径</td>
+  <td><code>lib/aarch64-linux-ohos</code></td>
+  <td><code>lib/arm-linux-ohos</code></td>
+  <td>ARM32 musl 运行时库路径</td>
+</tr>
+<tr>
+  <td>C/C++ 编译器标志</td>
+  <td>共用 COMMON（含 <code>-include libcxx_compat.h</code>）</td>
+  <td><strong>分离 CXXF/CF</strong>：C++ 文件 force-include libcxx_compat.h，C 文件不包含（仅传入 <code>-D__ANDROID_API__=34 -DPAGE_SIZE=4096</code>）</td>
+  <td>避免 C++ 类型（bool、sigset_t）泄漏到 C 文件（nativehelper/*.c、lz4/*.c）</td>
+</tr>
+<tr>
+  <td>vixl_math_fix.h 使用范围</td>
+  <td>未使用</td>
+  <td>仅 VIXL 目标（<code>-include vixl_math_fix.h</code>）；dexfile/artbase/art 不使用</td>
+  <td>vixl_math_fix.h 的 isnan/isinf 修复仅 VIXL 需要，全局应用会引入 abs 重定义</td>
+</tr>
+<tr>
+  <td>sigchain 编译标志</td>
+  <td>无特殊标志</td>
+  <td><code>-DHAVE_SIGCHAIN</code></td>
+  <td>防止 libcxx_compat.h 中的 SigchainAction stub 与 art/sigchainlib/sigchain.h 冲突</td>
+</tr>
+<tr>
+  <td>VIXL 目标定义</td>
+  <td>无</td>
+  <td><code>-DVIXL_INCLUDE_TARGET_A32</code>，排除 <code>*aarch64*</code> 文件</td>
+  <td>ARM32 需要 A32 代码缓冲区分配器；aarch64 专属文件在 arm32 上不适用</td>
+</tr>
+<tr>
+  <td>ART arch 文件</td>
+  <td>包含 <code>arch/arm64/</code> .cc + .S</td>
+  <td>包含 <code>arch/arm/</code> .cc，跳过 .S</td>
+  <td>ARM32 arch 代码；.S 依赖 asm_support_gen.h，用 C 桩替代</td>
+</tr>
+<tr>
+  <td>ART_INC</td>
+  <td>含 <code>aosp_overlay/art</code> 路径</td>
+  <td>移除 aosp_overlay；新增 <code>-I$A/art/odrefresh/include</code></td>
+  <td>aosp_overlay 不存在；odrefresh 路径供 runtime.cc 编译使用</td>
+</tr>
+<tr>
+  <td>ART 排除文件</td>
+  <td>无</td>
+  <td>排除 monitor_pool.cc (LP64)、statsd.cc、mark_compact.cc (UFFD)、nterp.cc (abs歧义)</td>
+  <td>这 4 个文件在 ARM32 环境下有不可通过编译选项解决的根本性问题，Hello World 不依赖其功能</td>
+</tr>
+<tr>
+  <td>isnan/isinf/signbit 修复</td>
+  <td>未使用</td>
+  <td>移至 libcxx_compat.h（全局生效），VIXL 不再需要 <code>-include vixl_math_fix.h</code></td>
+  <td>fmtlib 在 image_space.cc/oat_file_assistant.cc 中也使用 std::signbit，需全局修复</td>
+</tr>
+<tr>
+  <td>ART_DEFS</td>
+  <td>无 ARM32 特有定义</td>
+  <td>新增 <code>-DART_ARM32_SUPPRESS_LOCKFREE_ASSERT</code></td>
+  <td>ARM32 上 64-bit atomic 不是 lock-free，需抑制 ART 的 static_assert</td>
+</tr>
+<tr>
+  <td>libart 链接依赖</td>
+  <td>仅 <code>-lbionic_compat</code></td>
+  <td>完整依赖列表：<code>-llog -lbase -lcutils -lutils -lnativehelper -lsigchain -ldexfile -lartbase -lartpalette -lvixl -llz4 -lziparchive -lart_runtime_stubs</code></td>
+  <td>ARM32 strict link 需要解析所有依赖符号</td>
+</tr>
+<tr>
+  <td>服务器路径</td>
+  <td><code>/root/oh</code> + <code>/root/aosp</code></td>
+  <td><code>/home/HanBingChen/oh</code> + <code>/home/HanBingChen/aosp</code></td>
+  <td>当前 ECS 服务器用户路径</td>
+</tr>
+</table>
+</div>
+
+
+
+<!-- ==================== 6. Adapter 编译修改 ==================== -->
+<h1 id="ch6">6. Adapter 编译修改（appspawn-x + apk_installer）</h1>
+
+<p>Adapter 自身 C++ 产物的独立编译。编译日期：2026-04-08。<br>
+编译脚本：<code>compile_appspawnx.sh</code>、<code>compile_apk_installer.sh</code>｜目标三元组：<code>arm-linux-ohos</code>｜产出目录：<code>out/adapter/</code></p>
+
+<!-- ==================== 6.1 appspawn-x 编译 ==================== -->
+<h2 id="ch6-1">6.1 appspawn-x 编译</h2>
+
+<div class="card">
+<p>产物：<code>appspawn-x</code>（ARM32 可执行文件，56K），4/4 源文件编译通过。</p>
+<table>
+<tr><th>分类</th><th>修改项</th><th>修改内容</th><th>修改原因</th></tr>
+<tr>
+  <td><span class="tag tag-build">编译脚本</span></td>
+  <td><code>build/compile_appspawnx.sh</code><br>（新增）</td>
+  <td>独立编译脚本：OH Clang 直接编译 4 个 .cpp 文件，<code>-include libcxx_compat.h</code> 解决 musl nullptr_t 兼容，链接 OH 系统库（libhilog、libipc_core.z、libsamgr_proxy.z 等）</td>
+  <td>appspawn-x 的 BUILD.gn 依赖不存在的 <code>//third_party/android/runtime</code> 路径，无法通过 OH GN 构建。独立脚本绕过 GN。</td>
+</tr>
+<tr>
+  <td><span class="tag tag-build">编译脚本</span></td>
+  <td>include 路径</td>
+  <td>新增 AOSP <code>libnativehelper/include_jni</code>（jni.h）、<code>libnativehelper/include_platform</code>（JniInvocation.h）、OH appspawn/init/hilog/c_utils/ipc/samgr 头文件路径</td>
+  <td>appspawnx_runtime.cpp 依赖 JNI 和 JniInvocation 头文件；其他源文件依赖 OH 系统服务头文件</td>
+</tr>
+</table>
+<p style="color: var(--text-light);">（appspawn-x 源文件本身未修改，所有编译问题通过脚本参数解决）</p>
+</div>
+
+<!-- ==================== 6.2 apk_installer 编译 ==================== -->
+<h2 id="ch6-2">6.2 apk_installer 编译</h2>
+
+<div class="card">
+<p>产物：<code>libapk_installer.so</code>（ARM32 共享库，343K），5/5 源文件编译通过。</p>
+
+<h3>6.2.1 源文件修改</h3>
+<table>
+<tr><th>分类</th><th>文件</th><th>修改内容</th><th>修改原因</th></tr>
+<tr>
+  <td><span class="tag tag-build">源码修改</span></td>
+  <td><code>apk_installer.cpp</code></td>
+  <td>① 添加 <code>#undef LOG_DOMAIN / #undef LOG_TAG</code>；② HiLogLabel 修正 <code>{LOG_DOMAIN, LOG_TAG, LOG_TAG}</code> → <code>{LOG_CORE, LOG_DOMAIN, LOG_TAG}</code></td>
+  <td>① OH hilog/log_c.h 将 LOG_DOMAIN 定义为宏 <code>0</code>，与源码 constexpr 冲突；② OH V7 HiLogLabel 结构体第一个字段类型改为 LogType</td>
+</tr>
+<tr>
+  <td><span class="tag tag-build">源码修改</span></td>
+  <td><code>apk_signature_verifier.cpp</code></td>
+  <td>同上：<code>#undef LOG_DOMAIN/LOG_TAG</code> + HiLogLabel 修正</td>
+  <td>同上</td>
+</tr>
+<tr>
+  <td><span class="tag tag-build">源码修改</span></td>
+  <td><code>apk_manifest_parser.cpp</code></td>
+  <td>同上：<code>#undef LOG_DOMAIN/LOG_TAG</code> + HiLogLabel 修正</td>
+  <td>同上</td>
+</tr>
+<tr>
+  <td><span class="tag tag-build">源码修改</span></td>
+  <td><code>apk_bundle_parser.cpp</code></td>
+  <td>① <code>#undef LOG_DOMAIN/LOG_TAG</code> + HiLogLabel 修正；② OH V7 BMS API 适配：<code>SetApplicationInfo</code> → <code>SetBaseApplicationInfo</code>；<code>InsertAbilityInfo(info)</code> → <code>InsertAbilitiesInfo(key, InnerAbilityInfo)</code>；<code>InsertExtensionInfo(info)</code> → <code>InsertExtensionInfo(key, InnerExtensionInfo)</code>；<code>InsertModuleInfo</code> → 跳过（由 BMS 安装流程处理）；<code>AddRequestPermission</code> → 跳过（OH V7 权限存储在 InnerModuleInfo 中）</td>
+  <td>OH V7 BMS InnerBundleInfo API 大幅变更：引入 InnerAbilityInfo/InnerExtensionInfo 包装类型，方法签名增加 key 参数，模块和权限注册方式改变</td>
+</tr>
+</table>
+
+<h3>6.2.2 编译脚本</h3>
+<table>
+<tr><th>分类</th><th>修改项</th><th>修改内容</th><th>修改原因</th></tr>
+<tr>
+  <td><span class="tag tag-build">编译脚本</span></td>
+  <td><code>build/compile_apk_installer.sh</code><br>（新增）</td>
+  <td>独立编译脚本：OH Clang 编译 5 个 .cpp 文件，<code>-include libcxx_compat.h -include sys/types.h</code>，<code>-Wno-c++11-narrowing -Wno-macro-redefined</code>，链接 <code>-lcrypto_openssl.z -lssl_openssl.z -lhilog</code></td>
+  <td>apk_installer 的 BUILD.gn 依赖不存在的 <code>//third_party/minizip</code> 和 <code>//prebuilts/android/frameworks</code>，无法通过 OH GN 构建</td>
+</tr>
+<tr>
+  <td><span class="tag tag-build">编译脚本</span></td>
+  <td>include 路径（20+ 个）</td>
+  <td>AOSP: androidfw、libbase、fmtlib、frameworks/native、incremental_delivery<br>OH: BMS 全量子目录（动态 find）、ability_base（want/uri）、access_token、json、openssl（含 build_all_generated）、hilog、c_utils、ipc_core</td>
+  <td>apk_manifest_parser 依赖 AOSP androidfw/ResourceTypes.h（深层链式依赖：→ Errors.h → result.h → fmt/chrono.h → ...）；apk_bundle_parser 依赖 OH BMS inner_bundle_info.h（深层链式依赖：→ skill.h → want.h → uri.h → ...）</td>
+</tr>
+</table>
+</div>
+
+</div>
+</body>
+</html>

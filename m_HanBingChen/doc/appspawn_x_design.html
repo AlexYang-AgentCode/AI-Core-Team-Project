@@ -2349,8 +2349,8 @@ hdc file send out/.../system/etc/init/appspawn_x.cfg /system/etc/init/appspawn_x
 hdc file send out/.../system/etc/appspawn_x_sandbox.json /system/etc/appspawn_x_sandbox.json
 
 # 推送 Android 运行时库和框架 JAR
-hdc file send prebuilt/libart.so /system/lib64/libart.so
-hdc file send prebuilt/framework.jar /system/framework/framework.jar
+hdc file send prebuilt/libart.so /system/android/lib/libart.so
+hdc file send prebuilt/framework.jar /system/android/framework/framework.jar
 
 # 设置权限并重启
 hdc shell chmod 755 /system/bin/appspawn-x

@@ -39,10 +39,8 @@ static inline int fpclassify(float x) { return __builtin_fpclassify(0,1,4,3,2,x)
 static inline int fpclassify(double x) { return __builtin_fpclassify(0,1,4,3,2,x); }
 
 
-// Provide abs/div overloads that libc++ cmath/cstdlib expect
-// (musl declares them as C functions, but libc++ using ::abs was commented out)
-inline long abs(long __x) { return __x < 0 ? -__x : __x; }
-inline long long abs(long long __x) { return __x < 0 ? -__x : __x; }
+// abs overloads moved to libcxx_compat.h (force-included for all C++ files)
+// so they are available globally, not just for VIXL targets
 
 #endif // __cplusplus
 #endif // VIXL_MATH_FIX_H

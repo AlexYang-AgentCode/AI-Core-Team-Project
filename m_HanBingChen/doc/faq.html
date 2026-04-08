@@ -101,7 +101,7 @@
     <li class="sub"><a href="#q3-5">Q3.5 Missing AOSP Repositories</a></li>
     <li class="sub"><a href="#q3-6">Q3.6 libdexfile.so / libartbase.so 产物缺失</a></li>
 
-    <li><a href="#ch4">4. DAYU600 连接 / 烧录 / 部署问题</a></li>
+    <li><a href="#ch4">4. DAYU200 连接 / 烧录 / 部署问题</a></li>
     <li class="sub"><a href="#q4-1">Q4.1 hdc 连接设备失败</a></li>
     <li class="sub"><a href="#q4-2">Q4.2 /system 分区只读无法写入 / mount '/system' not in /proc/mounts</a></li>
     <li class="sub"><a href="#q4-3">Q4.3 SELinux 权限拒绝</a></li>
@@ -126,7 +126,7 @@
 <h1 id="ch1">1. OH 编译问题（GN 阶段）</h1>
 
 <div class="info">
-  <strong>适用环境：</strong>云服务器 <code>ssh oh-build</code>（Ubuntu 20.04），OH 6.1-Release，<code>dayu210</code> 构建目标。
+  <strong>适用环境：</strong>云服务器 <code>ssh oh-build</code>（Ubuntu 22.04），OH 7.0.0.18 (weekly_20260302)，<code>rk3568</code> 构建目标。
 </div>
 
 <!-- Q1.1 -->
@@ -375,10 +375,10 @@ m framework-minus-apex -j16</code></pre>
 </div>
 
 <!-- ==================== 第4章 ==================== -->
-<h1 id="ch4">4. DAYU600 连接 / 烧录 / 部署问题</h1>
+<h1 id="ch4">4. DAYU200 连接 / 烧录 / 部署问题</h1>
 
 <div class="info">
-  <strong>设备信息：</strong>HH-SCDAYU600，SoC: Unisoc UMS9620，OS: OpenHarmony 6.1.0.19，Kernel: Linux 5.15.180 aarch64
+  <strong>设备信息：</strong>HH-SCDAYU200，SoC: RK3568，32 位用户空间，OS: OpenHarmony 7.0.0.18 (weekly_20260302)
 </div>
 
 <!-- Q4.1 -->
@@ -432,7 +432,7 @@ hdc list targets</code></pre>
     <div class="warn">
       <strong>常见错误：</strong>执行 <code>mount -o rw,remount /system</code> 会报错：<br>
       <code>mount: '/system' not in /proc/mounts</code><br><br>
-      <strong>原因：</strong>DAYU600（OH 6.1）上 <code>/system</code> 不是独立挂载点，而是根分区 <code>/</code> 的子目录。因此必须 remount 根分区 <code>/</code>，而非 <code>/system</code>。<br><br>
+      <strong>原因：</strong>DAYU200（OH 7.0）上 <code>/system</code> 不是独立挂载点，而是根分区 <code>/</code> 的子目录。因此必须 remount 根分区 <code>/</code>，而非 <code>/system</code>。<br><br>
       <strong>注意：</strong>每次重启设备后需重新执行此命令。
     </div>
   </div>
@@ -468,9 +468,9 @@ hdc list targets</code></pre>
     <p><strong>方案1（推荐）：使用相对路径</strong></p>
     <pre><code># 先 cd 到项目根目录，再用相对路径
 cd /d/code/adapter
-hdc file send out/oh-services/ability/ability_runtime/libabilityms.z.so /system/lib64/platformsdk/libabilityms.z.so</code></pre>
+hdc file send out/oh-services/ability/ability_runtime/libabilityms.z.so /system/lib/platformsdk/libabilityms.z.so</code></pre>
     <p><strong>方案2：使用 Windows 反斜杠绝对路径</strong></p>
-    <pre><code>hdc file send D:\code\adapter\out\oh-services\ability\ability_runtime\libabilityms.z.so /system/lib64/platformsdk/libabilityms.z.so</code></pre>
+    <pre><code>hdc file send D:\code\adapter\out\oh-services\ability\ability_runtime\libabilityms.z.so /system/lib/platformsdk/libabilityms.z.so</code></pre>
     <div class="warn"><strong>注意：</strong>不要在 hdc 本地路径中使用正斜杠的绝对路径（如 <code>D:/code/...</code>），hdc 会将其当作相对路径处理。</div>
   </div>
 </div>
@@ -501,14 +501,14 @@ hdc file send out/oh-services/ability/ability_runtime/libabilityms.z.so /system/
 <!-- Q4.4b -->
 <div class="faq-item" id="q4-4b">
   <h3><span class="tag tag-deploy">部署</span><span class="tag tag-fix">严重</span><span class="tag tag-resolved">已解决</span> Q4.4b 替换系统服务 .so 后设备 Panic</h3>
-  <p><strong>现象：</strong>使用 <code>hdc file send</code> 推送编译好的 <code>libabilityms.z.so</code> 到设备 <code>/system/lib64/platformsdk/</code> 后，设备立即 panic 重启。</p>
+  <p><strong>现象：</strong>使用 <code>hdc file send</code> 推送编译好的 <code>libabilityms.z.so</code> 到设备 <code>/system/lib/platformsdk/</code> 后，设备立即 panic 重启。</p>
   <p><strong>根本原因分析（2026-03-23 确认）：</strong></p>
   <ol>
     <li><strong>Mission 类内存布局被改变（致命）：</strong>补丁将 <code>Mission</code> 类的 <code>abilityRecord_</code>（单个 shared_ptr，16 bytes）改为 <code>abilityStack_</code>（vector，24 bytes）+ <code>multiAbilityMode_</code>（bool），导致 sizeof(Mission) 改变。设备上其他未替换的 .so 仍按旧布局访问 Mission 对象，所有字段偏移错位 → 访问非法内存 → panic。</li>
     <li><strong>IPC 虚表偏移：</strong>补丁在 <code>IAbilityManager</code> 接口新增了 <code>StartAbilityInMission()</code> 虚函数，改变了虚函数表布局。未替换的客户端库按旧虚表调用会导致函数地址错位。</li>
     <li><strong>未同步替换关联 .so：</strong>只替换了 <code>libabilityms.z.so</code>，但 <code>libmissionmanager.z.so</code>、<code>libscene_session_manager.z.so</code> 等关联库仍是旧版本，ABI 不兼容。</li>
     <li><strong>热替换正在运行的服务：</strong>foundation 进程 crash 后被 init 重启，加载了新 .so 但依赖库仍是旧版 → 立即 crash → 反复重启 → panic。</li>
-    <li><strong>OH 版本差异：</strong>编译源码为 OH 6.1-Release，设备运行 OH 6.1.0.19 (Canary1)，两者可能存在 ABI 差异。</li>
+    <li><strong>OH 版本差异：</strong>编译源码与设备镜像均为 OH 7.0.0.18 (weekly_20260302)，ECS 编译产物与设备 .so 二进制一致（MD5 已验证）。</li>
   </ol>
   <div class="solution">
     <h4>紧急恢复</h4>
@@ -520,7 +520,7 @@ hdc list targets
 hdc shell mount -o rw,remount /
 
 # 恢复备份
-hdc shell cp /system/lib64/platformsdk/libabilityms.z.so.bak /system/lib64/platformsdk/libabilityms.z.so
+hdc shell cp /system/lib/platformsdk/libabilityms.z.so.bak /system/lib/platformsdk/libabilityms.z.so
 hdc shell reboot</code></pre>
     <div class="warn"><strong>如果没有备份：</strong>需要从设备出厂镜像中提取原始文件，或重新烧录出厂固件。</div>
 
@@ -528,16 +528,16 @@ hdc shell reboot</code></pre>
     <ol>
       <li><strong>备份所有要替换的文件</strong>：
         <pre><code>hdc shell mount -o rw,remount /
-hdc shell cp /system/lib64/platformsdk/libabilityms.z.so /system/lib64/platformsdk/libabilityms.z.so.bak
-hdc shell cp /system/lib64/libappms.z.so /system/lib64/libappms.z.so.bak</code></pre>
+hdc shell cp /system/lib/platformsdk/libabilityms.z.so /system/lib/platformsdk/libabilityms.z.so.bak
+hdc shell cp /system/lib/libappms.z.so /system/lib/libappms.z.so.bak</code></pre>
       </li>
       <li><strong>直接替换所有 .so（无需停止 foundation）</strong>：
         <p>Linux 上覆盖文件会创建新 inode，正在运行的进程仍引用旧 inode，不会立即 crash。只需在重启前完成所有文件替换。</p>
         <pre><code># 先确认各 .so 在设备上的实际路径
-hdc shell "find /system/lib64 -name 'libabilityms*' -o -name 'libappms*' -o -name 'libscene_session_manager*' -o -name 'libscene_session.z*' -o -name 'libbms*'"
+hdc shell "find /system/lib-name 'libabilityms*' -o -name 'libappms*' -o -name 'libscene_session_manager*' -o -name 'libscene_session.z*' -o -name 'libbms*'"
 
 # 一次性替换所有相互依赖的 .so
-hdc file send libabilityms.z.so /system/lib64/platformsdk/libabilityms.z.so
+hdc file send libabilityms.z.so /system/lib/platformsdk/libabilityms.z.so
 hdc file send libappms.z.so &lt;设备上的实际路径&gt;</code></pre>
         <div class="warn"><strong>不要使用 <code>kill $(pidof foundation)</code> 停止服务！</strong><br>
         foundation 是 OH 核心进程，init 守护进程监控它。kill 后 init 判定关键服务异常，会直接触发设备重启。<br><br>
@@ -565,7 +565,7 @@ hdc shell begetctl stop_service foundationserver</code></pre>
 <!-- Q4.4c -->
 <div class="faq-item" id="q4-4c">
   <h3><span class="tag tag-deploy">部署</span><span class="tag tag-resolved">已解决</span> Q4.4c cp 备份文件报 Read-only file system</h3>
-  <div class="error">cp: /system/lib64/platformsdk/libabilityms.z.so.bak: Read-only file system</div>
+  <div class="error">cp: /system/lib/platformsdk/libabilityms.z.so.bak: Read-only file system</div>
   <p><strong>原因：</strong>每次设备重启后，根分区会自动恢复为只读模式。执行任何写操作前必须先 remount。</p>
   <div class="solution">
     <h4>解决方案</h4>
@@ -578,19 +578,19 @@ hdc shell begetctl stop_service foundationserver</code></pre>
 <!-- Q4.4d -->
 <div class="faq-item" id="q4-4d">
   <h3><span class="tag tag-deploy">部署</span><span class="tag tag-resolved">已解决</span> Q4.4d 部署时 .so 文件路径不存在</h3>
-  <div class="error">cp: bad '/system/lib64/platformsdk/libappms.z.so': No such file or directory</div>
-  <p><strong>原因：</strong>不同的系统服务 .so 可能存放在不同目录下。不能假设所有 .so 都在 <code>/system/lib64/platformsdk/</code>，实际路径可能是 <code>/system/lib64/</code>、<code>/system/lib64/module/</code> 或其他子目录。</p>
+  <div class="error">cp: bad '/system/lib/platformsdk/libappms.z.so': No such file or directory</div>
+  <p><strong>原因：</strong>不同的系统服务 .so 可能存放在不同目录下。不能假设所有 .so 都在 <code>/system/lib/platformsdk/</code>，实际路径可能是 <code>/system/lib/</code>、<code>/system/lib/module/</code> 或其他子目录。</p>
   <div class="solution">
     <h4>解决方案</h4>
     <p><strong>部署前先在设备上搜索 .so 的实际路径：</strong></p>
     <pre><code># 搜索指定 .so 文件的实际位置
-hdc shell "find /system/lib64 -name 'libappms*'"
+hdc shell "find /system/lib-name 'libappms*'"
 
 # 更广泛搜索（全盘）
 hdc shell "find / -name 'libappms*' 2>/dev/null"
 
 # 批量查找所有需要替换的 .so 位置
-hdc shell "find /system/lib64 -name 'libabilityms*' -o -name 'libappms*' -o -name 'libscene_session_manager*' -o -name 'libscene_session.z*' -o -name 'libbms*'"</code></pre>
+hdc shell "find /system/lib-name 'libabilityms*' -o -name 'libappms*' -o -name 'libscene_session_manager*' -o -name 'libscene_session.z*' -o -name 'libbms*'"</code></pre>
     <p>确认实际路径后，再执行备份和替换操作。</p>
     <div class="note"><strong>建议：</strong>首次部署前，先运行上述 find 命令，记录每个 .so 在设备上的真实路径，避免后续部署出错。</div>
   </div>
@@ -646,7 +646,7 @@ hdc shell "param get persist.oh.adapter.enabled"</code></pre>
   <div class="solution">
     <h4>解决方案</h4>
     <pre><code># 检查库部署路径及依赖
-hdc shell "ls -la /system/android/lib64/liboh_adapter_bridge.so"
+hdc shell "ls -la /system/android/lib/liboh_adapter_bridge.so"
 
 # 查看加载错误日志
 hdc shell "hilog | grep 'liboh_adapter_bridge\|OH_Bridge\|dlopen\|error\|fail'"</code></pre>
@@ -703,15 +703,15 @@ hdc shell "hilog | grep 'liboh_adapter_bridge\|OH_Bridge\|dlopen\|error\|fail'"<
 </table>
 </div>
 
-<h2>6.2 DAYU600 设备 .so 实际部署路径（已确认）</h2>
+<h2>6.2 DAYU200 设备 .so 实际部署路径（已确认 2026-04-08）</h2>
 <div class="card">
 <table>
   <tr><th>编译产物</th><th>设备上实际路径</th></tr>
-  <tr><td><code>libabilityms.z.so</code></td><td><code>/system/lib64/platformsdk/libabilityms.z.so</code></td></tr>
-  <tr><td><code>libappms.z.so</code></td><td><code>/system/lib64/libappms.z.so</code></td></tr>
-  <tr><td><code>libscene_session_manager.z.so</code></td><td><code>/system/lib64/platformsdk/libscene_session_manager.z.so</code></td></tr>
-  <tr><td><code>libscene_session.z.so</code></td><td><code>/system/lib64/platformsdk/libscene_session.z.so</code></td></tr>
-  <tr><td><code>libbms.z.so</code></td><td><code>/system/lib64/libbms.z.so</code></td></tr>
+  <tr><td><code>libabilityms.z.so</code></td><td><code>/system/lib/platformsdk/libabilityms.z.so</code></td></tr>
+  <tr><td><code>libappms.z.so</code></td><td><code>/system/lib/libappms.z.so</code></td></tr>
+  <tr><td><code>libscene_session_manager.z.so</code></td><td><code>/system/lib/platformsdk/libscene_session_manager.z.so</code></td></tr>
+  <tr><td><code>libscene_session.z.so</code></td><td><code>/system/lib/platformsdk/libscene_session.z.so</code></td></tr>
+  <tr><td><code>libbms.z.so</code></td><td><code>/system/lib/libbms.z.so</code></td></tr>
 </table>
 <div class="note"><strong>注意：</strong>不同 .so 存放路径不同，不要假设都在同一目录下。部署前务必先用 <code>find</code> 确认。</div>
 </div>

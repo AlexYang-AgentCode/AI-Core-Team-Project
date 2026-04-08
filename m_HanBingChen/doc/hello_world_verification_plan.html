@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hello World 分阶段验证方案</title>
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-dark: #0d47a1;
+    --accent: #e8710a;
+    --bg: #fafafa;
+    --card-bg: #fff;
+    --text: #333;
+    --text-light: #666;
+    --border: #e0e0e0;
+    --code-bg: #f5f5f5;
+    --bridged: #2e7d32;
+    --stub: #ef6c00;
+    --partial: #1565c0;
+    --high: #c62828;
+    --medium: #ef6c00;
+    --low: #2e7d32;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', 'Microsoft YaHei', Tahoma, sans-serif; background: var(--bg); color: var(--text); line-height: 1.8; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 20px 30px; }
+  h1 { color: var(--primary-dark); font-size: 1.9em; border-bottom: 3px solid var(--primary); padding-bottom: 12px; margin: 30px 0 20px; }
+  h2 { color: var(--primary); font-size: 1.4em; margin: 28px 0 14px; border-left: 4px solid var(--primary); padding-left: 12px; }
+  h3 { color: var(--text); font-size: 1.1em; margin: 18px 0 10px; }
+  h4 { color: #5c6bc0; margin: 14px 0 8px; }
+  p { margin: 8px 0; }
+  ul, ol { margin: 8px 0 8px 24px; }
+  li { margin: 4px 0; }
+  .header { background: linear-gradient(135deg, #1565c0, #00695c); color: white; padding: 40px 30px; margin: -20px -30px 30px; }
+  .header h1 { color: white; border-bottom-color: rgba(255,255,255,0.3); }
+  .header p { color: rgba(255,255,255,0.9); font-size: 1.05em; }
+  .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; margin: 16px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.92em; }
+  th { background: var(--primary); color: white; padding: 10px 12px; text-align: left; }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:hover td { background: #f0f7ff; }
+  code { background: var(--code-bg); padding: 2px 6px; border-radius: 3px; font-family: 'Cascadia Code', Consolas, monospace; font-size: 0.9em; }
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px; padding: 16px; overflow-x: auto; font-size: 0.88em; line-height: 1.5; margin: 12px 0; }
+  pre code { background: none; padding: 0; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.8em; font-weight: 600; color: white; margin-right: 4px; }
+  .tag-pass { background: var(--bridged); }
+  .tag-fail { background: var(--high); }
+  .tag-skip { background: #757575; }
+  .tag-phase { background: var(--primary); font-size: 0.85em; padding: 3px 10px; }
+  .toc { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; margin: 20px 0; }
+  .toc ul { list-style: none; padding-left: 0; }
+  .toc li { padding: 3px 0; }
+  .toc a { color: var(--primary); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .toc .sub { padding-left: 24px; }
+  .note { background: #fff3e0; border-left: 4px solid var(--accent); padding: 12px 16px; margin: 12px 0; border-radius: 0 4px 4px 0; }
+  .warn { background: #fce4ec; border-left: 4px solid var(--high); padding: 12px 16px; margin: 12px 0; border-radius: 0 4px 4px 0; }
+  .info { background: #e3f2fd; border-left: 4px solid #1e88e5; padding: 12px 16px; margin: 16px 0; border-radius: 0 4px 4px 0; }
+  .ok { background: #e8f5e9; border-left: 4px solid var(--bridged); padding: 12px 16px; margin: 12px 0; border-radius: 0 4px 4px 0; }
+  .phase-header { background: linear-gradient(90deg, #1565c0, #1e88e5); color: white; padding: 14px 20px; border-radius: 8px 8px 0 0; margin-top: 30px; font-size: 1.3em; font-weight: 600; }
+  .phase-body { background: var(--card-bg); border: 1px solid var(--border); border-top: none; border-radius: 0 0 8px 8px; padding: 20px 24px; margin-bottom: 20px; }
+  .dep-chain { background: #f8f9fa; border: 2px solid var(--border); border-radius: 8px; padding: 20px; margin: 16px 0; font-family: 'Cascadia Code', Consolas, monospace; font-size: 0.82em; line-height: 1.6; white-space: pre; overflow-x: auto; }
+  .checklist { list-style: none; margin: 10px 0 10px 8px; }
+  .checklist li { padding: 4px 0; }
+  .checklist li::before { content: "☐ "; color: var(--primary); font-weight: bold; }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin: 16px 0; }
+  .stat-box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px; text-align: center; }
+  .stat-box .number { font-size: 2em; font-weight: 700; color: var(--primary); }
+  .stat-box .label { font-size: 0.9em; color: var(--text-light); }
+  footer { margin-top: 40px; padding: 20px 0; border-top: 1px solid var(--border); color: var(--text-light); font-size: 0.85em; text-align: center; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+  <h1>Hello World 分阶段验证方案</h1>
+  <p>从基础设施到应用运行，逐步验证 Android-OH 适配层完整启动链路</p>
+  <p>版本 1.0 | 2026年4月8日 | Adapter Team</p>
+</div>
+
+<!-- 目录 -->
+<div class="toc">
+  <h3>目录</h3>
+  <ul>
+    <li><a href="#ch0">0. 概述与验证策略</a></li>
+    <li class="sub"><a href="#ch0-1">0.1 启动链路总览</a></li>
+    <li class="sub"><a href="#ch0-2">0.2 已部署文件清单</a></li>
+    <li class="sub"><a href="#ch0-3">0.3 前置配置问题</a></li>
+    <li><a href="#ch1">阶段 1：appspawn-x 守护进程启动</a></li>
+    <li class="sub"><a href="#ch1-1">1.1 验证目标</a></li>
+    <li class="sub"><a href="#ch1-2">1.2 验证步骤</a></li>
+    <li class="sub"><a href="#ch1-3">1.3 预期结果与排障</a></li>
+    <li><a href="#ch2">阶段 2：ART 虚拟机创建</a></li>
+    <li class="sub"><a href="#ch2-1">2.1 验证目标</a></li>
+    <li class="sub"><a href="#ch2-2">2.2 验证步骤</a></li>
+    <li class="sub"><a href="#ch2-3">2.3 预期结果与排障</a></li>
+    <li><a href="#ch3">阶段 3：Framework 类预加载</a></li>
+    <li class="sub"><a href="#ch3-1">3.1 验证目标</a></li>
+    <li class="sub"><a href="#ch3-2">3.2 验证步骤</a></li>
+    <li class="sub"><a href="#ch3-3">3.3 预期结果与排障</a></li>
+    <li><a href="#ch4">阶段 4：OHEnvironment 适配层初始化</a></li>
+    <li class="sub"><a href="#ch4-1">4.1 验证目标</a></li>
+    <li class="sub"><a href="#ch4-2">4.2 验证步骤</a></li>
+    <li class="sub"><a href="#ch4-3">4.3 预期结果与排障</a></li>
+    <li><a href="#ch5">阶段 5：构建与安装 Hello World APK</a></li>
+    <li class="sub"><a href="#ch5-1">5.1 验证目标</a></li>
+    <li class="sub"><a href="#ch5-2">5.2 构建步骤</a></li>
+    <li class="sub"><a href="#ch5-3">5.3 安装与部署</a></li>
+    <li><a href="#ch6">阶段 6：启动 Hello World 并验证完整链路</a></li>
+    <li class="sub"><a href="#ch6-1">6.1 验证目标</a></li>
+    <li class="sub"><a href="#ch6-2">6.2 验证步骤</a></li>
+    <li class="sub"><a href="#ch6-3">6.3 预期结果与排障</a></li>
+    <li><a href="#ch7">附录 A：hdc file send 注意事项</a></li>
+    <li><a href="#ch8">附录 B：完整日志标签参考</a></li>
+  </ul>
+</div>
+
+<!-- ================================================================ -->
+<h1 id="ch0">0. 概述与验证策略</h1>
+<!-- ================================================================ -->
+
+<h2 id="ch0-1">0.1 启动链路总览</h2>
+
+<p>Hello World 应用从启动到显示 UI，需要经过以下完整链路。分阶段验证的核心思想是：<strong>每个阶段只验证一个环节，确认通过后再进入下一阶段</strong>，从而快速定位问题所在层级。</p>
+
+<div class="dep-chain">
+┌─────────────────────────────────────────────────────────────────────┐
+│                        启动链路依赖关系                              │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                     │
+│  阶段1                阶段2                  阶段3                  │
+│  ┌──────────┐        ┌──────────────┐       ┌───────────────┐      │
+│  │appspawn-x│───────▶│ART VM 创建   │──────▶│Framework 预加载│      │
+│  │守护进程  │        │libart.so     │       │framework.jar  │      │
+│  └──────────┘        └──────────────┘       └───────┬───────┘      │
+│                                                     │               │
+│  阶段4                阶段5                  阶段6  │               │
+│  ┌──────────────┐    ┌──────────────┐       ┌──────▼────────┐      │
+│  │OHEnvironment │    │构建 &amp; 安装   │──────▶│启动 Hello     │      │
+│  │适配层初始化  │    │Hello World   │       │World 应用     │      │
+│  │adapter bridge│    │APK           │       │完整链路验证   │      │
+│  └──────────────┘    └──────────────┘       └───────────────┘      │
+│                                                                     │
+│  依赖方向：阶段1 → 阶段2 → 阶段3 → 阶段4 → 阶段5 → 阶段6          │
+│  每个阶段必须通过后才能进入下一阶段                                   │
+└─────────────────────────────────────────────────────────────────────┘</div>
+
+<h2 id="ch0-2">0.2 已部署文件清单</h2>
+
+<p>以下 32 个文件已部署到设备，MD5 验证通过（2026-04-08）：</p>
+
+<div class="card">
+<table>
+  <tr><th>类别</th><th>文件数</th><th>设备目标路径</th><th>状态</th></tr>
+  <tr>
+    <td>OH 系统服务</td><td>7</td>
+    <td><code>/system/lib/</code> 和 <code>/system/lib/platformsdk/</code></td>
+    <td><span class="tag tag-pass">已部署</span></td>
+  </tr>
+  <tr>
+    <td>AOSP Framework (Java)</td><td>3</td>
+    <td><code>/system/android/framework/</code></td>
+    <td><span class="tag tag-pass">已部署</span></td>
+  </tr>
+  <tr>
+    <td>AOSP Native 基础库</td><td>16</td>
+    <td><code>/system/android/lib/</code></td>
+    <td><span class="tag tag-pass">已部署</span></td>
+  </tr>
+  <tr>
+    <td>Adapter 桥接层</td><td>6</td>
+    <td><code>/system/bin/</code>, <code>/system/lib/</code>, <code>/system/android/framework/</code>, <code>/system/etc/</code></td>
+    <td><span class="tag tag-pass">已部署</span></td>
+  </tr>
+</table>
+</div>
+
+<h2 id="ch0-3">0.3 前置配置问题</h2>
+
+<div class="ok">
+<strong>以下两个配置问题已确认无需修改（appspawn_x.cfg 中已正确配置）：</strong>
+</div>
+
+<h4>配置 1：BOOTCLASSPATH（已正确）</h4>
+<p><code>appspawn_x.cfg</code> 中 BOOTCLASSPATH 已指向 <code>/system/android/framework/</code>，与实际部署路径一致。</p>
+<div class="card">
+<pre><code>BOOTCLASSPATH=/system/android/framework/framework.jar:/system/android/framework/framework-res-package.jar:/system/android/framework/oh-adapter-framework.jar</code></pre>
+</div>
+
+<h4>配置 2：LD_LIBRARY_PATH（已正确）</h4>
+<p><code>appspawn_x.cfg</code> 中 LD_LIBRARY_PATH 已包含 <code>/system/android/lib</code>。</p>
+<div class="card">
+<pre><code>LD_LIBRARY_PATH=/system/android/lib:/system/lib:/system/lib/platformsdk</code></pre>
+</div>
+
+<div class="warn">
+<strong>实际阻塞问题：交叉编译链接不完整</strong>
+<p>阶段 1 验证时发现 appspawn-x 无法启动，原因是 3 个 .so 的 ELF NEEDED 链接不完整：</p>
+<ul>
+  <li><code>liblog.so</code>：缺 <code>-latomic</code>（<code>__sync_val_compare_and_swap_1</code> 未解析）</li>
+  <li><code>libbionic_compat.so</code>：缺 <code>-lbegetutil.z</code>（<code>SystemGetParameter</code> 未解析）</li>
+  <li><code>libnativehelper.so</code>：NEEDED 中缺 <code>liblog.so</code>（<code>__android_log_*</code> 未解析）</li>
+  <li><code>appspawn-x</code>：NEEDED 中缺 <code>libnativehelper.so</code>（<code>JniInvocation*</code> 未解析）</li>
+</ul>
+<p>需修改 ECS 上 <code>cross_compile_arm32.sh</code> 链接参数后重新编译。</p>
+</div>
+
+<h4>已完成的设备配置</h4>
+<div class="card">
+<ul>
+  <li><code>/etc/ld-musl-arm.path</code> 已添加 <code>/system/android/lib</code> 到搜索路径最前面</li>
+  <li><code>/system/android/lib/*.so</code> 已创建符号链接到 <code>/system/lib/</code></li>
+  <li><code>persist.oh.adapter.enabled</code> 已设置为 <code>true</code></li>
+</ul>
+</div>
+
+<!-- ================================================================ -->
+<div class="phase-header" id="ch1">阶段 1：appspawn-x 守护进程启动</div>
+<div class="phase-body">
+<!-- ================================================================ -->
+
+<h2 id="ch1-1">1.1 验证目标</h2>
+<p>确认 appspawn-x 二进制文件能在设备上启动，完成 Phase 1（安全初始化 + Socket 监听），不崩溃、不退出。</p>
+
+<div class="info">
+<strong>验证范围</strong>：仅验证进程是否能启动并创建监听 Socket，<strong>不涉及</strong> ART VM 或 Java 层。
+</div>
+
+<h2 id="ch1-2">1.2 验证步骤</h2>
+
+<h4>步骤 1：检查二进制文件</h4>
+<pre><code># 确认文件存在且有执行权限
+hdc shell "ls -la /system/bin/appspawn-x"
+hdc shell "file /system/bin/appspawn-x"</code></pre>
+
+<h4>步骤 2：检查动态库依赖</h4>
+<pre><code># 查看所需动态库是否都能找到
+hdc shell "LD_LIBRARY_PATH=/system/android/lib:/system/lib ldd /system/bin/appspawn-x"</code></pre>
+
+<h4>步骤 3：手动启动</h4>
+<pre><code># 先清理可能残留的 socket
+hdc shell "rm -f /dev/unix/socket/AppSpawnX"
+
+# 手动前台启动（观察输出）
+hdc shell "LD_LIBRARY_PATH=/system/android/lib:/system/lib /system/bin/appspawn-x --socket-name AppSpawnX"</code></pre>
+
+<h4>步骤 4：验证进程和 Socket</h4>
+<pre><code># 另开终端检查
+hdc shell "ps -ef | grep appspawn-x"
+hdc shell "ls -la /dev/unix/socket/AppSpawnX"</code></pre>
+
+<h4>步骤 5：查看日志</h4>
+<pre><code>hdc shell "logcat -s AppSpawnX SpawnServer | head -30"</code></pre>
+
+<h2 id="ch1-3">1.3 预期结果与排障</h2>
+
+<div class="card">
+<table>
+  <tr><th>预期结果</th><th>失败现象</th><th>排查方向</th></tr>
+  <tr>
+    <td>进程启动，输出 Phase 1 初始化日志</td>
+    <td>立即 Segfault / Abort</td>
+    <td>用 <code>ldd</code> 检查缺失的 .so 依赖；检查 ELF 架构是否为 ARM 32-bit</td>
+  </tr>
+  <tr>
+    <td>Socket 文件 <code>/dev/unix/socket/AppSpawnX</code> 创建成功</td>
+    <td>Permission denied</td>
+    <td>检查 SELinux (<code>getenforce</code>)；尝试 <code>setenforce 0</code> 临时关闭</td>
+  </tr>
+  <tr>
+    <td>进程持续运行，不退出</td>
+    <td>启动后立即退出</td>
+    <td>查看 logcat 日志中的错误信息；检查 <code>appspawn_x_sandbox.json</code> 是否可解析</td>
+  </tr>
+</table>
+</div>
+
+<ul class="checklist">
+  <li>appspawn-x 进程存在于 ps 输出中</li>
+  <li>Socket 文件已创建</li>
+  <li>日志中无 FATAL / ABORT 错误</li>
+  <li>进程持续运行不退出</li>
+</ul>
+
+<h2>1.4 实际验证结果（2026-04-08）</h2>
+
+<div class="ok">
+<strong>阶段 1 验证通过 ✓</strong>
+</div>
+
+<h4>首次验证：失败（动态链接错误）</h4>
+<p>首次启动 appspawn-x 时，进程在动态链接阶段即失败，未进入 <code>main()</code>：</p>
+<pre><code>Error relocating /system/bin/appspawn-x: JniInvocationCreate: symbol not found
+Error relocating /system/bin/appspawn-x: JniInvocationInit: symbol not found
+Error relocating /system/bin/appspawn-x: JNI_CreateJavaVM: symbol not found
+Error relocating /system/bin/appspawn-x: JniInvocationDestroy: symbol not found</code></pre>
+
+<h4>根因分析</h4>
+<p>发现 4 个交叉编译链接问题：</p>
+<div class="card">
+<table>
+  <tr><th>#</th><th>问题</th><th>根因</th><th>修复方案</th></tr>
+  <tr>
+    <td>1</td>
+    <td><code>appspawn-x</code> 缺少 <code>libnativehelper.so</code> NEEDED 条目</td>
+    <td><code>//third_party/android/runtime:libnativehelper</code> 构建目标不存在，<code>compile_appspawnx.sh</code> 未链接 <code>-lnativehelper</code></td>
+    <td>在 <code>compile_appspawnx.sh</code> LIBS 中添加 <code>-lnativehelper -llog -lbionic_compat</code></td>
+  </tr>
+  <tr>
+    <td>2</td>
+    <td><code>libnativehelper.so</code> 缺少内部符号 <code>ExpandableString*</code>, <code>DlOpen*</code></td>
+    <td><code>out/aosp_lib/</code> 目录中的副本为旧版本（27572 字节），未包含 <code>ExpandableString.c</code> 和 <code>DlHelp.c</code> 的编译产物</td>
+    <td>在 <code>cross_compile_arm32.sh</code> 末尾添加自动同步步骤：构建完成后将 <code>native-arm32/</code> 复制到 <code>aosp_lib/</code></td>
+  </tr>
+  <tr>
+    <td>3</td>
+    <td><code>liblog.so</code>/<code>libbase.so</code> 缺少 <code>__sync_val_compare_and_swap_1</code></td>
+    <td>ARM32 原子操作需要 compiler-rt builtins，但链接时未包含 <code>libclang_rt.builtins.a</code></td>
+    <td>在 <code>cross_compile_arm32.sh</code> 的 <code>bld()</code> 函数中添加 <code>$BUILTINS</code> 链接；另在 <code>bionic_compat</code> 中新增 <code>sync_builtins.c</code> 提供该符号</td>
+  </tr>
+  <tr>
+    <td>4</td>
+    <td><code>libbionic_compat.so</code> 缺少 <code>SystemGetParameter</code></td>
+    <td>OH <code>libbegetutil.z.so</code> 导出的是版本化符号 <code>SystemReadParam@@1.0</code>（通过 <code>#define SystemGetParameter SystemReadParam</code> 映射），但源码中使用 <code>extern "C"</code> 直接声明绕过了宏</td>
+    <td>修改 <code>system_properties.cpp</code>：使用 <code>__asm__("SystemReadParam")</code> 直接引用实际导出符号；在链接时添加 <code>-L$OH_PLATFORMSDK -lbegetutil.z</code></td>
+  </tr>
+</table>
+</div>
+
+<h4>修复后验证：通过</h4>
+<p>重新编译、部署 5 个文件后，appspawn-x 成功启动并完成 Phase 1：</p>
+<pre><code>[AppSpawnX] appspawn-x hybrid spawner starting
+[AppSpawnX]   pid=18920  uid=0  gid=0
+[AppSpawnX] Phase 1: Initializing OH security modules...
+[AppSpawnX] Initializing security modules
+[AppSpawnX] Loading sandbox config from: /system/etc/appspawn_x_sandbox.json
+[AppSpawnX] Sandbox config file found
+[AppSpawnX] Initializing SELinux labeling
+[AppSpawnX][D] SELinux labeling: stub initialized
+[AppSpawnX] Initializing AccessToken management
+[AppSpawnX][D] AccessToken management: stub initialized
+[AppSpawnX] SIGCHLD handler installed
+[AppSpawnX] Security modules initialized successfully
+[AppSpawnX] Creating listen socket: /dev/unix/socket/AppSpawnX
+[AppSpawnX] Listen socket ready: fd=3 path=/dev/unix/socket/AppSpawnX</code></pre>
+
+<div class="card">
+<table>
+  <tr><th>验证项</th><th>结果</th><th>备注</th></tr>
+  <tr><td>二进制加载无符号缺失</td><td><span class="tag tag-pass">PASS</span></td><td>所有 NEEDED 库均可解析</td></tr>
+  <tr><td>Socket 文件创建</td><td><span class="tag tag-pass">PASS</span></td><td><code>/dev/unix/socket/AppSpawnX</code> 权限 <code>srw-rw----</code></td></tr>
+  <tr><td>Phase 1 日志无 FATAL/ABORT</td><td><span class="tag tag-pass">PASS</span></td><td>安全模块、沙箱配置均初始化成功</td></tr>
+  <tr><td>进程持续运行</td><td><span class="tag tag-skip">N/A</span></td><td>Phase 1 通过后进入 Phase 2，因 <code>libart.so</code> 加载失败而退出（属阶段 2 范围）</td></tr>
+</table>
+</div>
+
+<h4>已修改文件清单</h4>
+<div class="card">
+<table>
+  <tr><th>文件</th><th>修改内容</th></tr>
+  <tr><td><code>build/cross_compile_arm32.sh</code></td><td>添加 <code>$BUILTINS</code> 链接、<code>-lbegetutil.z</code> 依赖、<code>-llog</code> 依赖、<code>aosp_lib/</code> 自动同步</td></tr>
+  <tr><td><code>build/compile_appspawnx.sh</code></td><td>添加 <code>-lnativehelper -llog -lbionic_compat</code>，替换 <code>--unresolved-symbols=ignore-all</code> 为 <code>--allow-shlib-undefined</code></td></tr>
+  <tr><td><code>framework/appspawn-x/bionic_compat/src/system_properties.cpp</code></td><td>使用 <code>__asm__("SystemReadParam")</code> 替代 <code>extern "C" SystemGetParameter</code></td></tr>
+  <tr><td><code>framework/appspawn-x/bionic_compat/src/sync_builtins.c</code></td><td>新增文件：提供 <code>__sync_val_compare_and_swap_1</code> ARM32 原子操作实现</td></tr>
+</table>
+</div>
+
+<h4>已更新部署文件</h4>
+<div class="card">
+<table>
+  <tr><th>文件</th><th>设备路径</th><th>大小</th><th>MD5</th></tr>
+  <tr><td>appspawn-x</td><td>/system/bin/appspawn-x</td><td>56K</td><td><code>e553aa7717d8633b89...</code></td></tr>
+  <tr><td>libbionic_compat.so</td><td>/system/android/lib/</td><td>47K</td><td><code>b472230d62e0180038...</code></td></tr>
+  <tr><td>libnativehelper.so</td><td>/system/android/lib/</td><td>29K</td><td><code>70bc26126e33e3fa8d...</code></td></tr>
+  <tr><td>liblog.so</td><td>/system/android/lib/</td><td>123K</td><td><code>061c08190225970173...</code></td></tr>
+  <tr><td>libbase.so</td><td>/system/android/lib/</td><td>131K</td><td><code>2045d9d7de2a975776...</code></td></tr>
+</table>
+</div>
+
+</div><!-- phase-body -->
+
+<!-- ================================================================ -->
+<div class="phase-header" id="ch2">阶段 2：ART 虚拟机创建</div>
+<div class="phase-body">
+<!-- ================================================================ -->
+
+<h2 id="ch2-1">2.1 验证目标</h2>
+<p>确认 appspawn-x Phase 2 能成功加载 <code>libart.so</code> 并调用 <code>JNI_CreateJavaVM()</code> 创建 ART 虚拟机实例。</p>
+
+<div class="warn">
+<strong>前置条件</strong>：必须先解决 0.3 节中的 BOOTCLASSPATH 和 LD_LIBRARY_PATH 配置问题。
+</div>
+
+<h2 id="ch2-2">2.2 验证步骤</h2>
+
+<h4>步骤 1：确认库文件依赖链</h4>
+<pre><code># libart.so 自身的依赖
+hdc shell "LD_LIBRARY_PATH=/system/android/lib:/system/lib ldd /system/android/lib/libart.so"
+
+# libandroid_runtime.so 的依赖
+hdc shell "LD_LIBRARY_PATH=/system/android/lib:/system/lib ldd /system/android/lib/libandroid_runtime.so"</code></pre>
+
+<h4>步骤 2：确认 BOOTCLASSPATH 中的 jar 文件存在</h4>
+<pre><code>hdc shell "ls -la /system/android/framework/framework.jar"
+hdc shell "ls -la /system/android/framework/oh-adapter-framework.jar"</code></pre>
+
+<h4>步骤 3：启动 appspawn-x 并观察 Phase 2 日志</h4>
+<pre><code># 带完整环境变量启动
+hdc shell "LD_LIBRARY_PATH=/system/android/lib:/system/lib \
+  BOOTCLASSPATH=/system/android/framework/framework.jar:/system/android/framework/oh-adapter-framework.jar \
+  /system/bin/appspawn-x --socket-name AppSpawnX"</code></pre>
+
+<h4>步骤 4：查看 ART 初始化日志</h4>
+<pre><code>hdc shell "logcat -s AppSpawnX AppSpawnXRuntime art dalvikvm | head -80"</code></pre>
+
+<h2 id="ch2-3">2.3 预期结果与排障</h2>
+
+<div class="card">
+<table>
+  <tr><th>预期结果</th><th>失败现象</th><th>排查方向</th></tr>
+  <tr>
+    <td><code>JNI_CreateJavaVM succeeded</code></td>
+    <td><code>dlopen failed: library "libart.so" not found</code></td>
+    <td>检查 <code>LD_LIBRARY_PATH</code> 是否包含 <code>/system/android/lib</code></td>
+  </tr>
+  <tr>
+    <td>ART VM 参数加载成功</td>
+    <td><code>Cannot find class in BOOTCLASSPATH</code></td>
+    <td>检查 BOOTCLASSPATH 路径与实际 jar 位置是否一致</td>
+  </tr>
+  <tr>
+    <td>JNI 方法注册完成</td>
+    <td><code>RegisterNatives failed</code></td>
+    <td>检查 <code>libandroid_runtime.so</code> 是否正确加载，版本是否匹配</td>
+  </tr>
+  <tr>
+    <td>AppSpawnXInit 类缓存成功</td>
+    <td><code>ClassNotFoundException: AppSpawnXInit</code></td>
+    <td>检查 <code>oh-adapter-framework.jar</code> 中是否包含该类（<code>jar tf</code> 验证）</td>
+  </tr>
+</table>
+</div>
+
+<ul class="checklist">
+  <li>libart.so 加载成功</li>
+  <li>JNI_CreateJavaVM 返回成功</li>
+  <li>libandroid_runtime.so JNI 方法注册完成</li>
+  <li>AppSpawnXInit 类引用缓存成功</li>
+</ul>
+
+</div><!-- phase-body -->
+
+<!-- ================================================================ -->
+<div class="phase-header" id="ch3">阶段 3：Framework 类预加载</div>
+<div class="phase-body">
+<!-- ================================================================ -->
+
+<h2 id="ch3-1">3.1 验证目标</h2>
+<p>确认 appspawn-x Phase 3 调用 <code>AppSpawnXInit.preload()</code> 能成功预加载 Android 框架核心类、资源和适配层桥接库。</p>
+
+<h2 id="ch3-2">3.2 验证步骤</h2>
+
+<h4>步骤 1：验证 jar 包内容完整性</h4>
+<pre><code># 检查 framework.jar 中是否包含关键类
+hdc shell "unzip -l /system/android/framework/framework-classes.dex.jar | head -20"
+
+# 检查 oh-adapter-framework.jar 中的适配器类
+hdc shell "unzip -l /system/android/framework/oh-adapter-framework.jar | grep -E 'OHEnvironment|ActivityManagerAdapter|AppSpawnXInit'"</code></pre>
+
+<h4>步骤 2：启动 appspawn-x 并观察 Phase 3 日志</h4>
+<pre><code>hdc shell "logcat -s AppSpawnX AppSpawnXInit | head -100"</code></pre>
+
+<h4>步骤 3：关注预加载的关键阶段</h4>
+<pre><code># 核心类预加载
+# - android.app.ActivityThread
+# - android.app.Activity
+# - android.app.Service
+# - android.content.Intent
+# 资源预加载
+# 适配层桥接库预加载（liboh_adapter_bridge.so）
+# 适配器类缓存（OHEnvironment, ActivityManagerAdapter 等）</code></pre>
+
+<h2 id="ch3-3">3.3 预期结果与排障</h2>
+
+<div class="card">
+<table>
+  <tr><th>预期结果</th><th>失败现象</th><th>排查方向</th></tr>
+  <tr>
+    <td><code>preload complete</code> 日志</td>
+    <td><code>ClassNotFoundException</code> 大量报错</td>
+    <td>framework.jar 可能不完整，检查 DEX 内容；或 BOOTCLASSPATH 未包含所有必需 jar</td>
+  </tr>
+  <tr>
+    <td>liboh_adapter_bridge.so 加载成功</td>
+    <td><code>dlopen failed: liboh_adapter_bridge.so</code></td>
+    <td>检查 <code>/system/lib/liboh_adapter_bridge.so</code> 是否存在且 ELF 架构正确</td>
+  </tr>
+  <tr>
+    <td>适配器类缓存完成</td>
+    <td>部分类找不到但进程未崩溃</td>
+    <td>preload 是非致命的（non-fatal），异常会被捕获；检查 jar 是否包含缺失类</td>
+  </tr>
+</table>
+</div>
+
+<div class="note">
+<strong>注意</strong>：Phase 3 的 preload 设计为非致命操作。即使预加载部分失败，appspawn-x 仍会继续进入 Phase 4 事件循环。但预加载失败会导致后续应用启动时性能下降或类加载错误。
+</div>
+
+<ul class="checklist">
+  <li>核心 Android 框架类预加载成功</li>
+  <li>liboh_adapter_bridge.so 加载成功</li>
+  <li>适配器类引用缓存成功</li>
+  <li>preload 阶段无致命异常</li>
+</ul>
+
+</div><!-- phase-body -->
+
+<!-- ================================================================ -->
+<div class="phase-header" id="ch4">阶段 4：OHEnvironment 适配层初始化</div>
+<div class="phase-body">
+<!-- ================================================================ -->
+
+<h2 id="ch4-1">4.1 验证目标</h2>
+<p>确认 <code>OHEnvironment.initialize()</code> 能成功初始化 OH IPC 框架，并连接到 OH 系统服务（AbilityManager、AppMgr、WindowManager 等）。</p>
+
+<div class="info">
+<strong>触发时机</strong>：适配层初始化发生在子进程 fork 后的 <code>ChildMain::run()</code> 第 6 步，即 <code>initAdapterLayer()</code> 调用时。在阶段 1-3 通过后，需要发送一个 spawn 请求才能触发此阶段。
+</div>
+
+<h2 id="ch4-2">4.2 验证步骤</h2>
+
+<h4>步骤 1：确认 OH 系统服务运行中</h4>
+<pre><code># 检查 foundation 进程（承载 OH 系统服务）
+hdc shell "ps -ef | grep foundation"
+
+# 检查关键 SA（System Ability）是否注册
+hdc shell "hidumper -s 180"   # AbilityManagerService
+hdc shell "hidumper -s 501"   # AppMgrService
+hdc shell "hidumper -s 4606"  # WindowManagerService</code></pre>
+
+<h4>步骤 2：确认 OH 适配参数已设置</h4>
+<pre><code>hdc shell "param get persist.oh.adapter.enabled"
+# 预期输出：true</code></pre>
+
+<h4>步骤 3：模拟 spawn 请求测试适配层初始化</h4>
+<p>编写简单的 socket 客户端发送 spawn 请求，或使用已有的测试工具：</p>
+<pre><code># 简单测试：手动构造 spawn 消息发送到 AppSpawnX socket
+# procName=com.example.helloworld
+# bundleName=com.example.helloworld
+# uid=10001
+# targetClass=android.app.ActivityThread
+# 观察 logcat 中 ChildMain 和 OHEnvironment 的日志</code></pre>
+
+<h4>步骤 4：查看适配层初始化日志</h4>
+<pre><code>hdc shell "logcat -s OH_Adapter OH_JNI_Bridge OH_AbilityMgrClient OH_AppMgrClient OH_WMClient | head -50"</code></pre>
+
+<h2 id="ch4-3">4.3 预期结果与排障</h2>
+
+<div class="card">
+<table>
+  <tr><th>预期结果</th><th>失败现象</th><th>排查方向</th></tr>
+  <tr>
+    <td><code>OHEnvironment initialized</code></td>
+    <td><code>nativeInitialize() failed</code></td>
+    <td>liboh_adapter_bridge.so 的 JNI 注册问题；检查 OH IPC 库依赖</td>
+  </tr>
+  <tr>
+    <td>OH 服务连接成功</td>
+    <td><code>GetSystemAbility(180) failed</code></td>
+    <td>foundation 未启动或 SA 未注册；检查 OH 系统服务补丁是否生效</td>
+  </tr>
+  <tr>
+    <td><code>isOHEnvironment() = true</code></td>
+    <td>返回 false</td>
+    <td>检查 <code>persist.oh.adapter.enabled</code> 系统参数是否设置为 true</td>
+  </tr>
+</table>
+</div>
+
+<ul class="checklist">
+  <li>OHEnvironment.nativeInitialize() 成功</li>
+  <li>nativeConnectToOHServices() 成功</li>
+  <li>AbilityManager IPC 代理获取成功</li>
+  <li>AppMgr IPC 代理获取成功</li>
+  <li>WindowManager IPC 代理获取成功</li>
+</ul>
+
+</div><!-- phase-body -->
+
+<!-- ================================================================ -->
+<div class="phase-header" id="ch5">阶段 5：构建与安装 Hello World APK</div>
+<div class="phase-body">
+<!-- ================================================================ -->
+
+<h2 id="ch5-1">5.1 验证目标</h2>
+<p>构建 Hello World 测试应用 APK，并通过 adapter 的安装流程部署到设备上。</p>
+
+<h2 id="ch5-2">5.2 构建步骤</h2>
+
+<h4>方案 A：通过 AOSP 编译系统构建</h4>
+<pre><code># 在 ECS 云服务器上
+ssh oh-build
+
+# 设置 AOSP 编译环境
+cd ~/aosp
+source build/envsetup.sh
+lunch oh_adapter-eng
+
+# 构建 Hello World APK
+export ALLOW_MISSING_DEPENDENCIES=true
+export BUILD_BROKEN_DISABLE_BAZEL=1
+m OHAdapterHelloWorld -j16
+
+# 产出路径
+ls out/target/product/generic_arm64/system/app/OHAdapterHelloWorld/OHAdapterHelloWorld.apk</code></pre>
+
+<h4>方案 B：使用 Android SDK 手动构建</h4>
+<pre><code># 如果 AOSP 构建不可用，可使用 gradle 或 aapt2 + d8 手动打包
+# 需要准备：Android SDK、platform-28+ API、签名密钥</code></pre>
+
+<h2 id="ch5-3">5.3 安装与部署</h2>
+
+<h4>将 APK 拷贝到本地</h4>
+<pre><code>scp oh-build:~/aosp/out/target/product/generic_arm64/system/app/OHAdapterHelloWorld/OHAdapterHelloWorld.apk \
+    /d/code/adapter/out/adapter/</code></pre>
+
+<h4>部署到设备</h4>
+<pre><code># 方式 1：推送到 /system/app/（系统应用方式）
+hdc shell "mount -o rw,remount /"
+hdc shell "mkdir -p /system/app/OHAdapterHelloWorld"
+cd /d/code/adapter/out/adapter
+MSYS_NO_PATHCONV=1 hdc file send OHAdapterHelloWorld.apk /system/app/OHAdapterHelloWorld/
+
+# 方式 2：推送到 /data/app/（用户应用方式）
+hdc shell "mkdir -p /data/app/com.example.helloworld"
+cd /d/code/adapter/out/adapter
+MSYS_NO_PATHCONV=1 hdc file send OHAdapterHelloWorld.apk /data/app/com.example.helloworld/</code></pre>
+
+<div class="note">
+<strong>注意</strong>：APK 安装还需要通过 adapter 的 PackageManager 适配层注册到 OH BundleManagerService，否则系统不知道该应用的存在。具体流程参见 <code>doc/apk_installation_design.html</code>。
+</div>
+
+<ul class="checklist">
+  <li>APK 构建成功</li>
+  <li>APK 拷贝到本机</li>
+  <li>APK 推送到设备</li>
+  <li>应用在系统中可见（PackageManager 已注册）</li>
+</ul>
+
+</div><!-- phase-body -->
+
+<!-- ================================================================ -->
+<div class="phase-header" id="ch6">阶段 6：启动 Hello World 并验证完整链路</div>
+<div class="phase-body">
+<!-- ================================================================ -->
+
+<h2 id="ch6-1">6.1 验证目标</h2>
+<p>启动 Hello World 应用，验证从 spawn 请求到 Activity 生命周期到 UI 显示的完整链路。</p>
+
+<div class="stat-grid">
+  <div class="stat-box">
+    <div class="number">7</div>
+    <div class="label">验证项</div>
+  </div>
+  <div class="stat-box">
+    <div class="number">10+</div>
+    <div class="label">日志标签</div>
+  </div>
+  <div class="stat-box">
+    <div class="number">26</div>
+    <div class="label">链路步骤</div>
+  </div>
+</div>
+
+<h2 id="ch6-2">6.2 验证步骤</h2>
+
+<h4>步骤 1：启动应用</h4>
+<pre><code># 通过 OH 命令启动（模拟 AbilityManager 派发）
+hdc shell "aa start -a com.example.helloworld.MainActivity -b com.example.helloworld"</code></pre>
+
+<h4>步骤 2：实时监控全链路日志</h4>
+<pre><code>hdc shell "logcat -s OH_Adapter OH_JNI_Bridge OH_AbilityMgrClient OH_AppMgrClient \
+    OH_CallbackHandler OH_LifecycleAdapter OH_ServiceInterceptor \
+    OH_IntentWantConverter HelloWorld AppSpawnX AppSpawnXInit ChildMain"</code></pre>
+
+<h4>步骤 3：逐项验证</h4>
+
+<div class="card">
+<table>
+  <tr><th>#</th><th>验证项</th><th>预期日志关键字</th><th>对应组件</th></tr>
+  <tr>
+    <td>1</td>
+    <td>适配层初始化</td>
+    <td><code>OH_Adapter: initialized successfully</code></td>
+    <td>OHEnvironment</td>
+  </tr>
+  <tr>
+    <td>2</td>
+    <td>服务拦截器安装</td>
+    <td><code>OH_ServiceInterceptor: interceptor installed</code></td>
+    <td>ServiceInterceptor</td>
+  </tr>
+  <tr>
+    <td>3</td>
+    <td>startActivity 拦截</td>
+    <td><code>OH_AMAdapter: Intercepted startActivity</code></td>
+    <td>ActivityManagerAdapter</td>
+  </tr>
+  <tr>
+    <td>4</td>
+    <td>Intent → Want 转换</td>
+    <td><code>OH_IntentWantConverter: bundleName=..., abilityName=...</code></td>
+    <td>IntentWantConverter</td>
+  </tr>
+  <tr>
+    <td>5</td>
+    <td>OH IPC 调用</td>
+    <td><code>OH_AbilityMgrClient: StartAbility called</code></td>
+    <td>OHAbilityManagerClient (JNI)</td>
+  </tr>
+  <tr>
+    <td>6</td>
+    <td>OH 回调返回</td>
+    <td><code>OH_CallbackHandler: INACTIVE → FOREGROUND</code></td>
+    <td>AbilitySchedulerBridge</td>
+  </tr>
+  <tr>
+    <td>7</td>
+    <td>生命周期映射</td>
+    <td><code>OH_LifecycleAdapter: OH FOREGROUND → Android RESUMED</code></td>
+    <td>LifecycleAdapter</td>
+  </tr>
+</table>
+</div>
+
+<h4>步骤 4：UI 交互测试（如果 UI 显示成功）</h4>
+<ol>
+  <li><strong>"Change Color" 按钮</strong> — 验证输入事件管道：OH MMI → Android InputChannel → View.onClick</li>
+  <li><strong>"Start SecondActivity" 按钮</strong> — 验证 startActivity 拦截 + Intent→Want 转换 + 跨 Activity 导航</li>
+  <li><strong>"Connect to OH Service" 按钮</strong> — 验证 connectAbility IPC 调用</li>
+</ol>
+
+<h2 id="ch6-3">6.3 预期结果与排障</h2>
+
+<div class="card">
+<table>
+  <tr><th>预期结果</th><th>失败现象</th><th>排查方向</th></tr>
+  <tr>
+    <td>应用进程被 spawn</td>
+    <td>无子进程创建</td>
+    <td>检查 appspawn-x 是否收到 spawn 请求；检查 OH 的 AppMgrService 是否知道该应用</td>
+  </tr>
+  <tr>
+    <td>ActivityThread.main() 被调用</td>
+    <td>子进程 crash</td>
+    <td>查看子进程 logcat 中的异常栈；可能是框架类加载失败</td>
+  </tr>
+  <tr>
+    <td>Activity.onCreate() 被调用</td>
+    <td>无 Activity 生命周期日志</td>
+    <td>检查 OH 回调是否到达 AbilitySchedulerBridge；检查 ClientTransaction 构建</td>
+  </tr>
+  <tr>
+    <td>UI 渲染显示</td>
+    <td>Activity 启动但无 UI</td>
+    <td>Surface 桥接层问题；检查 WindowManagerAdapter 和 RSSurfaceNode 初始化</td>
+  </tr>
+</table>
+</div>
+
+<ul class="checklist">
+  <li>应用进程成功 spawn</li>
+  <li>ActivityThread.main() 进入 Looper.loop()</li>
+  <li>Activity.onCreate() → onResume() 生命周期完成</li>
+  <li>UI 渲染并显示在屏幕上</li>
+  <li>"Change Color" 按钮点击响应正常</li>
+  <li>"Start SecondActivity" 跳转成功</li>
+  <li>"Connect to OH Service" 连接成功</li>
+</ul>
+
+</div><!-- phase-body -->
+
+<!-- ================================================================ -->
+<h1 id="ch7">附录 A：hdc file send 注意事项</h1>
+<!-- ================================================================ -->
+
+<div class="card">
+<p>在 Windows Git Bash 环境中使用 <code>hdc file send</code> 存在路径转换问题（hdc 3.2.0c 已确认）：</p>
+
+<h4>问题现象</h4>
+<ul>
+  <li>使用相对路径（如 <code>out/adapter/file.so</code>）会导致 hdc 在目标路径下创建目录结构而非拷贝文件</li>
+  <li><code>hdc file send</code> 报告 <code>FileTransfer finish</code> 但文件实际未写入</li>
+</ul>
+
+<h4>正确用法</h4>
+<pre><code># 方法 1：cd 到文件所在目录，用纯文件名发送
+cd /d/code/adapter/out/adapter
+MSYS_NO_PATHCONV=1 hdc file send liboh_adapter_bridge.so /system/lib/
+
+# 方法 2：批量推送脚本
+cd /d/code/adapter/out/aosp_lib
+for lib in *.so; do
+  MSYS_NO_PATHCONV=1 hdc file send "$lib" /system/android/lib/
+done</code></pre>
+
+<h4>验证方法</h4>
+<pre><code># 每次推送后立即验证文件是否真正写入
+hdc shell "ls -la /system/android/lib/liboh_adapter_bridge.so"
+hdc shell "md5sum /system/android/lib/liboh_adapter_bridge.so"</code></pre>
+</div>
+
+<!-- ================================================================ -->
+<h1 id="ch8">附录 B：完整日志标签参考</h1>
+<!-- ================================================================ -->
+
+<div class="card">
+<table>
+  <tr><th>日志标签</th><th>来源组件</th><th>输出内容</th></tr>
+  <tr><td><code>AppSpawnX</code></td><td>appspawn-x main</td><td>守护进程 4 阶段启动日志</td></tr>
+  <tr><td><code>AppSpawnXRuntime</code></td><td>appspawnx_runtime.cpp</td><td>ART VM 创建、JNI 注册</td></tr>
+  <tr><td><code>SpawnServer</code></td><td>spawn_server.cpp</td><td>Socket 监听、spawn 消息解析</td></tr>
+  <tr><td><code>ChildMain</code></td><td>child_main.cpp</td><td>子进程初始化 8 步骤</td></tr>
+  <tr><td><code>AppSpawnXInit</code></td><td>AppSpawnXInit.java</td><td>Java 层预加载、initChild</td></tr>
+  <tr><td><code>OH_Adapter</code></td><td>OHEnvironment.java</td><td>适配层初始化、环境检测</td></tr>
+  <tr><td><code>OH_JNI_Bridge</code></td><td>adapter_bridge.cpp</td><td>JNI 桥接层调用</td></tr>
+  <tr><td><code>OH_AMAdapter</code></td><td>ActivityManagerAdapter.java</td><td>AMS 方法拦截、桥接</td></tr>
+  <tr><td><code>OH_ATMAdapter</code></td><td>ActivityTaskManagerAdapter.java</td><td>ATMS 方法拦截、桥接</td></tr>
+  <tr><td><code>OH_WMAdapter</code></td><td>WindowManagerAdapter.java</td><td>WMS 方法拦截、桥接</td></tr>
+  <tr><td><code>OH_WSAdapter</code></td><td>WindowSessionAdapter.java</td><td>WindowSession 方法桥接</td></tr>
+  <tr><td><code>OH_AbilityMgrClient</code></td><td>oh_ability_manager_client.cpp</td><td>OH AbilityManager IPC 调用</td></tr>
+  <tr><td><code>OH_AppMgrClient</code></td><td>oh_app_mgr_client.cpp</td><td>OH AppMgr IPC 调用</td></tr>
+  <tr><td><code>OH_WMClient</code></td><td>oh_window_manager_client.cpp</td><td>OH WindowManager IPC 调用</td></tr>
+  <tr><td><code>OH_CallbackHandler</code></td><td>oh_callback_handler.cpp</td><td>OH → Android 反向回调分发</td></tr>
+  <tr><td><code>OH_LifecycleAdapter</code></td><td>LifecycleAdapter.java</td><td>生命周期状态映射</td></tr>
+  <tr><td><code>OH_IntentWantConverter</code></td><td>IntentWantConverter.java</td><td>Intent ↔ Want 转换</td></tr>
+  <tr><td><code>OH_ServiceInterceptor</code></td><td>ServiceInterceptor.java</td><td>运行时反射拦截器</td></tr>
+  <tr><td><code>HelloWorld</code></td><td>MainActivity.java / SecondActivity.java</td><td>应用层日志</td></tr>
+</table>
+
+<h4>推荐的全链路日志监控命令</h4>
+<pre><code>hdc shell "logcat -s AppSpawnX:V AppSpawnXRuntime:V SpawnServer:V ChildMain:V \
+    AppSpawnXInit:V OH_Adapter:V OH_JNI_Bridge:V OH_AMAdapter:V OH_ATMAdapter:V \
+    OH_WMAdapter:V OH_WSAdapter:V OH_AbilityMgrClient:V OH_AppMgrClient:V \
+    OH_WMClient:V OH_CallbackHandler:V OH_LifecycleAdapter:V \
+    OH_IntentWantConverter:V OH_ServiceInterceptor:V HelloWorld:V"</code></pre>
+</div>
+
+<footer>
+  Android-OpenHarmony Adapter Project &mdash; Hello World 分阶段验证方案 v1.0 &mdash; 2026年4月8日
+</footer>
+
+</div><!-- container -->
+</body>
+</html>

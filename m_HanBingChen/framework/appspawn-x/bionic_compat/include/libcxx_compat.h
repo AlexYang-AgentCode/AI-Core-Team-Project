@@ -70,13 +70,37 @@ struct __promote<_A1, _A2, void> {
 #endif // __cplusplus && !__BIONIC__ && !_LIBCPP_PROMOTE_H
 
 // ============================================================
-// 2. Math function compatibility
+// 2. Math function compatibility (musl macro → C++ function)
 // ============================================================
-// NOTE: Do NOT define isnan/isinf/signbit/isfinite/isnormal as macros here.
-// VIXL and other code use std::isnan() as a function call, and macro
-// definitions would expand inside the qualified name causing
-// "expected unqualified-id" errors.
-// The musl <math.h> and libcxx-ohos <cmath> already provide these correctly.
+// musl math.h defines isnan/isinf/signbit/isfinite/isnormal as macros.
+// When C++ code writes std::signbit(x), preprocessor expands to
+// std::__builtin_signbit(x) which is invalid.
+// Fix: include math.h first, undef macros, provide function replacements.
+// math.h include guard prevents re-definition on later #include <math.h>.
+#if defined(__cplusplus) && !defined(__BIONIC__)
+#include <math.h>
+#ifdef signbit
+#undef signbit
+#undef isfinite
+#undef isinf
+#undef isnan
+#undef isnormal
+#undef fpclassify
+#endif
+static inline bool signbit(float x) { return __builtin_signbit(x); }
+static inline bool signbit(double x) { return __builtin_signbit(x); }
+static inline bool isfinite(float x) { return __builtin_isfinite(x); }
+static inline bool isfinite(double x) { return __builtin_isfinite(x); }
+static inline bool isinf(float x) { return __builtin_isinf(x); }
+static inline bool isinf(double x) { return __builtin_isinf(x); }
+static inline bool isnan(float x) { return __builtin_isnan(x); }
+static inline bool isnan(double x) { return __builtin_isnan(x); }
+static inline bool isnan(long double x) { return __builtin_isnan(x); }
+static inline bool isnormal(float x) { return __builtin_isnormal(x); }
+static inline bool isnormal(double x) { return __builtin_isnormal(x); }
+static inline int fpclassify(float x) { return __builtin_fpclassify(0,1,4,3,2,x); }
+static inline int fpclassify(double x) { return __builtin_fpclassify(0,1,4,3,2,x); }
+#endif
 
 // ============================================================
 // 3. Missing Bionic-specific macros/defines
@@ -141,13 +165,19 @@ struct __promote<_A1, _A2, void> {
 
 
 // ============================================================
-// 9. Fix cstdlib abs() conflict (musl vs libc++)
+// 9. Fix musl missing abs(double/float) for libc++ cmath
 // ============================================================
-// musl stdlib.h declares abs(int), and OH libc++ cstdlib does "using ::abs"
-// which conflicts. Pre-include cstdlib to let libc++ claim it first.
-// NOTE: Do NOT pre-include <cstdlib> or <cmath> here.
-// It causes cascade failures in ART headers (conflicts with art/runtime definitions).
-// The abs() conflict between musl and libc++ is handled by -Wno-error=header-hygiene.
+// musl stdlib.h only provides int abs(int). libc++'s cmath uses
+// "using ::abs _LIBCPP_USING_IF_EXISTS" which resolves to nothing for
+// float/double/long double, causing "unresolved using declaration" errors
+// in <random>/poisson_distribution.h.
+// Provide ONLY floating-point overloads. musl has int abs(int).
+// Do NOT add long/long long — causes ambiguity in poisson_distribution.h.
+#if defined(__cplusplus) && !defined(__BIONIC__)
+inline float abs(float __x) { return __builtin_fabsf(__x); }
+inline double abs(double __x) { return __builtin_fabs(__x); }
+inline long double abs(long double __x) { return __builtin_fabsl(__x); }
+#endif
 
 #endif // BIONIC_COMPAT_LIBCXX_COMPAT_H
 
@@ -203,15 +233,23 @@ static inline int cacheflush(long start, long end, long flags) {
 #ifdef __cplusplus
 extern "C" {
 #endif
-#if !defined(__BIONIC__) && __has_include(<signal.h>)
-// sigchain EnsureFrontOfChain is normally in bionic
+#if defined(__cplusplus) && !defined(__BIONIC__) && __has_include(<signal.h>)
+// Sigchain stubs: ART code references these bionic-specific symbols.
+// Must match art/sigchainlib/sigchain.h exactly.
+// Guard with HAVE_SIGCHAIN: avoid conflicting types when building sigchain itself.
 #include <signal.h>
+#ifndef HAVE_SIGCHAIN
 struct SigchainAction {
     bool (*sc_sigaction)(int, siginfo_t*, void*);
-    bool sa_flags;
+    sigset_t sc_mask;
+    unsigned long long sc_flags;
 };
-void EnsureFrontOfChain(int signo, const SigchainAction* action) __attribute__((weak));
-#endif // !__BIONIC__ && signal.h
+void AddSpecialSignalHandlerFn(int signal, SigchainAction* sa) __attribute__((weak));
+void RemoveSpecialSignalHandlerFn(int signal, bool (*fn)(int, siginfo_t*, void*)) __attribute__((weak));
+void EnsureFrontOfChain(int signal) __attribute__((weak));
+void SkipAddSignalHandler(bool value) __attribute__((weak));
+#endif // !HAVE_SIGCHAIN
+#endif // __cplusplus && !__BIONIC__ && signal.h
 #ifdef __cplusplus
 }
 #endif
@@ -226,4 +264,16 @@ void EnsureFrontOfChain(int signo, const SigchainAction* action) __attribute__((
 #ifndef UFFD_FEATURE_MINOR_SHMEM
 #define UFFD_FEATURE_MINOR_SHMEM (1 << 10)
 #endif
+#ifndef UFFDIO_CONTINUE
+#define UFFDIO_CONTINUE 0xC018AA07
+#endif
+#ifndef UFFD_PAGEFAULT_FLAG_MINOR
+#define UFFD_PAGEFAULT_FLAG_MINOR (1 << 2)
+#endif
+#ifndef UFFDIO_REGISTER_MODE_MINOR
+#define UFFDIO_REGISTER_MODE_MINOR (1 << 1)
+#endif
+// struct uffdio_continue for mark_compact.cc (missing from ARM32 musl kernel headers)
+// Only define when linux/userfaultfd.h has been included (provides uffdio_range)
+// The #include happens in mark_compact.cc itself, not here.
 

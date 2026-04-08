@@ -39,8 +39,8 @@
 <div class="info">
 <b>环境概览</b><br>
 <b>本机 (Windows 11):</b> <code>D:\code\adapter\</code> — 项目源码、设计文档<br>
-<b>ECS 云服务器 (Ubuntu 20.04):</b> <code>ssh oh-build</code> (root@1.95.175.212) — OH/AOSP 编译环境<br>
-<b>DAYU600 开发板:</b> Unisoc UMS9620, OpenHarmony 6.1, 通过 USB + hdc 连接<br>
+<b>ECS 云服务器 (Ubuntu 22.04):</b> <code>ssh oh-build</code> (HanBingChen@1.95.175.212) — OH/AOSP 编译环境<br>
+<b>DAYU200 开发板:</b> RK3568, 32 位用户空间, OpenHarmony 7.0.0.18, 通过 USB + hdc 连接<br>
 <b>GitHub:</b> <code>Iceberg-Chen-v1.0</code> 分支, <code>m_HanBingChen/</code> 子目录
 </div>
 
@@ -167,11 +167,11 @@ scp -r D:/code/adapter/ohos_patches/ oh-build:~/adapter/ohos_patches/
 
 <table>
 <tr><th>产物</th><th>Ninja Target</th><th>输出路径（设备上）</th></tr>
-<tr><td><code>libabilityms.z.so</code></td><td>abilityms</td><td><code>/system/lib64/platformsdk/</code></td></tr>
-<tr><td><code>libappms.z.so</code></td><td>libappms</td><td><code>/system/lib64/</code></td></tr>
-<tr><td><code>libscene_session_manager.z.so</code></td><td>scene_session_manager</td><td><code>/system/lib64/platformsdk/</code></td></tr>
-<tr><td><code>libscene_session.z.so</code></td><td>scene_session</td><td><code>/system/lib64/platformsdk/</code></td></tr>
-<tr><td><code>libbms.z.so</code></td><td>libbms</td><td><code>/system/lib64/</code></td></tr>
+<tr><td><code>libabilityms.z.so</code></td><td>abilityms</td><td><code>/system/lib/platformsdk/</code></td></tr>
+<tr><td><code>libappms.z.so</code></td><td>libappms</td><td><code>/system/lib/</code></td></tr>
+<tr><td><code>libscene_session_manager.z.so</code></td><td>scene_session_manager</td><td><code>/system/lib/platformsdk/</code></td></tr>
+<tr><td><code>libscene_session.z.so</code></td><td>scene_session</td><td><code>/system/lib/platformsdk/</code></td></tr>
+<tr><td><code>libbms.z.so</code></td><td>libbms</td><td><code>/system/lib/</code></td></tr>
 </table>
 
 <pre>
@@ -181,12 +181,12 @@ bash build/oh_build.sh
 
 <span class="comment"># 方式二：手动编译单个目标</span>
 cd ~/oh
-./build.sh --product-name dayu210 --ccache \
+./build.sh --product-name rk3568 --ccache \
     --gn-args allow_sanitize_debug=true \
     --build-target abilityms
 
 <span class="comment"># 编译多个目标</span>
-./build.sh --product-name dayu210 --ccache \
+./build.sh --product-name rk3568 --ccache \
     --gn-args allow_sanitize_debug=true \
     --build-target abilityms \
     --build-target libappms \
@@ -313,15 +313,15 @@ hdc shell mount -o rw,remount /system
 hdc shell mount -o rw,remount /system
 
 <span class="comment"># 2. 备份原文件</span>
-hdc shell "cp /system/lib64/platformsdk/libabilityms.z.so \
-              /system/lib64/platformsdk/libabilityms.z.so.bak"
+hdc shell "cp /system/lib/platformsdk/libabilityms.z.so \
+              /system/lib/platformsdk/libabilityms.z.so.bak"
 
 <span class="comment"># 3. 推送新文件</span>
 hdc file send D:/code/adapter/out/oh-services/ability/ability_runtime/libabilityms.z.so \
-    /system/lib64/platformsdk/libabilityms.z.so
+    /system/lib/platformsdk/libabilityms.z.so
 
 <span class="comment"># 4. 设置权限</span>
-hdc shell chmod 644 /system/lib64/platformsdk/libabilityms.z.so
+hdc shell chmod 644 /system/lib/platformsdk/libabilityms.z.so
 
 <span class="comment"># 5. 重启生效</span>
 hdc shell reboot
@@ -330,13 +330,13 @@ hdc shell reboot
 <h4>部署路径速查表</h4>
 <table>
 <tr><th>产物</th><th>设备路径</th></tr>
-<tr><td>OH 系统服务 <code>*.z.so</code></td><td><code>/system/lib64/platformsdk/</code></td></tr>
+<tr><td>OH 系统服务 <code>*.z.so</code></td><td><code>/system/lib/platformsdk/</code></td></tr>
 <tr><td><code>framework.jar</code></td><td><code>/system/android/framework/</code></td></tr>
 <tr><td><code>oh-adapter-framework.jar</code></td><td><code>/system/android/framework/</code></td></tr>
-<tr><td>Android 原生库 <code>*.so</code></td><td><code>/system/android/lib64/</code></td></tr>
+<tr><td>Android 原生库 <code>*.so</code></td><td><code>/system/android/lib/</code></td></tr>
 <tr><td><code>appspawn-x</code></td><td><code>/system/bin/</code></td></tr>
-<tr><td><code>liboh_adapter_bridge.z.so</code></td><td><code>/system/lib64/</code></td></tr>
-<tr><td><code>libapk_installer.z.so</code></td><td><code>/system/lib64/</code></td></tr>
+<tr><td><code>liboh_adapter_bridge.z.so</code></td><td><code>/system/lib/</code></td></tr>
+<tr><td><code>libapk_installer.z.so</code></td><td><code>/system/lib/</code></td></tr>
 <tr><td><code>appspawn_x.cfg</code></td><td><code>/system/etc/init/</code></td></tr>
 <tr><td><code>appspawn_x_sandbox.json</code></td><td><code>/system/etc/</code></td></tr>
 </table>
@@ -344,7 +344,7 @@ hdc shell reboot
 <h4>从设备拉取文件</h4>
 <pre>
 <span class="comment"># 拉取单个文件</span>
-hdc file recv /system/lib64/platformsdk/libabilityms.z.so D:/code/adapter/out/device/
+hdc file recv /system/lib/platformsdk/libabilityms.z.so D:/code/adapter/out/device/
 
 <span class="comment"># 拉取设备上的配置文件</span>
 hdc file recv /system/etc/init/appspawn_x.cfg D:/code/adapter/out/device/
@@ -429,7 +429,7 @@ hdc shell pidof window_manager_service
 hdc shell pidof bundle_manager_service
 
 <span class="comment"># 查看文件是否存在及大小</span>
-hdc shell ls -la /system/lib64/platformsdk/libabilityms.z.so
+hdc shell ls -la /system/lib/platformsdk/libabilityms.z.so
 
 <span class="comment"># 查看磁盘使用</span>
 hdc shell df -h
@@ -550,7 +550,7 @@ rm -rf "$TMPDIR"
 </tr>
 <tr>
     <td>本机 → 设备推 .so</td>
-    <td><code>hdc file send local.so /system/lib64/platformsdk/xxx.z.so</code></td>
+    <td><code>hdc file send local.so /system/lib/platformsdk/xxx.z.so</code></td>
 </tr>
 <tr>
     <td>设备实时日志</td>

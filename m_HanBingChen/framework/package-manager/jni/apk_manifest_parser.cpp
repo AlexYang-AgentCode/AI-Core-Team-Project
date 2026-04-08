@@ -21,12 +21,14 @@ namespace oh_adapter {
 
 namespace {
 
+#undef LOG_DOMAIN
+#undef LOG_TAG
 constexpr unsigned int LOG_DOMAIN = 0xD001800;
 constexpr const char* LOG_TAG = "ApkManifestParser";
 
-#define LOGI(...) OHOS::HiviewDFX::HiLog::Info({LOG_DOMAIN, LOG_TAG, LOG_TAG}, __VA_ARGS__)
-#define LOGW(...) OHOS::HiviewDFX::HiLog::Warn({LOG_DOMAIN, LOG_TAG, LOG_TAG}, __VA_ARGS__)
-#define LOGE(...) OHOS::HiviewDFX::HiLog::Error({LOG_DOMAIN, LOG_TAG, LOG_TAG}, __VA_ARGS__)
+#define LOGI(...) OHOS::HiviewDFX::HiLog::Info({LOG_CORE, LOG_DOMAIN, LOG_TAG}, __VA_ARGS__)
+#define LOGW(...) OHOS::HiviewDFX::HiLog::Warn({LOG_CORE, LOG_DOMAIN, LOG_TAG}, __VA_ARGS__)
+#define LOGE(...) OHOS::HiviewDFX::HiLog::Error({LOG_CORE, LOG_DOMAIN, LOG_TAG}, __VA_ARGS__)
 
 // Android resource IDs for manifest attributes (from frameworks/base/core/res/res/values/public.xml)
 constexpr uint32_t ATTR_NAME              = 0x01010003;

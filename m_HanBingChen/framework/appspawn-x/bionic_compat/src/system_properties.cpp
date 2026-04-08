@@ -8,10 +8,17 @@
 #include <pthread.h>
 
 // OH sysparam API
+// The actual exported symbols in libbegetutil.z.so are versioned (@@1.0):
+//   SystemReadParam@@1.0, SystemSetParameter@@1.0, SystemWriteParam@@1.0
+// OH header defines: #define SystemGetParameter SystemReadParam
+// We declare with __asm__ to link against the versioned symbols directly.
 extern "C" {
-    int SystemGetParameter(const char* key, char* value, uint32_t* len);
-    int SystemSetParameter(const char* key, const char* value);
+    int SystemReadParam(const char* key, char* value, uint32_t* len)
+        __asm__("SystemReadParam");
+    int SystemSetParameter(const char* key, const char* value)
+        __asm__("SystemSetParameter");
 }
+#define SystemGetParameter SystemReadParam
 
 // Simple prop_info cache (fixed-size, no STL)
 #define MAX_CACHED_PROPS 256

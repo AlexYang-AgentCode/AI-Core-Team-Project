@@ -22,12 +22,14 @@ namespace oh_adapter {
 
 namespace {
 
+#undef LOG_DOMAIN
+#undef LOG_TAG
 constexpr unsigned int LOG_DOMAIN = 0xD001802;
 constexpr const char* LOG_TAG = "ApkInstaller";
 
-#define LOGI(...) OHOS::HiviewDFX::HiLog::Info({LOG_DOMAIN, LOG_TAG, LOG_TAG}, __VA_ARGS__)
-#define LOGW(...) OHOS::HiviewDFX::HiLog::Warn({LOG_DOMAIN, LOG_TAG, LOG_TAG}, __VA_ARGS__)
-#define LOGE(...) OHOS::HiviewDFX::HiLog::Error({LOG_DOMAIN, LOG_TAG, LOG_TAG}, __VA_ARGS__)
+#define LOGI(...) OHOS::HiviewDFX::HiLog::Info({LOG_CORE, LOG_DOMAIN, LOG_TAG}, __VA_ARGS__)
+#define LOGW(...) OHOS::HiviewDFX::HiLog::Warn({LOG_CORE, LOG_DOMAIN, LOG_TAG}, __VA_ARGS__)
+#define LOGE(...) OHOS::HiviewDFX::HiLog::Error({LOG_CORE, LOG_DOMAIN, LOG_TAG}, __VA_ARGS__)
 
 // Buffer size for file copy and ZIP extraction
 constexpr size_t COPY_BUFFER_SIZE = 65536;

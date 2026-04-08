@@ -25,12 +25,14 @@ namespace oh_adapter {
 
 namespace {
 
+#undef LOG_DOMAIN
+#undef LOG_TAG
 constexpr unsigned int LOG_DOMAIN = 0xD001803;
 constexpr const char* LOG_TAG = "ApkSigVerifier";
 
-#define LOGI(...) OHOS::HiviewDFX::HiLog::Info({LOG_DOMAIN, LOG_TAG, LOG_TAG}, __VA_ARGS__)
-#define LOGW(...) OHOS::HiviewDFX::HiLog::Warn({LOG_DOMAIN, LOG_TAG, LOG_TAG}, __VA_ARGS__)
-#define LOGE(...) OHOS::HiviewDFX::HiLog::Error({LOG_DOMAIN, LOG_TAG, LOG_TAG}, __VA_ARGS__)
+#define LOGI(...) OHOS::HiviewDFX::HiLog::Info({LOG_CORE, LOG_DOMAIN, LOG_TAG}, __VA_ARGS__)
+#define LOGW(...) OHOS::HiviewDFX::HiLog::Warn({LOG_CORE, LOG_DOMAIN, LOG_TAG}, __VA_ARGS__)
+#define LOGE(...) OHOS::HiviewDFX::HiLog::Error({LOG_CORE, LOG_DOMAIN, LOG_TAG}, __VA_ARGS__)
 
 // APK Signing Block magic value
 constexpr uint64_t APK_SIG_BLOCK_MAGIC_LO = 0x20676953204b5041ULL;  // "APK Sig "
