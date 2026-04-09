@@ -12,11 +12,18 @@
 #include <cstdlib>
 #include <cstring>
 #include <dlfcn.h>
+#include <fcntl.h>
+#include <setjmp.h>
+#include <unistd.h>
 #include <string>
 #include <vector>
 
 // JniInvocation provides the abstraction to load libart.so at runtime
 #include "nativehelper/JniInvocation.h"
+
+// Abort trap from libart_runtime_stubs.so
+extern "C" volatile int g_abort_trap_enabled;
+extern "C" jmp_buf g_abort_jmpbuf;
 
 namespace appspawnx {
 
@@ -59,29 +66,30 @@ AppSpawnXRuntime::~AppSpawnXRuntime() {
 // ---------------------------------------------------------------------------
 // startVm  –  create ART VM and register JNI natives
 // ---------------------------------------------------------------------------
+// Flush-after-log macro for debugging startup
+#define LOGF(fmt, ...) do { fprintf(stderr, "[AppSpawnX][VM] " fmt "\n", ##__VA_ARGS__); fflush(stderr); } while(0)
+
 int AppSpawnXRuntime::startVm() {
-    LOGI("Starting ART VM initialization");
+    LOGF("Starting ART VM initialization");
 
     // Step 1: Use JniInvocation to locate and load libart.so
+    LOGF("Step 1: JniInvocation::Init (dlopen libart.so)...");
     JniInvocation jniInvocation;
     if (!jniInvocation.Init(nullptr /* default: libart.so */)) {
-        LOGE("JniInvocation::Init failed – cannot load ART runtime library");
+        LOGF("ERROR: JniInvocation::Init failed – cannot load ART runtime library");
         return -1;
     }
-    LOGI("libart.so loaded via JniInvocation");
+    LOGF("Step 1: OK - libart.so loaded");
 
     // Step 2: Collect VM options
     std::vector<JavaVMOption> options;
 
-    // Heap sizing – suitable for a Zygote-like preload process
-    options.push_back(makeOption("-Xms64m"));
-    options.push_back(makeOption("-Xmx512m"));
+    // Force interpreter-only mode — disables nterp and JIT.
+    options.push_back(makeOption("-Xint"));
 
-    // Enable JIT compilation
-    options.push_back(makeOption("-Xusejit:true"));
-
-    // DEX2OAT thread configuration (match core count, cap at 4)
-    options.push_back(makeOption("-Xdex2oat-threads:4"));
+    // Disable sigchain — OH musl's GWP-ASan init conflicts with ART's
+    // signal chain, causing infinite loop in may_init_gwp_asan.
+    options.push_back(makeOption("-Xno-sig-chain"));
 
     // Boot classpath: read from environment variable set by init.rc
     const char* bootClassPath = getenv("BOOTCLASSPATH");
@@ -89,18 +97,22 @@ int AppSpawnXRuntime::startVm() {
     if (bootClassPath && bootClassPath[0] != '\0') {
         bootClassPathOpt = std::string("-Xbootclasspath:") + bootClassPath;
         options.push_back(makeOption(bootClassPathOpt.c_str()));
-        LOGI("BOOTCLASSPATH set (%zu chars)", strlen(bootClassPath));
+        LOGF("Step 2: BOOTCLASSPATH=%s", bootClassPath);
     } else {
-        LOGW("BOOTCLASSPATH not set – VM may fail to find core classes");
+        LOGF("Step 2: WARNING - BOOTCLASSPATH not set");
     }
 
     // Image location for pre-compiled boot image
-    const char* bootImage = getenv("DEX2OATBOOTCLASSPATH");
+    const char* bootImage = getenv("ANDROID_BOOT_IMAGE");
     std::string imageOpt;
     if (bootImage && bootImage[0] != '\0') {
-        imageOpt = std::string("-Ximage:") + "/system/framework/boot.art";
+        imageOpt = std::string("-Ximage:") + bootImage;
         options.push_back(makeOption(imageOpt.c_str()));
+        LOGF("Step 2: Boot image=%s", bootImage);
     }
+
+    // Enable verbose startup logging for debugging
+    options.push_back(makeOption("-verbose:startup"));
 
     // Disable verify for faster startup in development builds
     // Remove this in production
@@ -110,11 +122,8 @@ int AppSpawnXRuntime::startVm() {
         LOGW("DEX verification disabled (dev mode)");
     }
 
-    // GC tuning
-    options.push_back(makeOption("-XX:HeapGrowthLimit=256m"));
-    options.push_back(makeOption("-XX:HeapMinFree=512k"));
-    options.push_back(makeOption("-XX:HeapMaxFree=8m"));
-    options.push_back(makeOption("-XX:HeapTargetUtilization=0.75"));
+    // GC tuning (disabled for debugging)
+    // options.push_back(makeOption("-XX:HeapGrowthLimit=256m"));
 
     // Step 3: Fill in JavaVMInitArgs
     JavaVMInitArgs initArgs;
@@ -123,17 +132,22 @@ int AppSpawnXRuntime::startVm() {
     initArgs.options = options.data();
     initArgs.ignoreUnrecognized = JNI_TRUE;
 
-    LOGI("Creating JavaVM with %d options", initArgs.nOptions);
+    LOGF("Step 3: Creating JavaVM with %d options", initArgs.nOptions);
+    for (int i = 0; i < initArgs.nOptions; i++) {
+        LOGF("  option[%d]: %s", i, initArgs.options[i].optionString);
+    }
 
     // Step 4: Create the VM
+    LOGF("Step 4: Calling JNI_CreateJavaVM...");
     jint rc = JNI_CreateJavaVM(&javaVm_, &env_, &initArgs);
+    LOGF("Step 4: JNI_CreateJavaVM returned %d", rc);
     if (rc != JNI_OK) {
-        LOGE("JNI_CreateJavaVM failed, rc=%d", rc);
+        LOGF("ERROR: JNI_CreateJavaVM failed, rc=%d", rc);
         javaVm_ = nullptr;
         env_ = nullptr;
         return -1;
     }
-    LOGI("JavaVM created successfully");
+    LOGF("Step 4: JavaVM created successfully");
 
     // Step 5: Register native methods (framework JNI bindings)
     int ret = registerNativeMethods();

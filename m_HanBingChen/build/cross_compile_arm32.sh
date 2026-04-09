@@ -43,14 +43,14 @@ COMMON_BASE="--target=arm-linux-ohos --sysroot=$SR -I$SR/include/arm-linux-ohos 
 CXXF="$CXX $COMMON_BASE -include $BC/libcxx_compat.h -I$BC -std=c++17"
 # C files: no libcxx_compat.h (avoids C++ type leakage: bool, struct in extern "C")
 CF="$CC $COMMON_BASE -std=c11 -D__ANDROID_API__=34 -DPAGE_SIZE=4096"
-ASF="$AS --target=arm-linux-ohos -fPIC"
+ASF="$AS --target=arm-linux-ohos --sysroot=$SR -I$SR/include/arm-linux-ohos -fPIC -I$A/art/runtime -I$A/art/runtime/arch/arm -I$A/art/runtime/arch -I$A/art/runtime/interpreter -I$A/art/libartbase -I$BC/art -DART_TARGET -DNDEBUG -DANDROID_HOST_MUSL -DART_ENABLE_CODEGEN_arm -DART_DEFAULT_GC_TYPE_IS_CMS -DART_STACK_OVERFLOW_GAP_arm=8192 -DIMT_SIZE=43"
 LNK="$CXX --target=arm-linux-ohos -B$ML -L$ML -L$O -shared -fPIC"
 BUILTINS=$OH/prebuilts/clang/ohos/linux-x86_64/llvm/lib/clang/15.0.4/lib/arm-linux-ohos/libclang_rt.builtins.a
 # OH system lib paths for cross-lib linking
 OH_SYSLIB=$OH_OUT/packages/phone/system/lib
 OH_PLATFORMSDK=$OH_SYSLIB/platformsdk
 
-ART_DEFS="-DART_ARM32_SUPPRESS_LOCKFREE_ASSERT -DANDROID_HOST_MUSL -DART_STACK_OVERFLOW_GAP_arm=8192 -DART_STACK_OVERFLOW_GAP_arm64=8192 -DART_STACK_OVERFLOW_GAP_riscv64=8192 -DART_STACK_OVERFLOW_GAP_x86=8192 -DART_STACK_OVERFLOW_GAP_x86_64=8192 -DART_TARGET -DART_TARGET_LINUX -DART_BASE_ADDRESS=0x70000000 -DART_DEFAULT_GC_TYPE_IS_CMS -DIMT_SIZE=43"
+ART_DEFS="-DART_ARM32_SUPPRESS_LOCKFREE_ASSERT -DNDEBUG -DANDROID_HOST_MUSL -DART_STACK_OVERFLOW_GAP_arm=8192 -DART_STACK_OVERFLOW_GAP_arm64=8192 -DART_STACK_OVERFLOW_GAP_riscv64=8192 -DART_STACK_OVERFLOW_GAP_x86=8192 -DART_STACK_OVERFLOW_GAP_x86_64=8192 -DART_TARGET -DART_TARGET_LINUX -DART_BASE_ADDRESS=0x70000000 -DART_DEFAULT_GC_TYPE_IS_CMS -DIMT_SIZE=43"
 ART_INC="-I$A/art -I$A/art/libdexfile -I$A/art/libartbase -I$A/art/runtime -I$A/art/libartpalette/include -I$A/art/libdexfile/external/include -I$A/art/libprofile -I$A/libnativehelper/include_jni -I$A/libnativehelper/include -I$A/libnativehelper/header_only_include -I$A/system/logging/liblog/include -I$A/system/libbase/include -I$A/system/core/include -I$A/system/core/libcutils/include -I$A/system/core/libutils/include -I$A/external/fmtlib/include -I$A/external/lz4/lib -I$A/external/zlib -I$A/system/libziparchive/include -I$A/external/vixl/src -I$A/frameworks/native/include -I$A/external/tinyxml2 -I$A/system/unwinding/libunwindstack/include -I$A/system/unwinding/libbacktrace/include -I$BC/art -I$A/external/dlmalloc -I$A/external/cpu_features/include -I$A/art/cmdline -I$A/art/libelffile -I$A/external/googletest/googletest/include -I$A/libnativehelper/include_platform_header_only -I$A/art/libnativeloader/include -I$A/art/libnativebridge/include -I$A/system/libziparchive/incfs_support/include -I$A/art/odrefresh/include"
 
 mkdir -p $O
@@ -95,7 +95,7 @@ bld() {
     [ "$N" = "bionic_compat" ] && EXTRA_LIBS="-L$OH_PLATFORMSDK -lbegetutil.z"
     [ "$N" = "art_runtime_stubs" ] && EXTRA_LIBS=""
     [ "$N" = "nativehelper" ] && EXTRA_LIBS="-lbionic_compat -llog"
-    [ "$N" = "art" ] && EXTRA_LIBS="-lbionic_compat -llog -lbase -lcutils -lutils -lnativehelper -lsigchain -ldexfile -lartbase -lartpalette -lvixl -llz4 -lziparchive -lart_runtime_stubs"
+    [ "$N" = "art" ] && EXTRA_LIBS="-Wl,-Bsymbolic -lbionic_compat -llog -lbase -lcutils -lutils -lnativehelper -lsigchain -ldexfile -lartbase -lartpalette -lvixl -llz4 -lziparchive -lart_runtime_stubs"
     if ! $LNK -o $O/lib$N.so $OB -lc $EXTRA_LIBS -ldl -lpthread $BUILTINS 2>/tmp/cc100/${N}_link.err; then
         link_mode="relaxed"
         if ! $LNK -o $O/lib$N.so $OB -lc $EXTRA_LIBS -ldl -lpthread $BUILTINS \
@@ -253,7 +253,7 @@ echo "  Runtime source files: $RUNTIME_COUNT .cc files"
 
 # Skip ARM assembly entrypoints (require asm_support_gen.h from full AOSP build)
 # ART will use interpreter-only mode; quick entrypoints are for JIT/AOT fast paths
-ASM_STUBS=""
+ASM_STUBS="$A/art/runtime/arch/arm/quick_entrypoints_arm.S $A/art/runtime/arch/arm/jni_entrypoints_arm.S $A/art/runtime/arch/arm/memcmp16_arm.S"
 
 # Include AOSP's arch/arm .cc files (C++ arch-specific code, NOT .S files)
 ARM_CC=$(find $A/art/runtime/arch/arm -name "*.cc" -not -name "*test*" 2>/dev/null | sort)

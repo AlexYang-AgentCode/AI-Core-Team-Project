@@ -1,0 +1,7 @@
+cc_library_static {
+    name: "librustc_demangle_static",
+    host_supported: true,
+    srcs: ["stub.c"],
+    export_include_dirs: ["."],
+    apex_available: ["//apex_available:platform", "com.android.runtime"],
+}

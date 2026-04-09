@@ -343,6 +343,15 @@ OH build system via `BUILD.gn` (GN + Ninja):
 - **During task execution, never ask for confirmation — always continue executing.**
 - **Never `rm -rf out/rk3588` unless absolutely necessary** — each full rebuild wastes 20-30 minutes. Use `--fast-rebuild` to skip GN and only re-run ninja. Only clean `out/` when GN args change or build system patches are modified.
 
+### Post-Completion Checklist (任务完成后必须更新)
+
+**Every successful task completion (compilation, deployment, feature implementation, bug fix) MUST update all of the following:**
+
+1. **Design documents** (`doc/`): Update relevant design docs (`xxx_design.html`, `build and deployment design.html`, etc.) to reflect the new state — including build status, deployment status, architecture changes, and new components.
+2. **Compile report** (`doc/compile_report.html`): Update compilation results, artifact sizes, problem/solution records, and status tables.
+3. **Build patch report** (`doc/build_patch_log.html`): Record all AOSP/OH source modifications, patches applied, and build configuration changes made during this task.
+4. **Build scripts & source code**: Sync any modified build scripts (`build/`), source code (`framework/`), and patches (`aosp_patches/`, `ohos_patches/`) to both local and ECS.
+
 ## GitHub Repository
 
 - **GitHub**: `https://github.com/AlexYang-AgentCode/AI-Core-Team-Project/tree/add-m_HanBingChen`

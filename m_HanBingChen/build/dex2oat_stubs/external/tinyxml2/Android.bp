@@ -1,0 +1,14 @@
+cc_library {
+    name: "libtinyxml2",
+    host_supported: true,
+    vendor_available: true,
+    srcs: ["tinyxml2.cpp"],
+    export_include_dirs: ["."],
+    cflags: ["-Wall", "-Werror", "-Wno-implicit-fallthrough"],
+    apex_available: [
+        "//apex_available:platform",
+        "com.android.art",
+        "com.android.art.debug",
+    ],
+    min_sdk_version: "apex_inherit",
+}

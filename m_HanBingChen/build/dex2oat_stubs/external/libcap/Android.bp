@@ -1,0 +1,11 @@
+cc_library {
+    name: "libcap",
+    host_supported: true,
+    srcs: ["stub.c"],
+    apex_available: [
+        "//apex_available:platform",
+        "com.android.art",
+        "com.android.art.debug",
+    ],
+    min_sdk_version: "apex_inherit",
+}

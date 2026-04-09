@@ -186,7 +186,7 @@
 <h4>配置 1：BOOTCLASSPATH（已正确）</h4>
 <p><code>appspawn_x.cfg</code> 中 BOOTCLASSPATH 已指向 <code>/system/android/framework/</code>，与实际部署路径一致。</p>
 <div class="card">
-<pre><code>BOOTCLASSPATH=/system/android/framework/framework.jar:/system/android/framework/framework-res-package.jar:/system/android/framework/oh-adapter-framework.jar</code></pre>
+<pre><code>BOOTCLASSPATH=/system/android/framework/core-oj.jar:/system/android/framework/core-libart.jar:/system/android/framework/core-icu4j.jar:/system/android/framework/okhttp.jar:/system/android/framework/bouncycastle.jar:/system/android/framework/apache-xml.jar:/system/android/framework/framework.jar:/system/android/framework/framework-res-package.jar:/system/android/framework/oh-adapter-framework.jar</code></pre>
 </div>
 
 <h4>配置 2：LD_LIBRARY_PATH（已正确）</h4>
@@ -409,7 +409,7 @@ hdc shell "ls -la /system/android/framework/oh-adapter-framework.jar"</code></pr
 <h4>步骤 3：启动 appspawn-x 并观察 Phase 2 日志</h4>
 <pre><code># 带完整环境变量启动
 hdc shell "LD_LIBRARY_PATH=/system/android/lib:/system/lib \
-  BOOTCLASSPATH=/system/android/framework/framework.jar:/system/android/framework/oh-adapter-framework.jar \
+  BOOTCLASSPATH=/system/android/framework/core-oj.jar:/system/android/framework/core-libart.jar:/system/android/framework/core-icu4j.jar:/system/android/framework/okhttp.jar:/system/android/framework/bouncycastle.jar:/system/android/framework/apache-xml.jar:/system/android/framework/framework.jar:/system/android/framework/framework-res-package.jar:/system/android/framework/oh-adapter-framework.jar \
   /system/bin/appspawn-x --socket-name AppSpawnX"</code></pre>
 
 <h4>步骤 4：查看 ART 初始化日志</h4>
@@ -449,6 +449,203 @@ hdc shell "LD_LIBRARY_PATH=/system/android/lib:/system/lib \
   <li>libandroid_runtime.so JNI 方法注册完成</li>
   <li>AppSpawnXInit 类引用缓存成功</li>
 </ul>
+
+<h2>2.4 实际验证结果（2026-04-08）</h2>
+
+<div class="info">
+<strong>阶段 2 部分通过：libart.so 加载成功，但 JNI_CreateJavaVM 未返回成功</strong>
+</div>
+
+<h4>修复过程</h4>
+<p>阶段 2 验证经历了多轮迭代修复：</p>
+
+<div class="card">
+<table>
+  <tr><th>#</th><th>问题</th><th>修复方案</th></tr>
+  <tr>
+    <td>1</td>
+    <td><code>libart.so</code> 加载时 149 个 NOTYPE UND 符号无法解析（跨 13 个依赖库）</td>
+    <td>扩展 <code>art_runtime_stubs.cpp</code>（465→1470 行），添加完整的 stub 实现：
+    <br>• <code>android::</code> NativeLoader/NativeBridge C++ 命名空间函数
+    <br>• <code>unwindstack::</code> 栈回溯 stub 类（Maps, Unwinder, AndroidLocalUnwinder）
+    <br>• <code>unix_file::FdFile</code> 完整文件 I/O 实现（虚析构器+vtable, 移动赋值, Read/Write/Flush）
+    <br>• <code>android::base::</code> 日志系统（LogMessage, StringPrintf, ReadFileToString）
+    <br>• <code>art::MemMap</code> 内存映射（mmap/munmap 实现）
+    <br>• <code>vixl::CodeBuffer</code> ARM 汇编器缓冲区
+    <br>• C-linkage: adler32, __memcmp16, __sync_synchronize, native_handle, PaletteTrace
+    <br>• 所有 C++ 模板化 mangled 符号的精确匹配</td>
+  </tr>
+  <tr>
+    <td>2</td>
+    <td><code>libsigchain.so</code> 中 <code>ANDROID_HOST_MUSL</code> 定义导致 <code>dlopen("libc_musl.so")</code> 失败 → <code>abort()</code></td>
+    <td>方案 A: 创建 <code>/system/lib/libc_musl.so → /lib/ld-musl-arm.so.1</code> 符号链接
+    <br>方案 B: 二进制补丁 <code>libsigchain.so</code>，将 <code>"libc_musl.so"</code> 替换为 <code>"libc.so\0\0\0\0\0"</code></td>
+  </tr>
+  <tr>
+    <td>3</td>
+    <td>LD_PRELOAD 的 stubs 无法覆盖 libart 依赖链中间库的 NOTYPE UND 符号</td>
+    <td>在 <code>compile_appspawnx.sh</code> 中添加 <code>-lart_runtime_stubs</code> 使 appspawn-x 直接链接 stubs；
+    <br>在 <code>appspawnx_runtime.cpp</code> 中添加 <code>setjmp/longjmp</code> abort 陷阱以捕获 ART init 中的 FATAL 错误</td>
+  </tr>
+</table>
+</div>
+
+<h4>当前状态</h4>
+<pre><code>[AppSpawnX] Phase 2: Initializing Android Runtime (ART VM)...
+[AppSpawnX] Starting ART VM initialization
+Loading libartbased.so while libartbase.so is already loaded
+EXIT=1  # startVm() returned -1, JNI_CreateJavaVM 未成功</code></pre>
+
+<div class="card">
+<table>
+  <tr><th>验证项</th><th>结果</th><th>备注</th></tr>
+  <tr><td>libart.so 动态加载（dlopen）</td><td><span class="tag tag-pass">PASS</span></td><td>149 个依赖符号全部解析，无 SIGSEGV/SIGABRT</td></tr>
+  <tr><td>JNI_CreateJavaVM 返回成功</td><td><span class="tag tag-fail">FAIL</span></td><td>ART VM 初始化内部失败，需进一步调试 VM 配置参数</td></tr>
+  <tr><td>libandroid_runtime.so JNI 注册</td><td><span class="tag tag-skip">SKIP</span></td><td>依赖 JNI_CreateJavaVM</td></tr>
+  <tr><td>AppSpawnXInit 类缓存</td><td><span class="tag tag-skip">SKIP</span></td><td>依赖 JNI_CreateJavaVM</td></tr>
+</table>
+</div>
+
+<h4>阶段 2 遗留问题（深度调试，2026-04-09）</h4>
+<p>在完成符号解析、<code>-DNDEBUG</code> 修复、<code>libsigchain</code> 补丁后，继续调试 <code>JNI_CreateJavaVM</code>：</p>
+<div class="card">
+<table>
+  <tr><th>迭代</th><th>修复</th><th>结果</th></tr>
+  <tr><td>1</td><td>添加 <code>-DNDEBUG</code> 到 ART_DEFS，消除 <code>globals_unix.cc</code> debug build 检查 <code>exit(1)</code></td><td><code>JniInvocation::Init</code> 成功返回，<code>libart.so</code> 动态加载成功 ✓</td></tr>
+  <tr><td>2</td><td>将所有 <code>TRAP_STUB(__builtin_trap)</code> 改为 no-op stub</td><td>消除 SIGILL，ART 进入 <code>Runtime::Init</code></td></tr>
+  <tr><td>3</td><td>实现 <code>art::GetInstructionSetString</code> 等 4 个函数（替代 TRAP_STUB）</td><td>ART 通过 InstructionSet 检查</td></tr>
+  <tr><td>4</td><td>为 nterp 解释器表添加 32KB 间距（<code>artNterpAsmInstructionStart</code> 到 <code>End</code>）</td><td>消除 "unexpected asm interp size" 错误</td></tr>
+  <tr><td>5</td><td>移除与 libartbase 冲突的 MemMap/ZipArchive stub 定义</td><td>消除类布局冲突导致的 SIGSEGV</td></tr>
+</table>
+</div>
+<h4>ARM32 快速入口点突破（2026-04-09 续）</h4>
+<div class="card">
+<table>
+  <tr><th>迭代</th><th>修复</th><th>结果</th></tr>
+  <tr><td>6</td><td>生成 <code>asm_support_gen.h</code>（188 个 #define），编译 <code>art_quick_entrypoints_arm.S</code>（237 个函数，120K）</td><td>ARM32 真实汇编入口点编译成功 ✓</td></tr>
+  <tr><td>7</td><td>将入口点 .o 链接进 <code>libart.so</code>（使用 <code>-Bsymbolic</code> 解决 PIC 重定位），添加 <code>jni_dlsym_stubs.c</code> hidden 桩</td><td>libart.so 含真实入口点，0 个 NOTYPE UND ✓</td></tr>
+  <tr><td>8</td><td>将 C 桩改为 <code>__attribute__((weak))</code> 使 .S 优先；恢复 ZipArchive/MemMap 的 no-op 桩给 libartbase 依赖</td><td><code>dlopen</code> 成功，<code>Runtime::Init</code> 开始执行 ✓</td></tr>
+</table>
+</div>
+
+<h4>MemMap 真实实现 + 符号冲突清理（2026-04-09 续）</h4>
+<div class="card">
+<table>
+  <tr><th>迭代</th><th>修复</th><th>结果</th></tr>
+  <tr><td>9</td><td>发现 MemMap/ZipArchive/android::base 等 61 个 no-op stub <strong>覆盖</strong>了 libartbase/libbase/libziparchive 中的真实实现（stubs 先于真实库加载）</td><td>定位了 <code>"Could not reserve sentinel fault page"</code> 的根因 ✓</td></tr>
+  <tr><td>10</td><td>从 stubs 中移除与真实库冲突的 61 个符号；保留 18 个真正缺失的桩（zip C 函数、vixl CodeBuffer、CallStack、Thread TLS）；恢复 4 个 ProfileCompilationInfo const 方法</td><td>libart.so dlopen 成功 ✓</td></tr>
+  <tr><td>11</td><td>为 <code>unwindstack::Unwinder</code>/<code>AndroidLocalUnwinder</code> 的 vtable 改用 out-of-line 析构器锚定</td><td>vtable 符号正确导出 ✓</td></tr>
+</table>
+</div>
+
+<div class="ok">
+<strong>阶段 2 关键突破：JNI_CreateJavaVM 成功启动 ART VM ✓</strong>
+</div>
+
+<pre><code>[AppSpawnX][VM] Step 4: Calling JNI_CreateJavaVM...
+appspawn-x I 01-01 10:32:54 parsed_options.cc:691] setting boot class path to /system/android/framework/framework.jar
+appspawn-x I 01-01 10:32:54 heap.cc:423] Using  GC.</code></pre>
+
+<div class="card">
+<table>
+  <tr><th>验证项</th><th>结果</th><th>备注</th></tr>
+  <tr><td>libart.so 动态加载</td><td><span class="tag tag-pass">PASS</span></td><td>含 237 个真实 ARM32 汇编入口点</td></tr>
+  <tr><td>JNI_CreateJavaVM 调用</td><td><span class="tag tag-pass">PASS</span></td><td>ART 输出 <code>parsed_options</code> 和 <code>heap</code> 初始化日志</td></tr>
+  <tr><td>Heap GC 初始化</td><td><span class="tag tag-pass">PASS</span></td><td><code>heap.cc:423</code> 确认 GC 启动</td></tr>
+  <tr><td>JNI_CreateJavaVM 返回</td><td><span class="tag tag-fail">PENDING</span></td><td>进程 CPU 100% 卡在 DEX 文件处理（40MB framework.jar），未返回</td></tr>
+  <tr><td>libandroid_runtime JNI 注册</td><td><span class="tag tag-skip">SKIP</span></td><td>依赖 JNI_CreateJavaVM 返回</td></tr>
+  <tr><td>AppSpawnXInit 类缓存</td><td><span class="tag tag-skip">SKIP</span></td><td>依赖 JNI_CreateJavaVM 返回</td></tr>
+</table>
+</div>
+
+<h4>asm_defines.h 偏移修复 + CPU 100% 深度分析（2026-04-09 续）</h4>
+<div class="card">
+<table>
+  <tr><th>迭代</th><th>修复</th><th>结果</th></tr>
+  <tr><td>12</td><td>添加 <code>-Xint</code> VM 选项禁用 nterp，强制标准解释器模式</td><td>暴露了 <code>thread_arm.cc:28 CHECK failed: 136 == CardTableOffset (136 vs 152)</code></td></tr>
+  <tr><td>13</td><td>用与 libart 完全一致的 <code>ART_DEFS</code> 重新生成 <code>asm_defines.h</code>（<code>THREAD_CARD_TABLE_OFFSET</code> 0x88→0x98=152）</td><td>CHECK failure 消除 ✓</td></tr>
+  <tr><td>14</td><td><code>__memcmp16</code>/<code>adler32</code> 改 <code>weak</code>（与 <code>memcmp16_arm.S</code> 冲突）；移除 <code>art_jni_dlsym_lookup_stub</code> 强定义（与 <code>jni_entrypoints_arm.S</code> 冲突）</td><td>libart.so 链接成功 ✓</td></tr>
+  <tr><td>15</td><td>创建空 <code>libartpalette-system.so</code> 桩库</td><td>消除 palette dlopen 错误 ✓</td></tr>
+  <tr><td>16</td><td>实现 <code>__android_log_write_log_message</code> 输出 stderr（不再是 no-op）</td><td>恢复 ART 内部日志输出 ✓</td></tr>
+</table>
+</div>
+
+<h4>CPU 100% 根因分析</h4>
+<div class="card">
+<table>
+  <tr><th>测试条件</th><th>BOOTCLASSPATH</th><th>结果</th><th>分析</th></tr>
+  <tr>
+    <td>无 <code>-Xint</code>，旧 asm_defines</td>
+    <td>framework.jar (38MB)</td>
+    <td>CPU 100%，0 个 syscall</td>
+    <td>nterp 跳入 32KB 零填充区域 → SIGSEGV → sigchain 捕获 → 重试 → 无限循环</td>
+  </tr>
+  <tr>
+    <td><code>-Xint</code>，旧 asm_defines</td>
+    <td>core-libart.jar (551K)</td>
+    <td>CHECK failed → 退出</td>
+    <td><code>THREAD_CARD_TABLE_OFFSET</code> 不匹配（136 vs 152），<code>thread_arm.cc:28</code> 断言失败</td>
+  </tr>
+  <tr>
+    <td><code>-Xint</code>，新 asm_defines</td>
+    <td>core-libart.jar (551K)</td>
+    <td>CPU 100%，无 CHECK 失败</td>
+    <td><strong>Runtime::Init 在 Heap() 后的 InitWithoutImage 路径中长时间运行</strong></td>
+  </tr>
+</table>
+</div>
+
+<p>通过 <code>/proc/PID/syscall</code> 采样确认进程在<strong>纯用户态 CPU 密集运算</strong>（10 次采样全部 <code>running</code>，零系统调用）。这说明 ART 的 <code>ClassLinker::InitWithoutImage</code> 在无 boot image 时需要从 DEX 文件解析所有核心类，在 ARM32 解释器模式下无法在合理时间内完成。</p>
+
+<p><strong>当前阻塞点</strong>：<code>JNI_CreateJavaVM</code> 内部的 <code>Runtime::Init</code> 走 <code>InitWithoutImage</code> 路径，即使 551KB 的 <code>core-libart.jar</code> 也无法在 5 分钟内完成初始化。</p>
+
+<p><strong>解决方案</strong>：需要 boot image（<code>boot.art</code>/<code>boot.oat</code>）。使用 <code>dex2oat</code> 预编译 BOOTCLASSPATH JAR 为 AOT 产物，ART 改走 <code>InitFromBootImage</code> 路径，跳过 DEX 解析。</p>
+
+<h4>已修改/新增文件（完整清单，2026-04-08 — 04-09）</h4>
+<div class="card">
+<table>
+  <tr><th>文件</th><th>修改</th></tr>
+  <tr><td><code>art_runtime_stubs.cpp</code></td><td>465→1290 行：符号覆盖 + weak C 桩 + InstructionSet + nterp 间距 + 冲突清理</td></tr>
+  <tr><td><code>sync_builtins.c</code></td><td>__sync_synchronize, __memcmp16, adler32, adler32_combine</td></tr>
+  <tr><td><code>appspawnx_runtime.cpp</code></td><td>LOGF 调试宏 + abort 陷阱</td></tr>
+  <tr><td><code>compile_appspawnx.sh</code></td><td>添加 <code>-lart_runtime_stubs</code></td></tr>
+  <tr><td><code>cross_compile_arm32.sh</code></td><td><code>-DNDEBUG</code>; ASF 完善 include/define; ASM_STUBS 三个 .S 文件; <code>-Wl,-Bsymbolic</code></td></tr>
+  <tr><td><code>asm_defines.h</code></td><td><code>cpp-define-generator</code> 生成，188 个结构体偏移量</td></tr>
+  <tr><td><code>libart.so</code></td><td>含真实 ARM32 汇编入口点（<code>-Bsymbolic</code> 链接）</td></tr>
+  <tr><td><code>libsigchain.so</code></td><td>二进制补丁 <code>libc_musl.so</code> → <code>libc.so</code></td></tr>
+  <tr><td>设备：<code>/system/lib/libc_musl.so</code></td><td>→ <code>/lib/ld-musl-arm.so.1</code></td></tr>
+</table>
+</div>
+
+<h4>Boot Image 集成（2026-04-09）</h4>
+<div class="ok">
+<strong>Boot Image 已编译完成，appspawn_x.cfg 已配置 ANDROID_BOOT_IMAGE 环境变量</strong>
+</div>
+
+<p>dex2oat + boot image 编译任务已完成（见编译报告 C），产物如下：</p>
+<div class="card">
+<table>
+  <tr><th>产物</th><th>大小</th><th>设备路径</th></tr>
+  <tr><td>boot.art</td><td>3.4 MB</td><td>/system/android/framework/arm/boot.art</td></tr>
+  <tr><td>boot.oat</td><td>9.6 MB</td><td>/system/android/framework/arm/boot.oat</td></tr>
+  <tr><td>boot.vdex</td><td>77 KB</td><td>/system/android/framework/arm/boot.vdex</td></tr>
+  <tr><td>boot-core-libart.art</td><td>332 KB</td><td>/system/android/framework/arm/boot-core-libart.art</td></tr>
+  <tr><td>boot-core-libart.oat</td><td>694 KB</td><td>/system/android/framework/arm/boot-core-libart.oat</td></tr>
+  <tr><td>boot-core-libart.vdex</td><td>8 KB</td><td>/system/android/framework/arm/boot-core-libart.vdex</td></tr>
+</table>
+</div>
+
+<p><strong>配置变更</strong>：</p>
+<ul>
+  <li><code>appspawn_x.cfg</code> 新增环境变量 <code>ANDROID_BOOT_IMAGE=/system/android/framework/arm/boot.art</code></li>
+  <li><code>appspawn_x.cfg</code> 新增环境变量 <code>APPSPAWNX_FAST_DEV=1</code>（跳过 DEX 验证，加速开发调试）</li>
+  <li><code>appspawnx_runtime.cpp</code> 已有逻辑读取 <code>ANDROID_BOOT_IMAGE</code> 并传递 <code>-Ximage:</code> 给 ART（第 106-112 行）</li>
+  <li><code>APPSPAWNX_FAST_DEV=1</code> 触发 <code>-Xverify:none</code>（第 119-123 行）</li>
+</ul>
+
+<p><strong>预期效果</strong>：ART 的 <code>Runtime::Init</code> 将走 <code>InitFromBootImage</code> 路径（而非 <code>InitWithoutImage</code>），直接加载预编译的 <code>boot.art</code>，跳过 DEX 解析。<code>JNI_CreateJavaVM</code> 应在数秒内返回。</p>
+
+<p><strong>待验证</strong>：连接设备后，部署 boot image 到 <code>/system/android/framework/arm/</code> 并重新测试 appspawn-x 启动。</p>
 
 </div><!-- phase-body -->
 

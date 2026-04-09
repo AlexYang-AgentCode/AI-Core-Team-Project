@@ -277,3 +277,43 @@ void SkipAddSignalHandler(bool value) __attribute__((weak));
 // Only define when linux/userfaultfd.h has been included (provides uffdio_range)
 // The #include happens in mark_compact.cc itself, not here.
 
+
+// Minimal std::span polyfill for C++17 (used by zip_archive.cc)
+#if __cplusplus >= 201703L && !defined(__cpp_lib_span)
+namespace std {
+template<typename T>
+class span {
+public:
+    using element_type = T;
+    using value_type = T;  // simplified: no remove_cv in force-include context
+    using size_type = size_t;
+    using pointer = T*;
+    using reference = T&;
+    using iterator = T*;
+
+    constexpr span() noexcept : data_(nullptr), size_(0) {}
+    constexpr span(T* ptr, size_t count) : data_(ptr), size_(count) {}
+    template<size_t N> constexpr span(T (&arr)[N]) : data_(arr), size_(N) {}
+    constexpr span(const span&) = default;
+    // Implicit conversion from containers (vector, array, etc.)
+    template<typename Container,
+             typename = decltype(static_cast<T*>(static_cast<Container*>(nullptr)->data())),
+             typename = decltype(static_cast<size_t>(static_cast<Container*>(nullptr)->size()))>
+    constexpr span(Container& c) : data_(c.data()), size_(c.size()) {}
+    span& operator=(const span&) = default;
+
+    constexpr pointer data() const noexcept { return data_; }
+    constexpr size_type size() const noexcept { return size_; }
+    constexpr bool empty() const noexcept { return size_ == 0; }
+    constexpr reference operator[](size_type idx) const { return data_[idx]; }
+    constexpr iterator begin() const noexcept { return data_; }
+    constexpr iterator end() const noexcept { return data_ + size_; }
+    constexpr span subspan(size_type offset, size_type count = static_cast<size_type>(-1)) const {
+        return span(data_ + offset, count == static_cast<size_type>(-1) ? size_ - offset : count);
+    }
+private:
+    T* data_;
+    size_t size_;
+};
+} // namespace std
+#endif

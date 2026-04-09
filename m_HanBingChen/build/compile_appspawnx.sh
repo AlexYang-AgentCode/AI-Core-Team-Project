@@ -84,7 +84,7 @@ BUILTINS=$OH/prebuilts/clang/ohos/linux-x86_64/llvm/lib/clang/15.0.4/lib/arm-lin
 LIBS="-L$ML -L$SYS_LIB -L$SYS_LIB_SDK -L$ADAPTER/out/native-arm32 -L$ADAPTER/out/aosp_lib -L$ADAPTER/out/adapter \
 -lc -ldl -lpthread \
 -lhilog -lipc_core.z -lsamgr_proxy.z -lbegetutil.z -lselinux.z \
--lnativehelper -llog -lbionic_compat \
+-lnativehelper -llog -lbionic_compat -lart_runtime_stubs \
 $BUILTINS \
 -Wl,--allow-shlib-undefined"
 

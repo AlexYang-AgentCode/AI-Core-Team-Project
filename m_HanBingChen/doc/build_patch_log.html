@@ -18,12 +18,13 @@
     --aosp: #2e7d32;
     --ohos: #1565c0;
     --build: #ef6c00;
+    --nav-width: 300px;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: 'Segoe UI', 'Microsoft YaHei', Tahoma, sans-serif; background: var(--bg); color: var(--text); line-height: 1.8; }
-  .container { max-width: 1200px; margin: 0 auto; padding: 20px 30px; }
-  h1 { color: var(--primary-dark); font-size: 1.9em; border-bottom: 3px solid var(--primary); padding-bottom: 12px; margin: 30px 0 20px; background: linear-gradient(90deg, #e3f2fd, transparent); padding: 10px 16px; }
-  h2 { color: var(--primary); font-size: 1.4em; margin: 28px 0 14px; border-left: 4px solid var(--primary); padding-left: 12px; background: linear-gradient(90deg, #f0f7ff, transparent); padding: 8px 12px; }
+  .container { max-width: 1200px; margin-left: var(--nav-width); padding: 20px 30px; }
+  h1 { color: var(--primary-dark); font-size: 1.9em; border-bottom: 3px solid var(--primary); padding-bottom: 12px; margin: 30px 0 20px; background: linear-gradient(90deg, #e3f2fd, transparent); padding: 10px 16px; border-radius: 4px; }
+  h2 { color: var(--primary); font-size: 1.4em; margin: 28px 0 14px; border-left: 4px solid var(--primary); padding-left: 12px; background: linear-gradient(90deg, #f0f7ff, transparent); padding: 8px 12px; border-radius: 0 4px 4px 0; }
   h3 { color: var(--text); font-size: 1.1em; margin: 18px 0 10px; }
   p { margin: 8px 0; }
   ul, ol { margin: 8px 0 8px 24px; }
@@ -49,9 +50,105 @@
   .toc a { color: var(--primary); text-decoration: none; }
   .toc a:hover { text-decoration: underline; }
   .note { background: #fff3e0; border-left: 4px solid var(--accent); padding: 12px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; }
+  /* ===== Left sidebar navigation ===== */
+  .side-nav {
+    position: fixed; top: 0; left: 0; bottom: 0;
+    width: var(--nav-width); background: #fff;
+    border-right: 1px solid var(--border);
+    overflow-y: auto; overflow-x: hidden;
+    padding: 16px 0; z-index: 1000;
+    font-size: 0.82em; line-height: 1.6;
+    box-shadow: 2px 0 8px rgba(0,0,0,0.06);
+    transition: transform 0.3s ease;
+  }
+  .side-nav.collapsed { transform: translateX(calc(-1 * var(--nav-width))); }
+  body.nav-collapsed .container { margin-left: 0; }
+  body.nav-collapsed .nav-toggle { left: 0; }
+  .side-nav .nav-header {
+    padding: 12px 16px 10px; font-size: 1.1em; font-weight: 700;
+    color: var(--primary-dark); border-bottom: 2px solid var(--primary);
+    margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .side-nav .nav-header .collapse-btn {
+    background: none; border: none; cursor: pointer; color: #666;
+    font-size: 1.2em; padding: 2px 6px; border-radius: 4px;
+  }
+  .side-nav .nav-header .collapse-btn:hover { background: #f0f0f0; }
+  .side-nav a {
+    display: block; padding: 3px 16px 3px 20px;
+    color: var(--text); text-decoration: none;
+    border-left: 3px solid transparent;
+    transition: all 0.15s ease;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .side-nav a:hover { background: #f0f7ff; color: var(--primary); }
+  .side-nav a.active {
+    background: #e3f2fd; color: var(--primary-dark); font-weight: 600;
+    border-left-color: var(--primary);
+  }
+  .side-nav a.nav-h1 { font-weight: 600; padding-left: 16px; color: var(--primary-dark); margin-top: 2px; }
+  .side-nav a.nav-h2 { padding-left: 28px; font-size: 0.95em; }
+  .side-nav a.nav-h3 { padding-left: 40px; font-size: 0.9em; color: #666; }
+  .nav-toggle {
+    position: fixed; top: 10px; left: var(--nav-width); z-index: 1001;
+    background: #fff; border: 1px solid var(--border);
+    border-left: none; border-radius: 0 6px 6px 0;
+    padding: 6px 8px; cursor: pointer; font-size: 1.1em;
+    box-shadow: 2px 0 6px rgba(0,0,0,0.08);
+    transition: left 0.3s ease;
+    color: #666; line-height: 1;
+  }
+  .nav-toggle:hover { background: #f0f7ff; color: var(--primary); }
+  .side-nav::-webkit-scrollbar { width: 5px; }
+  .side-nav::-webkit-scrollbar-track { background: transparent; }
+  .side-nav::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+  @media (max-width: 1100px) {
+    .side-nav { transform: translateX(calc(-1 * var(--nav-width))); }
+    .side-nav.expanded { transform: translateX(0); }
+    .container { margin-left: 0; }
+    body.nav-expanded .container { margin-left: var(--nav-width); }
+    .nav-toggle { left: 0; }
+    body.nav-expanded .nav-toggle { left: var(--nav-width); }
+  }
 </style>
 </head>
 <body>
+
+<nav class="side-nav" id="sideNav">
+  <div class="nav-header">
+    <span>编译修改记录</span>
+    <button class="collapse-btn" onclick="toggleNav()">&times;</button>
+  </div>
+  <a href="#ch1" class="nav-h1">1. 说明</a>
+  <a href="#ch2" class="nav-h1">2. OHOS 补丁</a>
+  <a href="#ch2-1" class="nav-h2">2.1 Ability Runtime</a>
+  <a href="#ch2-2" class="nav-h2">2.2 Bundle Framework</a>
+  <a href="#ch2-3" class="nav-h2">2.3 Graphics</a>
+  <a href="#ch2-4" class="nav-h2">2.4 OH 构建配置</a>
+  <a href="#ch3" class="nav-h1">3. AOSP 补丁</a>
+  <a href="#ch3-1" class="nav-h2">3.1 Framework 入口拦截</a>
+  <a href="#ch3-2" class="nav-h2">3.2 AOSP 构建裁剪</a>
+  <a href="#ch4" class="nav-h1">4. AOSP 交叉编译 — 64 位</a>
+  <a href="#ch4-1" class="nav-h2">4.1 musl 兼容补丁</a>
+  <a href="#ch4-2" class="nav-h2">4.2 OH 构建产出补丁</a>
+  <a href="#ch5" class="nav-h1">5. AOSP 交叉编译 — 32 位</a>
+  <a href="#ch5-1" class="nav-h2">5.1 musl 兼容补丁</a>
+  <a href="#ch5-2" class="nav-h2">5.2 Adapter 兼容层修改</a>
+  <a href="#ch5-3" class="nav-h2">5.3 编译脚本修改</a>
+  <a href="#ch6" class="nav-h1">6. Adapter 编译修改</a>
+  <a href="#ch6-1" class="nav-h2">6.1 appspawn-x 编译</a>
+  <a href="#ch6-2" class="nav-h2">6.2 apk_installer 编译</a>
+  <a href="#phase1-debug" class="nav-h2">阶段 1 验证调试修复</a>
+  <a href="#phase2-debug" class="nav-h2">阶段 2 验证调试修复</a>
+  <a href="#phase2-debug2" class="nav-h2">阶段 2 深度调试</a>
+  <a href="#phase2-debug3" class="nav-h2">阶段 2 ARM32 入口点突破</a>
+  <a href="#phase2-debug4" class="nav-h2">阶段 2 符号冲突清理</a>
+  <a href="#phase2-debug5" class="nav-h2">阶段 2 asm_defines 偏移修复</a>
+  <a href="#new-dex2oat" class="nav-h2">new-dex2oat 交叉编译合并</a>
+</nav>
+
+<button class="nav-toggle" onclick="toggleNav()">&#9776;</button>
+
 <div class="container">
 
 <div class="header">
@@ -751,6 +848,384 @@
 </table>
 </div>
 
+<!-- ================================================================ -->
+<h2 id="phase1-debug" style="background: linear-gradient(90deg, #c62828, #ef6c00); color: white; padding: 8px 16px; border-radius: 4px;">阶段 1 验证调试修复（2026-04-08）</h2>
+<p>在 Hello World 阶段 1 验证中发现 AOSP 交叉编译产物存在 4 个链接问题，以下记录修复的文件及修改内容。</p>
+<div class="card">
+<table>
+<tr><th>类型</th><th>修改文件</th><th>修改内容</th><th>原因</th></tr>
+<tr>
+  <td><span class="tag tag-build">编译脚本</span></td>
+  <td><code>build/cross_compile_arm32.sh</code></td>
+  <td>
+    1) 新增 <code>BUILTINS</code> 变量指向 <code>libclang_rt.builtins.a</code>，在 <code>bld()</code> 链接命令中引用<br>
+    2) <code>libbionic_compat</code> EXTRA_LIBS 改为 <code>-L$OH_PLATFORMSDK -lbegetutil.z</code><br>
+    3) <code>libnativehelper</code> EXTRA_LIBS 改为 <code>-lbionic_compat -llog</code><br>
+    4) 编译结束后自动将 <code>native-arm32/*.so</code> 同步到 <code>aosp_lib/</code>
+  </td>
+  <td>修复 __sync_val_compare_and_swap_1 缺失、SystemGetParameter 缺失、libnativehelper 缺少 liblog 依赖、aosp_lib 副本过期</td>
+</tr>
+<tr>
+  <td><span class="tag tag-build">编译脚本</span></td>
+  <td><code>build/compile_appspawnx.sh</code></td>
+  <td>
+    LIBS 中添加 <code>-lnativehelper -llog -lbionic_compat</code>，添加 <code>$BUILTINS</code>，<br>
+    <code>--unresolved-symbols=ignore-all</code> 替换为 <code>--allow-shlib-undefined</code>
+  </td>
+  <td>appspawn-x ELF NEEDED 列表缺少 libnativehelper.so，导致 JniInvocationCreate 等 4 个符号无法解析</td>
+</tr>
+<tr>
+  <td><span class="tag tag-source">源码</span></td>
+  <td><code>framework/appspawn-x/bionic_compat/src/system_properties.cpp</code></td>
+  <td>
+    <code>extern "C" { int SystemGetParameter(...); }</code> →<br>
+    <code>extern "C" { int SystemReadParam(...) __asm__("SystemReadParam"); }</code><br>
+    并添加 <code>#define SystemGetParameter SystemReadParam</code>
+  </td>
+  <td>OH libbegetutil.z.so 导出版本化符号 <code>SystemReadParam@@1.0</code>，原代码直接引用 <code>SystemGetParameter</code> 无法匹配</td>
+</tr>
+<tr>
+  <td><span class="tag tag-source">源码</span></td>
+  <td><code>framework/appspawn-x/bionic_compat/src/sync_builtins.c</code>（新增）</td>
+  <td>
+    使用 <code>__asm__("__sync_val_compare_and_swap_1")</code> label 技巧定义函数，<br>
+    内部调用 <code>__atomic_compare_exchange_n</code> 实现
+  </td>
+  <td>ARM32 平台 clang 对 1 字节 CAS 生成外部函数调用，builtins 库仅提供 __atomic_* 而非 __sync_*</td>
+</tr>
+</table>
 </div>
+
+<!-- ================================================================ -->
+<h2 id="phase2-debug" style="background: linear-gradient(90deg, #1565c0, #1e88e5); color: white; padding: 8px 16px; border-radius: 4px;">阶段 2 验证调试修复（2026-04-08）</h2>
+<p>在 Hello World 阶段 2 验证中（ART VM 创建），发现 libart.so 动态加载链存在 149 个未解析符号，以及 libsigchain.so 中 <code>libc_musl.so</code> 引用错误。</p>
+<div class="card">
+<table>
+<tr><th>类型</th><th>修改文件</th><th>修改内容</th><th>原因</th></tr>
+<tr>
+  <td><span class="tag tag-source">源码</span></td>
+  <td><code>framework/appspawn-x/bionic_compat/src/art_runtime_stubs.cpp</code></td>
+  <td>从 465 行扩展到 1470 行，新增：
+    <br>• android:: NativeLoader C++ 命名空间版本
+    <br>• unwindstack:: 栈回溯 stub 类（含 vtable）
+    <br>• unix_file::FdFile 完整实现（virtual dtor, operator=, Read/Write/Close/Flush/SetLength/GetLength）
+    <br>• android::base:: LogMessage, StringPrintf, ReadFileToString
+    <br>• art::MemMap mmap/munmap 实现
+    <br>• vixl::CodeBuffer realloc 缓冲区
+    <br>• art::ZipArchive/ZipEntry TRAP_STUB
+    <br>• C-linkage: adler32, __memcmp16, __sync_synchronize
+    <br>• abort() override + SIGSEGV handler（调试用）
+    <br>• setjmp/longjmp abort 陷阱全局变量</td>
+  <td>libart.so 依赖链中 13 个 .so 共 149 个 NOTYPE UND 符号需要解析</td>
+</tr>
+<tr>
+  <td><span class="tag tag-source">源码</span></td>
+  <td><code>framework/appspawn-x/bionic_compat/src/sync_builtins.c</code></td>
+  <td>新增 __sync_synchronize, __memcmp16, adler32, adler32_combine 实现</td>
+  <td>libart.so 及其依赖需要这些函数</td>
+</tr>
+<tr>
+  <td><span class="tag tag-source">源码</span></td>
+  <td><code>framework/appspawn-x/src/appspawnx_runtime.cpp</code></td>
+  <td>添加 <code>setjmp/longjmp</code> abort 陷阱包围 <code>JniInvocation::Init()</code></td>
+  <td>ART 初始化可能触发 FATAL log → abort()，需要捕获并继续</td>
+</tr>
+<tr>
+  <td><span class="tag tag-build">编译脚本</span></td>
+  <td><code>build/compile_appspawnx.sh</code></td>
+  <td>LIBS 中添加 <code>-lart_runtime_stubs</code></td>
+  <td>appspawn-x 需要链接 abort 陷阱全局变量</td>
+</tr>
+<tr>
+  <td><span class="tag tag-patch">二进制补丁</span></td>
+  <td><code>libsigchain.so</code></td>
+  <td>二进制替换 <code>"libc_musl.so"</code> → <code>"libc.so\0\0\0\0\0"</code></td>
+  <td>sigchain.cc 使用 <code>ANDROID_HOST_MUSL</code> 编译，引用 <code>libc_musl.so</code>（OH 上不存在，实际为 <code>libc.so</code>）</td>
+</tr>
+<tr>
+  <td><span class="tag tag-patch">设备配置</span></td>
+  <td><code>/system/lib/libc_musl.so</code>（符号链接）</td>
+  <td>创建 <code>libc_musl.so → /lib/ld-musl-arm.so.1</code></td>
+  <td>备用方案：为 sigchain 的 dlopen 提供兼容目标</td>
+</tr>
+</table>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="phase2-debug2" style="background: linear-gradient(90deg, #1565c0, #42a5f5); color: white; padding: 8px 16px; border-radius: 4px;">阶段 2 深度调试（2026-04-09）</h2>
+<p>继续调试 <code>JNI_CreateJavaVM</code> 的 SIGSEGV/SIGILL 崩溃。</p>
+<div class="card">
+<table>
+<tr><th>类型</th><th>修改文件</th><th>修改内容</th><th>原因</th></tr>
+<tr>
+  <td><span class="tag tag-build">编译参数</span></td>
+  <td><code>build/cross_compile_arm32.sh</code></td>
+  <td>ART_DEFS 中添加 <code>-DNDEBUG</code></td>
+  <td><code>globals_unix.cc</code> 中 <code>kIsDebugBuild=true</code> 导致 "Loading libartbased.so while libartbase.so is already loaded" → <code>exit(1)</code></td>
+</tr>
+<tr>
+  <td><span class="tag tag-source">源码</span></td>
+  <td><code>art_runtime_stubs.cpp</code></td>
+  <td>所有 <code>TRAP_STUB(__builtin_trap)</code> 替换为 no-op stub</td>
+  <td>ART <code>Runtime::Init</code> 调用多个 stub 函数（ArtMetrics构造器、InstructionSetString 等），<code>__builtin_trap</code> 产生 SIGILL</td>
+</tr>
+<tr>
+  <td><span class="tag tag-source">源码</span></td>
+  <td><code>art_runtime_stubs.cpp</code></td>
+  <td>为 <code>art::GetInstructionSetString</code> 等 4 个函数提供真实实现</td>
+  <td><code>Runtime::Init</code> 需要获取当前 ISA 名称字符串</td>
+</tr>
+<tr>
+  <td><span class="tag tag-source">源码</span></td>
+  <td><code>art_runtime_stubs.cpp</code></td>
+  <td>用内联汇编为 <code>artNterpAsmInstructionStart/End</code> 添加 32KB 间距</td>
+  <td>ART 检查 nterp 解释器表大小：<code>(End - Start) / 256 >= 128</code></td>
+</tr>
+<tr>
+  <td><span class="tag tag-source">源码</span></td>
+  <td><code>art_runtime_stubs.cpp</code></td>
+  <td>移除与 libartbase.so 冲突的 MemMap、ZipArchive 类定义</td>
+  <td>stub 类布局与真实类不匹配，导致成员偏移错误 → SIGSEGV</td>
+</tr>
+</table>
+</div>
+<p><em>（续下节）</em></p>
+
+<!-- ================================================================ -->
+<h2 id="phase2-debug3" style="background: linear-gradient(90deg, #2e7d32, #43a047); color: white; padding: 8px 16px; border-radius: 4px;">阶段 2 ARM32 入口点突破（2026-04-09 续）</h2>
+<p>编译真实 ARM32 汇编入口点，使 <code>Runtime::Init</code> 真正执行。</p>
+<div class="card">
+<table>
+<tr><th>类型</th><th>修改文件</th><th>修改内容</th><th>原因</th></tr>
+<tr>
+  <td><span class="tag tag-build">构建���具</span></td>
+  <td><code>asm_defines.h</code>��生成替换）</td>
+  <td>用 <code>cpp-define-generator</code> 编译 <code>asm_defines.cc</code> → <code>make_header.py</code> 提取 188 个 #define，替换手写 stub 版本</td>
+  <td><code>quick_entrypoints_arm.S</code> 需要��确的结构体偏移常量（Thread TLS 偏移、ArtMethod 偏移、Mirror 对象偏移等）</td>
+</tr>
+<tr>
+  <td><span class="tag tag-source">汇编编译</span></td>
+  <td><code>art/runtime/arch/arm/quick_entrypoints_arm.S</code></td>
+  <td>用 OH Clang 编译为 <code>quick_entrypoints_arm.o</code>（120K，237 个函数），加 <code>-fPIC</code> 标志</td>
+  <td>提供 ART Thread TLS 入口点的真实 ARM32 汇编实现（寄存器保存/恢复、异常处理、GC barrier 等）</td>
+</tr>
+<tr>
+  <td><span class="tag tag-build">链接策略</span></td>
+  <td><code>libart.so</code> 重新链接</td>
+  <td>将 <code>quick_entrypoints_arm.o</code> + <code>jni_dlsym_stubs.o</code>（hidden ���号）链接进 libart.so，使用 <code>-Wl,-Bsymbolic</code> 解决 PIC 重定位</td>
+  <td>入口点 .S 使用 MOVW/MOVT 访问 <code>art::Runtime::instance_</code>（同库内部符号），必���在同一 .so ���解析</td>
+</tr>
+<tr>
+  <td><span class="tag tag-source">���码</span></td>
+  <td><code>art_runtime_stubs.cpp</code></td>
+  <td>Section 10 快速入口点改为 <code>__attribute__((weak))</code> no-op 桩，.S 的强符号优先；恢复 ZipArchive/MemMap/gLogVerbosity 等 12 个 no-op 桩</td>
+  <td>.S 只提供 <code>art_quick_*</code> 但不提供 <code>art_jni_*</code>、<code>artCheckForArm*</code>、<code>Nterp*</code> 等辅助函数</td>
+</tr>
+</table>
+</div>
+<p><em>（续下节）</em></p>
+
+<!-- ================================================================ -->
+<h2 id="phase2-debug4" style="background: linear-gradient(90deg, #2e7d32, #66bb6a); color: white; padding: 8px 16px; border-radius: 4px;">阶段 2 符号冲突清理 — JNI_CreateJavaVM 成功（2026-04-09 续）</h2>
+<p>发现 no-op stub 覆盖真实库实现的根本问题，清理后 JNI_CreateJavaVM 成功。</p>
+<div class="card">
+<table>
+<tr><th>类型</th><th>修改内容</th><th>原因</th></tr>
+<tr>
+  <td><span class="tag tag-source">源码</span></td>
+  <td>从 stubs 移除 61 个与真实库冲突的 no-op 桩</td>
+  <td>stubs 先于 libartbase/libbase 加载，no-op 覆盖了真实 mmap/zip/log</td>
+</tr>
+<tr>
+  <td><span class="tag tag-source">源码</span></td>
+  <td>保留 18 个真正缺失的桩 + 恢复 4 个被误删的 ProfileCompilationInfo 方法</td>
+  <td>zip C 函数、vixl CodeBuffer、CallStack 不在任何已编译库中</td>
+</tr>
+<tr>
+  <td><span class="tag tag-build">编译脚本</span></td>
+  <td>ASF 完善 include/define；ASM_STUBS 含 3 个 .S；<code>-Wl,-Bsymbolic</code></td>
+  <td>ARM32 汇编入口点正确编译链接</td>
+</tr>
+</table>
+</div>
+<div class="ok" style="background:#e8f5e9; border-left:4px solid #2e7d32; padding:12px 16px;">
+<strong>JNI_CreateJavaVM 成功</strong>：ART 输出 <code>parsed_options.cc</code>（BOOTCLASSPATH）+ <code>heap.cc</code>（GC 初始化）。当前卡在 framework.jar DEX 处理（CPU 100%）。
+</div>
+
+<!-- ================================================================ -->
+<h2 id="phase2-debug5" style="background: linear-gradient(90deg, #ef6c00, #f4a23c); color: white; padding: 8px 16px; border-radius: 4px;">阶段 2 asm_defines 偏移修复 + CPU 100% 根因（2026-04-09 续）</h2>
+<p>定位 CPU 100% 卡住的两个独立原因，并修复 asm_defines.h 偏移不一致。</p>
+<div class="card">
+<table>
+<tr><th>类型</th><th>修改内容</th><th>原因</th></tr>
+<tr>
+  <td><span class="tag tag-source">源码</span></td>
+  <td><code>appspawnx_runtime.cpp</code>：添加 <code>-Xint</code> VM 选项（解释器模式）、<code>-verbose:startup</code>（详细日志）</td>
+  <td>禁用 nterp 暴露 CHECK failure；启用 ART 启动跟踪日志</td>
+</tr>
+<tr>
+  <td><span class="tag tag-build">构建工具</span></td>
+  <td>用与 <code>cross_compile_arm32.sh</code> 完全一致的 <code>ART_DEFS</code> 重新生成 <code>asm_defines.h</code>（<code>THREAD_CARD_TABLE_OFFSET 0x88→0x98</code>）</td>
+  <td>首次生成时编译选项不一致导致 Thread 结构体偏移计算错误（136 vs 152 = 16 字节差）</td>
+</tr>
+<tr>
+  <td><span class="tag tag-source">源码</span></td>
+  <td><code>art_runtime_stubs.cpp</code>：<code>__memcmp16</code>/<code>adler32</code>/<code>adler32_combine</code> 改为 <code>__attribute__((weak))</code></td>
+  <td>与 <code>memcmp16_arm.S</code>（ASM_STUBS）和 zlib 冲突</td>
+</tr>
+<tr>
+  <td><span class="tag tag-source">源码</span></td>
+  <td><code>art_runtime_stubs.cpp</code>：移除 <code>art_jni_dlsym_lookup_stub</code>/<code>critical_stub</code> 的 hidden 强定义</td>
+  <td>与 <code>jni_entrypoints_arm.S</code>（ASM_STUBS）冲突</td>
+</tr>
+<tr>
+  <td><span class="tag tag-source">源码</span></td>
+  <td>创建空 <code>libartpalette-system.so</code> 桩库部署到设备</td>
+  <td>ART palette.cc dlopen 此库，缺失导致日志错误</td>
+</tr>
+<tr>
+  <td><span class="tag tag-source">源码</span></td>
+  <td><code>art_runtime_stubs.cpp</code>：<code>__android_log_write_log_message</code> 改为 stderr 输出（不再 no-op）</td>
+  <td>ART 的 VLOG/LOG 走此函数，no-op 导致 Heap 之后日志丢失</td>
+</tr>
+</table>
+</div>
+
+<h4>CPU 100% 根因定位</h4>
+<p>通过 <code>/proc/PID/syscall</code> 10 次采样确认：进程在纯用户态运算（零系统调用）。<code>-Xint</code> + 正确 <code>asm_defines.h</code> 后无 CHECK 失败、无崩溃，但 <code>Runtime::Init</code> 在 <code>Heap() exiting</code> 后的 <code>ClassLinker::InitWithoutImage</code> 路径中长时间运行。即使 551KB 的 <code>core-libart.jar</code> 也无法在 5 分钟内完成。</p>
+<p><strong>结论</strong>：需要 boot image（<code>boot.art</code>/<code>boot.oat</code>）。<code>dex2oat</code> 预编译后 ART 走 <code>InitFromBootImage</code> 路径，跳过 DEX 解析。</p>
+
+</div>
+
+<!-- ================================================================ -->
+<!-- new-dex2oat 全量原生交叉编译 (2026-04-09)                        -->
+<!-- ================================================================ -->
+<h2 id="new-dex2oat">new-dex2oat 全量原生交叉编译合并（2026-04-09）</h2>
+<div class="card">
+
+<h3>概述</h3>
+<p>在 ECS <code>~/new-dex2oat/</code> 隔离目录完成全部 22 个 Android 基础库的原生交叉编译，ART_DEFS 对齐 Soong 默认值（CMC + GENERATIONAL_CC + TLAB + COMPACT_DEX_LEVEL=fast），全部严格链接，生成 boot image 后合并到主干。</p>
+
+<h3>bionic_compat 源码修改</h3>
+<table>
+  <tr><th>文件</th><th>修改</th><th>原因</th></tr>
+  <tr>
+    <td><code>incfs_support/signal_handling.h</code></td>
+    <td>新增 <code>#define SCOPED_SIGBUS_HANDLER(code)</code> 和 <code>SCOPED_SIGBUS_HANDLER_CONDITIONAL</code> 空宏</td>
+    <td>OH 无 IncFS，zip_archive.cc 使用该宏，旧 stub 缺失宏定义导致编译失败</td>
+  </tr>
+  <tr>
+    <td><code>incfs_support/util.h</code></td>
+    <td><span class="tag tag-build">新增</span> 提供 <code>incfs::util::clearAndFree()</code> 模板函数</td>
+    <td>zip_archive.cc 在 SIGBUS handler 中调用此函数做清理</td>
+  </tr>
+  <tr>
+    <td><code>libcxx_compat.h</code></td>
+    <td>std::span polyfill 添加 <code>template&lt;Container&gt; span(Container&amp; c)</code> 构造函数 + <code>operator=</code></td>
+    <td>zip_archive.cc 隐式将 std::vector 赋值/传参给 std::span</td>
+  </tr>
+</table>
+
+<h3>编译配置变更</h3>
+<table>
+  <tr><th>配置项</th><th>旧值</th><th>新值</th></tr>
+  <tr><td>ART_DEFAULT_GC_TYPE</td><td>CMS</td><td>CMC</td></tr>
+  <tr><td>ART_USE_GENERATIONAL_CC</td><td>未定义</td><td>1</td></tr>
+  <tr><td>ART_USE_TLAB</td><td>未定义</td><td>1</td></tr>
+  <tr><td>ART_DEFAULT_COMPACT_DEX_LEVEL</td><td>未定义</td><td>fast</td></tr>
+  <tr><td>USE_D8_DESUGAR</td><td>未定义</td><td>1</td></tr>
+  <tr><td>链接模式</td><td>relaxed (--unresolved-symbols=ignore-all)</td><td>strict</td></tr>
+  <tr><td>libart.so 链接</td><td>无 -Bsymbolic</td><td>-Wl,-Bsymbolic</td></tr>
+  <tr><td>ziparchive 编译</td><td>无 ZLIB_CONST</td><td>-DZLIB_CONST</td></tr>
+  <tr><td>zlib 链接</td><td>-lz (找不到)</td><td>-L$OH_PLATFORMSDK -lz (使用 OH libz.so)</td></tr>
+</table>
+
+<h3>产物合并记录</h3>
+<table>
+  <tr><th>操作</th><th>说明</th></tr>
+  <tr><td>~/new-dex2oat/out/lib*.so → ~/adapter/out/aosp_lib/</td><td>22 个 .so 覆盖旧版</td></tr>
+  <tr><td>~/new-dex2oat/out/boot-image/* → ~/adapter/out/boot-image/</td><td>6 个 boot image 文件</td></tr>
+  <tr><td>删除 libart_runtime_stubs.so</td><td>被 liboh_stubs.so 替代</td></tr>
+  <tr><td>删除 libartpalette-system.so</td><td>旧版错误产物（实为 unwinder 库）</td></tr>
+  <tr><td>新增编译脚本 cross_compile_arm32_v2.sh</td><td>保存到 ~/adapter/build/</td></tr>
+  <tr><td>旧版备份</td><td>aosp_lib.bak.20260409_2220/</td></tr>
+</table>
+
+<h3>新增原生编译库（替代 stub）</h3>
+<table>
+  <tr><th>库</th><th>来源</th><th>说明</th></tr>
+  <tr><td>libnativebridge.so (22K)</td><td>art/libnativebridge/native_bridge.cc</td><td>之前在 art_runtime_stubs.cpp 中 stub</td></tr>
+  <tr><td>libnativeloader.so (249K)</td><td>art/libnativeloader/ (4 files)</td><td>之前在 art_runtime_stubs.cpp 中 stub</td></tr>
+  <tr><td>libunwindstack.so (727K)</td><td>system/unwinding/libunwindstack/ (38 files)</td><td>之前完全缺失</td></tr>
+  <tr><td>libprofile.so (218K)</td><td>art/libprofile/ (2 files)</td><td>之前完全缺失</td></tr>
+  <tr><td>libelffile.so (65K)</td><td>art/libelffile/ (5 files)</td><td>之前完全缺失</td></tr>
+  <tr><td>libtinyxml2.so (110K)</td><td>external/tinyxml2/tinyxml2.cpp</td><td>之前仅用于 host dex2oat stub</td></tr>
+  <tr><td>liboh_stubs.so (160K)</td><td>art_runtime_stubs.cpp</td><td>缩减版 stub（仅保留 OH 不兼容的 API：selinux, heapprofd, tombstone, android_mallopt）</td></tr>
+</table>
+</div>
+
+</div>
+
+<script>
+function toggleNav() {
+  var nav = document.getElementById('sideNav');
+  var body = document.body;
+  var isNarrow = window.innerWidth <= 1100;
+  if (isNarrow) {
+    nav.classList.toggle('expanded');
+    body.classList.toggle('nav-expanded');
+  } else {
+    nav.classList.toggle('collapsed');
+    body.classList.toggle('nav-collapsed');
+  }
+}
+(function() {
+  var navLinks = document.querySelectorAll('.side-nav a[href^="#"]');
+  var sections = [];
+  navLinks.forEach(function(link) {
+    var id = link.getAttribute('href').substring(1);
+    var el = document.getElementById(id);
+    if (el) sections.push({ id: id, el: el, link: link });
+  });
+  var ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function() {
+      var scrollY = window.scrollY + 80;
+      var current = null;
+      for (var i = 0; i < sections.length; i++) {
+        if (sections[i].el.offsetTop <= scrollY) current = sections[i];
+        else break;
+      }
+      navLinks.forEach(function(l) { l.classList.remove('active'); });
+      if (current) {
+        current.link.classList.add('active');
+        var nav = document.getElementById('sideNav');
+        var linkTop = current.link.offsetTop;
+        var navScroll = nav.scrollTop;
+        var navHeight = nav.clientHeight;
+        if (linkTop < navScroll + 60 || linkTop > navScroll + navHeight - 60) {
+          nav.scrollTo({ top: linkTop - navHeight / 3, behavior: 'smooth' });
+        }
+      }
+      ticking = false;
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  navLinks.forEach(function(link) {
+    link.addEventListener('click', function(e) {
+      var id = this.getAttribute('href').substring(1);
+      var target = document.getElementById(id);
+      if (target) {
+        e.preventDefault();
+        window.scrollTo({ top: target.offsetTop - 20, behavior: 'smooth' });
+        history.pushState(null, '', '#' + id);
+      }
+    });
+  });
+})();
+</script>
 </body>
 </html>

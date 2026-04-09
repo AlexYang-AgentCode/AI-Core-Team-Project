@@ -2239,11 +2239,12 @@ ohos_shared_library("bionic_compat") {
   sources = [
     "bionic_compat/src/system_properties.cpp",
     "bionic_compat/src/malloc_compat.cpp",
-    "bionic_compat/src/fdsan_compat.cpp",
-    "bionic_compat/src/stack_guard.cpp",
+    "bionic_compat/src/fdsan_stubs.cpp",
+    "bionic_compat/src/misc_compat.cpp",
+    "bionic_compat/src/sync_builtins.c",  # ARM32 __sync_val_compare_and_swap_1
   ]
   include_dirs = [ "bionic_compat/include" ]
-  external_deps = [ "init:libbegetutil" ]  # OH 属性系统
+  external_deps = [ "init:libbegetutil" ]  # OH 属性系统（SystemReadParam）
   part_name = "appspawnx"
 }
 

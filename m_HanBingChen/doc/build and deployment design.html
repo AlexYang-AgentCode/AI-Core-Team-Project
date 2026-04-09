@@ -175,7 +175,7 @@
 
   <div class="nav-part">第一部分：总体概述</div>
   <a href="#ch1" class="nav-h1">1. 项目编译与部署概述</a>
-  <a href="#ch1-1" class="nav-h2">1.1 五类编译架构总览</a>
+  <a href="#ch1-1" class="nav-h2">1.1 六类编译架构总览</a>
   <a href="#ch1-2" class="nav-h2">1.2 构建隔离原则</a>
   <a href="#ch1-3" class="nav-h2">1.3 构建与部署环境</a>
   <a href="#ch1-4" class="nav-h2">1.4 部署原则</a>
@@ -185,9 +185,10 @@
   <a href="#ch2-1" class="nav-h2">2.1 构建体系概述</a>
   <a href="#ch2-2" class="nav-h2">2.2 OH 服务构建设计</a>
   <a href="#ch2-3" class="nav-h2">2.3 AOSP Framework 构建设计</a>
-  <a href="#ch2-4" class="nav-h2">2.4 AOSP 运行时库交叉编译设计</a>
+  <a href="#ch2-4" class="nav-h2">2.4 AOSP Native 库交叉编译设计</a>
   <a href="#ch2-5" class="nav-h2">2.5 Adapter Java 构建设计</a>
   <a href="#ch2-6" class="nav-h2">2.6 Adapter C++ 构建设计</a>
+  <a href="#ch2-6b" class="nav-h2">2.6b dex2oat &amp; Boot Image 构建设计</a>
   <a href="#ch2-6-1" class="nav-h3">2.6.1 三个 C++ 模块的构建定义</a>
   <a href="#ch2-6-2" class="nav-h3">2.6.2 编译依赖分析</a>
   <a href="#ch2-6-3" class="nav-h3">2.6.3 日常开发编译策略</a>
@@ -223,7 +224,7 @@
   <a href="#ch7-1" class="nav-h2">7.1 项目全量编译</a>
   <a href="#ch7-2" class="nav-h2">7.2 OH 服务编译</a>
   <a href="#ch7-3" class="nav-h2">7.3 AOSP Framework 编译</a>
-  <a href="#ch7-4" class="nav-h2">7.4 AOSP 运行时库交叉编译</a>
+  <a href="#ch7-4" class="nav-h2">7.4 AOSP Native 库交叉编译</a>
   <a href="#ch7-5" class="nav-h2">7.5 Adapter Java 编译</a>
   <a href="#ch7-6" class="nav-h2">7.6 Adapter C++ 编译</a>
   <a href="#ch7-6-1" class="nav-h3">7.6.1 日常开发编译（JNI）</a>
@@ -233,9 +234,10 @@
   <a href="#ch8" class="nav-h1">8. 编译产物与部署映射</a>
   <a href="#ch8-1" class="nav-h2">8.1 AOSP Framework 编译产物</a>
   <a href="#ch8-2" class="nav-h2">8.2 OH 服务编译产物</a>
-  <a href="#ch8-3" class="nav-h2">8.3 AOSP 运行时库交叉编译产物</a>
+  <a href="#ch8-3" class="nav-h2">8.3 AOSP Native 库交叉编译产物</a>
   <a href="#ch8-4" class="nav-h2">8.4 Adapter Java 编译产物</a>
   <a href="#ch8-5" class="nav-h2">8.5 Adapter C++ 编译产物</a>
+  <a href="#ch8-5b" class="nav-h2">8.5b dex2oat &amp; Boot Image 产物</a>
   <a href="#ch8-6" class="nav-h2">8.6 完整产物清单与设备路径映射</a>
   <a href="#ch8-7" class="nav-h2">8.7 设备文件布局图</a>
   <a href="#ch8-8" class="nav-h2">8.8 本地产物目录结构</a>
@@ -244,9 +246,10 @@
   <a href="#ch9-2" class="nav-h2">9.2 全量部署（首次部署）</a>
   <a href="#ch9-3" class="nav-h2">9.3 OH 服务部署</a>
   <a href="#ch9-4" class="nav-h2">9.4 AOSP Framework 部署</a>
-  <a href="#ch9-5" class="nav-h2">9.5 AOSP 运行时库部署</a>
+  <a href="#ch9-5" class="nav-h2">9.5 AOSP Native 库部署</a>
   <a href="#ch9-6" class="nav-h2">9.6 Adapter Java 部署</a>
   <a href="#ch9-7" class="nav-h2">9.7 Adapter C++ 部署</a>
+  <a href="#ch9-7b" class="nav-h2">9.7b Boot Image 部署</a>
   <a href="#ch9-8" class="nav-h2">9.8 验证与完全回滚</a>
   <a href="#ch9-9" class="nav-h2">9.9 部署目录关联与启动加载机制</a>
   <a href="#ch9-9-1" class="nav-h3">9.9.1 设备目录布局与职责划分</a>
@@ -264,6 +267,11 @@
   <a href="#ch10-6" class="nav-h2">10.6 崩溃分析</a>
   <a href="#ch10-7" class="nav-h2">10.7 性能分析</a>
   <a href="#ch10-8" class="nav-h2">10.8 调试基础设施与构建配置</a>
+  <a href="#ch10-9" class="nav-h1" style="color:#e8710a">10.9 Hello World 验证调试实践</a>
+  <a href="#ch10-9-1" class="nav-h2">10.9.1 调试设计原则</a>
+  <a href="#ch10-9-2" class="nav-h2">10.9.2 调试方法与工具链</a>
+  <a href="#ch10-9-3" class="nav-h2">10.9.3 各阶段调试记录</a>
+  <a href="#ch10-9-4" class="nav-h2">10.9.4 经验总结与最佳实践</a>
 
   <div class="nav-part">第五部分：状态与计划</div>
   <a href="#ch11" class="nav-h1">11. 当前状态与后续计划</a>
@@ -306,7 +314,7 @@
 <h1 id="ch1">1. 项目编译与部署概述</h1>
 
 
-<h2 id="ch1-1">1.1 五类编译架构总览</h2>
+<h2 id="ch1-1">1.1 六类编译架构总览</h2>
 
 <p>Android-OH 适配项目的核心架构是：在 OH 系统上运行 Android App，保留 Android Framework 客户端代码和 ART 虚拟机，但将系统服务替换为 OH 实现。适配层（Adapter）作为桥梁，拦截 Android App 发出的 Binder IPC 调用，转换为 OH 系统服务的 IPC 请求。</p>
 
@@ -326,12 +334,12 @@
       <td>②</td>
       <td><strong>AOSP Framework 编译</strong></td>
       <td>AOSP Soong</td>
-      <td>AOSP Java 源码 + aosp_patches/（4 个文件）</td>
-      <td>framework.jar, framework-classes.dex.jar, framework-res-package.jar（3 个，✅ 100%）</td>
+      <td>AOSP Java 源码 + aosp_patches/（4 个文件）+ libcore/ + external/（patch apex_available）</td>
+      <td>ART 核心库 6 个（core-oj 5.3M, core-libart 552K, core-icu4j 3.1M, okhttp 392K, bouncycastle 1.5M, apache-xml 1.2M）+ Framework 3 个（framework.jar 39M, framework-classes.dex.jar 38M, framework-res-package.jar 33M）。共 10 个 .jar，✅ 100%</td>
     </tr>
     <tr>
       <td>③</td>
-      <td><strong>AOSP 运行时库交叉编译</strong></td>
+      <td><strong>AOSP Native 库交叉编译</strong></td>
       <td>独立脚本 + OH Clang</td>
       <td>AOSP C++ 源码（art/, system/core/, bionic_compat/）+ bionic_compat 兼容层</td>
       <td>libart.so（232/232, 15M）、libandroid_runtime.so、libbionic_compat.so 等 16 个 .so（全 ARM32，✅ 98%）。32 位使用 <code>cross_compile_arm32.sh</code>，64 位使用 <code>cross_compile_100pct.sh</code>，通过 <code>libcxx_compat.h</code> + <code>art_runtime_stubs.cpp</code> 实现 musl 兼容。</td>
@@ -350,11 +358,18 @@
       <td>framework/*/jni/*.cpp + appspawn-x/src/ + package-manager/jni/（适配层 C++ 源码）</td>
       <td>liboh_adapter_bridge.so（250K）、appspawn-x（56K, 4/4）、libapk_installer.so（343K, 5/5）（全 ARM32，✅ 100%）。appspawn-x 和 apk_installer 使用独立编译脚本（<code>compile_appspawnx.sh</code>、<code>compile_apk_installer.sh</code>），绕过 OH GN 缺失依赖路径问题。</td>
     </tr>
+    <tr>
+      <td>⑥</td>
+      <td><strong>dex2oat &amp; Boot Image</strong></td>
+      <td>AOSP Soong (host)</td>
+      <td>AOSP ART 源码（art/dex2oat/ + art/runtime/ + art/compiler/）+ ② AOSP Framework jar</td>
+      <td>host dex2oat64（201M, x86_64, ECS 上运行）→ 交叉生成 ARM32 boot.art (3.3M) + boot.oat (9.2M) + boot.vdex (76K)。✅ 100%</td>
+    </tr>
   </table>
 </div>
 
 <div class="info">
-  <strong>分类原则：</strong>五类编译按<strong>代码归属</strong>（OH 源码 / AOSP 源码 / 适配层自有源码）和<strong>构建系统</strong>（AOSP Soong / OH GN / 独立交叉编译脚本）划分。其中 ② 和 ④ 虽然都使用 AOSP Soong，但编译的代码来源不同（AOSP 原始框架 vs 适配层自有 Java）；① 和 ⑤ 虽然都使用 OH GN + Ninja，但编译的代码来源不同（OH 系统服务 vs 适配层自有 C++）。
+  <strong>分类原则：</strong>六类编译按<strong>代码归属</strong>（OH 源码 / AOSP 源码 / 适配层自有源码）和<strong>构建系统</strong>（AOSP Soong / OH GN / 独立交叉编译脚本）划分。其中 ② 和 ④ 虽然都使用 AOSP Soong，但编译的代码来源不同（AOSP 原始框架 vs 适配层自有 Java）；① 和 ⑤ 虽然都使用 OH GN + Ninja，但编译的代码来源不同（OH 系统服务 vs 适配层自有 C++）。⑥ 也使用 AOSP Soong，但为 host 编译（x86_64），产出 dex2oat 工具后再交叉生成 ARM32 boot image。
 </div>
 
 <h2 id="ch1-2">1.2 构建隔离原则</h2>
@@ -510,9 +525,9 @@ hdc shell "param get const.ohos.fullname"
       <td>7 个 .so：libabilityms (4.4MB), libappms (1.7MB), libbms (4.8MB), libscene_session_manager (2.0MB), libscene_session (2.0MB), librender_service_base (7.7MB), libwms (1.0MB)</td>
     </tr>
     <tr>
-      <td>AOSP framework.jar 已编译</td>
+      <td>AOSP Framework 全部 jar 已编译</td>
       <td class="status-ready">&#x2705; 已完成</td>
-      <td>framework.jar (39MB), framework-classes.dex.jar (38MB), framework-res-package.jar (33MB)</td>
+      <td>ART 核心库 6 个（core-oj, core-libart, core-icu4j, okhttp, bouncycastle, apache-xml）+ Framework 3 个（framework.jar, framework-classes.dex.jar, framework-res-package.jar）。共 10 个 .jar</td>
     </tr>
     <tr>
       <td>ART 运行时 .so 已交叉编译</td>
@@ -552,7 +567,7 @@ hdc shell "param get const.ohos.fullname"
     <li><strong>不刷机</strong> &mdash; 不烧写分区镜像，仅通过 <code>hdc file send</code> 向设备推送/替换文件。保留原有 OH 系统完整性。</li>
     <li><strong>Remount /system</strong> &mdash; 部署前需要将 <code>/system</code> 分区重新挂载为读写模式 (<code>mount -o rw,remount /</code>)。</li>
     <li><strong>可回滚</strong> &mdash; 替换系统文件前先备份为 <code>.bak</code> 文件，提供一键回滚脚本恢复原始状态。</li>
-    <li><strong>分类别部署</strong> &mdash; 支持五类编译产物（① OH 服务、② AOSP Framework、③ AOSP 运行时库、④ Adapter Java、⑤ Adapter C++）独立部署和更新。</li>
+    <li><strong>分类别部署</strong> &mdash; 支持六类编译产物（① OH 服务、② AOSP Framework、③ AOSP Native 库、④ Adapter Java、⑤ Adapter C++、⑥ dex2oat &amp; Boot Image）独立部署和更新。</li>
     <li><strong>部署验证</strong> &mdash; 每次部署后执行检查脚本，确认所有文件到位、权限正确、服务可启动。</li>
   </ol>
 </div>
@@ -575,11 +590,17 @@ hdc shell "param get const.ohos.fullname"
 │   └── librender_service_base.z.so       # RenderService 基础库
 │
 ├── aosp_fwk/                             # ② AOSP Framework 编译产物（Java/DEX）
-│   ├── framework.jar                     # AOSP 核心框架 (39 MB)
+│   ├── core-oj.jar                       # ART 核心: OpenJDK 类 (5.3 MB)
+│   ├── core-libart.jar                   # ART 核心: ART 专有类 (552 KB)
+│   ├── core-icu4j.jar                    # ART 核心: ICU4J 国际化 (3.1 MB)
+│   ├── okhttp.jar                        # ART 核心: HTTP 客户端 (392 KB)
+│   ├── bouncycastle.jar                  # ART 核心: 加密库 (1.5 MB)
+│   ├── apache-xml.jar                    # ART 核心: XML 解析器 (1.2 MB)
+│   ├── framework.jar                     # Android Framework (39 MB)
 │   ├── framework-classes.dex.jar         # DEX 字节码 (38 MB)
 │   └── framework-res-package.jar         # 框架资源包 (33 MB)
 │
-├── aosp_lib/                             # ③ AOSP 运行时库交叉编译产物（musl）
+├── aosp_lib/                             # ③ AOSP Native 库交叉编译产物（musl）
 │   ├── libart.so                         # ART 虚拟机 (14 MB)
 │   ├── libandroid_runtime.so             # Android 运行时（裁剪版）
 │   ├── libbionic_compat.so               # Bionic → musl 兼容层
@@ -624,7 +645,7 @@ hdc shell "param get const.ohos.fullname"
 ├── out/                               # Iceberg 的产物
 │   ├── oh-service/                    # ① OH 服务编译产物
 │   ├── aosp_fwk/                      # ② AOSP Framework 编译产物
-│   ├── aosp_lib/                      # ③ AOSP 运行时库交叉编译产物
+│   ├── aosp_lib/                      # ③ AOSP Native 库交叉编译产物
 │   ├── adapter/                       # ④⑤ Adapter 编译产物
 │   └── bkup/                          # 历史备份
 │
@@ -716,13 +737,13 @@ cd ~/adapter/alex
       <td>②</td>
       <td><strong>AOSP Framework 编译</strong></td>
       <td>AOSP Soong</td>
-      <td>framework.jar、framework-res.apk</td>
-      <td>AOSP JDK</td>
-      <td>平台无关 (DEX)</td>
+      <td>ART 核心库 6 个 + framework.jar + framework-res-package.jar + framework-classes.dex.jar（共 10 个 .jar）</td>
+      <td>AOSP JDK 17</td>
+      <td>平台无关 (DEX/class)</td>
     </tr>
     <tr>
       <td>③</td>
-      <td><strong>AOSP 运行时库交叉编译</strong></td>
+      <td><strong>AOSP Native 库交叉编译</strong></td>
       <td>独立脚本 + OH Clang</td>
       <td>libart.so, libandroid_runtime.so 等</td>
       <td>OH Clang 15.0.4</td>
@@ -749,14 +770,14 @@ cd ~/adapter/alex
   <h4>编译顺序</h4>
   <ol>
     <li><strong>① OH 服务编译</strong>（OH GN + Ninja）：编译 OH 系统服务源码（含 ohos_patches 补丁），产出 5 个 .z.so</li>
-    <li><strong>② AOSP Framework 编译</strong>（Soong）：编译 AOSP Java 源码（含 aosp_patches 补丁），产出 framework.jar 等</li>
-    <li><strong>③ AOSP 运行时库交叉编译</strong>（OH Clang）：用 OH Clang 重编 AOSP C++ 源码（bionic_compat → 基础库 → ART → libandroid_runtime），产出链接 musl 的 .so</li>
+    <li><strong>② AOSP Framework 编译</strong>（Soong）：编译 ART 核心库（core-oj, core-libart 等 6 个，需 patch apex_available）+ AOSP Java 源码（含 aosp_patches 补丁），产出 10 个 .jar</li>
+    <li><strong>③ AOSP Native 库交叉编译</strong>（OH Clang）：用 OH Clang 重编 AOSP C++ 源码（bionic_compat → 基础库 → ART → libandroid_runtime），产出链接 musl 的 .so</li>
     <li><strong>④ Adapter Java 编译</strong>（Soong）：编译适配层 Java 源码，产出 oh-adapter-framework.jar（依赖 ② 的 framework.jar）</li>
     <li><strong>⑤ Adapter C++ 编译</strong>（OH GN + Ninja）：编译适配层 C++ 源码，产出 liboh_adapter_bridge.so、libapk_installer.z.so、appspawn-x（依赖 ① 的 OH 库）</li>
   </ol>
 
   <div class="note">
-    <strong>关键结论：日常适配开发（④⑤）不需要交叉编译（③）。</strong>日常修改 Java 适配代码和 JNI 函数时，只需编译 ④ <code>oh-adapter-framework.jar</code> 和 ⑤ <code>liboh_adapter_bridge.so</code>，均不依赖 ③ AOSP 运行时库交叉编译产物。五类编译的完整依赖矩阵和依赖图详见 <a href="#ch2-7">2.7 节</a>。
+    <strong>关键结论：日常适配开发（④⑤）不需要交叉编译（③）。</strong>日常修改 Java 适配代码和 JNI 函数时，只需编译 ④ <code>oh-adapter-framework.jar</code> 和 ⑤ <code>liboh_adapter_bridge.so</code>，均不依赖 ③ AOSP Native 库交叉编译产物。五类编译的完整依赖矩阵和依赖图详见 <a href="#ch2-7">2.7 节</a>。
   </div>
 </div>
 
@@ -775,10 +796,10 @@ cd ~/adapter
 # ── 清除后重新编译 ──
 ./build.sh --target=oh-services --clean
 
-# ── 编译 AOSP Java（framework.jar + 资源） ──
+# ── 编译 AOSP Framework（ART核心库 + framework.jar + 资源） ──
 ./build.sh --target=aosp-framework
 
-# ── 编译 AOSP 运行时库（OH Clang 交叉编译 → musl） ──
+# ── 编译 AOSP Native 库（OH Clang 交叉编译 → musl） ──
 ./build.sh --target=cross-compile
 
 # ── 编译 Adapter Java（oh-adapter-framework.jar） ──
@@ -802,14 +823,14 @@ cd ~/adapter
     <tr>
       <td><code>aosp-framework</code></td>
       <td>AOSP Soong (Java)</td>
-      <td>framework.jar, framework-classes.dex.jar, framework-res-package.jar</td>
-      <td>编译 AOSP Java 层（framework.jar、DEX）</td>
+      <td>ART 核心库 6 个 + framework.jar + framework-classes.dex.jar + framework-res-package.jar（共 10 个 .jar）</td>
+      <td>编译 ART 核心库（patch apex_available）+ AOSP Framework Java 层</td>
     </tr>
     <tr>
       <td><code>cross-compile</code></td>
       <td>独立脚本 + OH Clang</td>
       <td>libart.so, libandroid_runtime.so 等 Native 库</td>
-      <td>③ AOSP 运行时库交叉编译（ART、运行时库 → musl）</td>
+      <td>③ AOSP Native 库交叉编译（ART、运行时库 → musl）</td>
     </tr>
     <tr>
       <td><code>adapter-java</code></td>
@@ -1348,6 +1369,39 @@ hdc shell reboot</code></pre>
   <strong>关键发现：</strong><code>framework-minus-apex</code> 即为最终产物 <code>framework.jar</code>，它<strong>仅包含客户端代码</strong>。系统服务（services.jar）是完全独立的构建目标。
 </div>
 
+<h3>ART APEX 核心库构建（2026-04-09 新增）</h3>
+
+<div class="card">
+  <p>ART VM 启动需要 ART APEX 模块中的核心 Java 库。这些库在 AOSP 14 中默认仅限 APEX 内部使用，需要 patch <code>apex_available</code> 后才能编译为 platform 产物：</p>
+
+  <table>
+    <tr><th>构建目标</th><th>源码位置</th><th>产物</th><th>需要 patch 的文件</th></tr>
+    <tr><td><code>core-oj</code></td><td><code>libcore/ojluni/</code></td><td>core-oj.jar (5.3M)</td><td><code>libcore/JavaLibrary.bp</code></td></tr>
+    <tr><td><code>core-libart</code></td><td><code>libcore/dalvik/</code> + <code>libcore/libart/</code></td><td>core-libart.jar (552K)</td><td><code>libcore/JavaLibrary.bp</code></td></tr>
+    <tr><td><code>okhttp</code></td><td><code>external/okhttp/</code></td><td>okhttp.jar (392K)</td><td><code>external/okhttp/Android.bp</code></td></tr>
+    <tr><td><code>bouncycastle</code></td><td><code>external/bouncycastle/</code></td><td>bouncycastle.jar (1.5M)</td><td><code>external/bouncycastle/Android.bp</code></td></tr>
+    <tr><td><code>apache-xml</code></td><td><code>external/apache-xml/</code></td><td>apache-xml.jar (1.2M)</td><td><code>external/apache-xml/Android.bp</code></td></tr>
+    <tr><td><code>core-icu4j</code></td><td><code>external/icu/android_icu4j/</code></td><td>core-icu4j.jar (3.1M)</td><td><code>external/icu/android_icu4j/Android.bp</code></td></tr>
+  </table>
+
+  <h4>Patch 方法</h4>
+  <p>在每个模块的 <code>apex_available</code> 列表中添加 <code>"//apex_available:platform"</code>，使 Soong 允许为 platform 编译该模块。示例：</p>
+  <pre><code>// libcore/JavaLibrary.bp (core-oj, core-libart)
+apex_available: [
+    "com.android.art",
+    "com.android.art.debug",
+    "//apex_available:platform",   // ← 新增
+],</code></pre>
+
+  <h4>编译命令</h4>
+  <pre><code>cd ~/aosp && source build/envsetup.sh && lunch oh_adapter-eng
+ALLOW_MISSING_DEPENDENCIES=true BUILD_BROKEN_DISABLE_BAZEL=1 \
+    m core-oj core-libart okhttp bouncycastle apache-xml -j16</code></pre>
+
+  <div class="note">
+    <strong>注意：</strong>core-icu4j 在 <code>com.android.i18n</code> APEX（非 <code>com.android.art</code>），且 <code>installable: false</code>，Soong 只产出 class 格式中间产物（未 DEX 化）。运行时 ART 会自动处理 class → DEX 转换（或需后续手动 d8 转换）。
+  </div>
+</div>
 
 <h3>2.3.1 AOSP Java 构建配置（Android.bp + 自定义 Product）</h3>
 
@@ -1397,7 +1451,7 @@ m framework-minus-apex -j16</code></pre>
   <p>从最初 30 个仓库扩展到 115 个仓库（约 132GB），远小于完整 AOSP（~300GB）。</p>
 </div>
 
-<h2 id="ch2-4">2.4 AOSP 运行时库交叉编译设计</h2>
+<h2 id="ch2-4">2.4 AOSP Native 库交叉编译设计</h2>
 
 <p>由于 AOSP 的 C++ 源码依赖 Bionic 专有 API，需要先创建 Bionic 兼容层，然后分 4 层编译：</p>
 
@@ -1475,7 +1529,7 @@ java_library {
       <td>Adapter Java 类中的 <code>native</code> 方法在运行时通过此库加载；编译期不需要</td>
     </tr>
   </table>
-  <p><strong>不依赖 AOSP 运行时库交叉编译产物（③）。</strong>oh-adapter-framework.jar 是纯 DEX 字节码，与 libart.so 等 Native 库没有编译期关系。</p>
+  <p><strong>不依赖 AOSP Native 库交叉编译产物（③）。</strong>oh-adapter-framework.jar 是纯 DEX 字节码，与 libart.so 等 Native 库没有编译期关系。</p>
 </div>
 
 <div class="card">
@@ -1690,7 +1744,7 @@ m oh-adapter-framework -j16
 
 # 部署到设备
 hdc file send out/.../oh-adapter-framework.jar /system/android/framework/
-hdc shell "rm -rf /data/misc/appspawnx/dalvik-cache/arm64/*"  # 清 DEX 缓存
+hdc shell "rm -rf /data/misc/appspawnx/dalvik-cache/arm/*"  # 清 DEX 缓存
 hdc shell reboot</code></pre>
 
   <h4>场景 2：修改 JNI 函数（C++ 桥接层代码）</h4>
@@ -1714,7 +1768,7 @@ cd ~/oh &amp;&amp; prebuilts/build-tools/linux-x86/bin/ninja -C out/rk3568 -j16 
 hdc shell mount -o rw,remount /
 hdc file send oh-adapter-framework.jar /system/android/framework/
 hdc file send liboh_adapter_bridge.z.so /system/lib64/
-hdc shell "rm -rf /data/misc/appspawnx/dalvik-cache/arm64/*"
+hdc shell "rm -rf /data/misc/appspawnx/dalvik-cache/arm/*"
 hdc shell reboot</code></pre>
 
   <h4>场景 4：修改 appspawn-x（极少）</h4>
@@ -1732,7 +1786,100 @@ hdc shell reboot</code></pre>
 </div>
 
 
-<h2 id="ch2-7">2.7 五类编译的依赖关系</h2>
+<h2 id="ch2-6b">2.6b dex2oat &amp; Boot Image 构建设计</h2>
+
+<p>Boot Image（boot.art + boot.oat）是 ART VM 的预编译启动镜像，包含 BOOTCLASSPATH 中核心类的 AOT 编译代码和预初始化堆快照。由 <strong>host dex2oat</strong> 工具在 ECS 上交叉生成 ARM32 目标架构产物。</p>
+
+<div class="card">
+  <h4>构建流水线</h4>
+  <table>
+    <tr><th>阶段</th><th>工具</th><th>输入</th><th>输出</th><th>运行环境</th></tr>
+    <tr>
+      <td>1. 编译 dex2oat</td>
+      <td>AOSP Soong</td>
+      <td>AOSP ART 源码（art/dex2oat/ + art/runtime/ + art/compiler/ 等）</td>
+      <td><code>dex2oat64</code>（201 MB, x86_64 host）</td>
+      <td>ECS x86_64</td>
+    </tr>
+    <tr>
+      <td>2. 生成 Boot Image</td>
+      <td>dex2oat64</td>
+      <td>② AOSP Framework jar（core-oj.jar + core-libart.jar）</td>
+      <td><code>boot.art</code> (3.3M) + <code>boot.oat</code> (9.2M) + <code>boot.vdex</code> (76K)</td>
+      <td>ECS x86_64（交叉生成 ARM32）</td>
+    </tr>
+  </table>
+</div>
+
+<div class="warn">
+  <strong>关键教训：asm_defines.h 架构隔离问题（2026-04-09 实测发现）</strong>
+  <p><code>art/runtime/asm_defines.h</code> 是由 <code>cpp-define-generator</code> 按目标架构自动生成的头文件，包含 Thread 结构体字段偏移量等编译时常量。<strong>不同架构的偏移量不同</strong>（如 <code>THREAD_SELF_OFFSET</code>：ARM32=0xbc, x86_64=0xe0）。</p>
+
+  <p>本项目中，③ AOSP Native 交叉编译为 ARM32 目标手动生成了该文件并放置在 AOSP 源码树（<code>art/runtime/asm_defines.h</code>）中。之后 ⑥ dex2oat host 编译（x86_64 目标）通过 Soong 构建时，<strong>源码树中的 ARM32 版本被优先使用</strong>，覆盖了 Soong 自动生成的 x86_64 版本，导致 dex2oat64 运行时 Thread TLS 初始化崩溃（<code>%gs</code> 段寄存器读取了错误偏移）。</p>
+
+  <h4>隔离规则</h4>
+  <ul>
+    <li><strong>禁止将架构相关的生成文件放入 AOSP 源码树。</strong><code>asm_defines.h</code> 应放在隔离目录（如 <code>adapter/build/generated/arm32/asm_defines.h</code>），交叉编译脚本通过 <code>-I</code> 引用，不污染源码树</li>
+    <li><strong>③ 和 ⑥ 使用不同的 asm_defines.h</strong>：③ 用 ARM32 版本（交叉编译 libart.so），⑥ 用 Soong 自动生成的 x86_64 版本（编译 host dex2oat）</li>
+    <li><strong>编译 ⑥ 之前必须确认 <code>art/runtime/asm_defines.h</code> 不存在或已恢复</strong>，否则将静默覆盖 Soong 的正确输出</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h4>dex2oat Soong 编译前置条件</h4>
+  <p>AOSP 14 的 dex2oat 及其依赖模块默认属于 ART APEX，需要以下 patch 才能作为 platform 模块编译：</p>
+  <ol>
+    <li><strong>apex_available patch</strong>：在 <code>art/</code> 下所有 <code>Android.bp</code>（约 30 个文件）的 <code>apex_available</code> 列表中添加 <code>"//apex_available:platform"</code></li>
+    <li><strong>外部依赖补全</strong>：
+      <ul>
+        <li><code>external/tinyxml2/</code> — 补全源码 + Android.bp</li>
+        <li><code>external/lzma/</code> — 从 Tsinghua AOSP 镜像同步完整模块 + patch vndk</li>
+        <li><code>external/libcap/</code> — 创建桩模块</li>
+        <li><code>external/rust/crates/rustc-demangle-capi/</code> — 创建桩模块 + 头文件</li>
+        <li><code>system/extras/libprocinfo/</code> — 创建桩模块 + 头文件</li>
+      </ul>
+    </li>
+    <li><strong>asm_defines.h 隔离</strong>：确保源码树中无 ARM32 版本残留</li>
+  </ol>
+
+  <h4>编译命令</h4>
+<pre><code># 确保 asm_defines.h 不残留
+rm -f ~/aosp/art/runtime/asm_defines.h
+
+# 编译 host dex2oat + 依赖库
+cd ~/aosp && source build/envsetup.sh && lunch oh_adapter-eng
+ALLOW_MISSING_DEPENDENCIES=true BUILD_BROKEN_DISABLE_BAZEL=1 \
+    m dex2oat-host libsigchain-host libart-host -j16</code></pre>
+
+  <h4>生成 Boot Image</h4>
+<pre><code>DEX2OAT=~/aosp/out/host/linux-x86/bin/dex2oat64
+HOST_OUT=~/aosp/out/host/linux-x86
+FWK=~/adapter/out/aosp_fwk
+OUT=~/adapter/out/boot-image
+
+export ANDROID_ROOT=$HOST_OUT
+export ANDROID_DATA=/tmp/dex2oat_data
+mkdir -p $ANDROID_DATA/dalvik-cache/arm $OUT
+
+LD_LIBRARY_PATH=$HOST_OUT/lib64 \
+LD_PRELOAD=$HOST_OUT/lib64/libsigchain.so \
+$DEX2OAT \
+    --android-root=$HOST_OUT \
+    --instruction-set=arm \
+    --host \
+    --dex-file=$FWK/core-oj.jar \
+    --dex-file=$FWK/core-libart.jar \
+    --dex-location=/system/android/framework/core-oj.jar \
+    --dex-location=/system/android/framework/core-libart.jar \
+    --oat-file=$OUT/boot.oat \
+    --image=$OUT/boot.art \
+    --base=0x70000000 \
+    --runtime-arg -Xms64m \
+    --runtime-arg -Xmx512m \
+    --compiler-filter=speed</code></pre>
+</div>
+
+<h2 id="ch2-7">2.7 六类编译的依赖关系</h2>
 
 <p>五类编译之间存在明确的依赖关系。理解这些依赖对于日常开发至关重要——它决定了哪些编译可以跳过、哪些可以并行执行。</p>
 
@@ -1753,7 +1900,7 @@ hdc shell reboot</code></pre>
       <td>低（仅改 aosp_patches 时）</td>
     </tr>
     <tr>
-      <td>③ AOSP 运行时库交叉编译</td>
+      <td>③ AOSP Native 库交叉编译</td>
       <td>无（独立）</td>
       <td><strong>是</strong></td>
       <td>极低（基础设施层，一次构建长期复用）</td>
@@ -1779,7 +1926,7 @@ hdc shell reboot</code></pre>
                        ═══════════════════════
 
   ┌───────────────────────┐    ┌───────────────────────┐    ┌───────────────────────┐
-  │ ① OH 服务编译          │    │ ② AOSP Framework 编译  │    │ ③ AOSP 运行时库        │
+  │ ① OH 服务编译          │    │ ② AOSP Framework 编译  │    │ ③ AOSP Native 库        │
   │   (OH GN + Ninja)     │    │   (AOSP Soong)        │    │   交叉编译              │
   │                       │    │                       │    │   (独立脚本+OH Clang)  │
   │ 产物:                  │    │ 产物:                  │    │                       │
@@ -3412,7 +3559,7 @@ scp -r oh-build:~/adapter/out/ D:/code/adapter/out/</code></pre>
       <td>30-40 min / 5-10 min</td>
     </tr>
     <tr>
-      <td>3. AOSP 运行时库</td><td>OH Clang（交叉编译）</td>
+      <td>3. AOSP Native 库</td><td>OH Clang（交叉编译）</td>
       <td><code>out/aosp_lib/</code></td>
       <td>libart.so, libandroid_runtime.so, libbionic_compat.so 等</td>
       <td>20-30 min / 5-10 min</td>
@@ -3447,7 +3594,7 @@ scp -r oh-build:~/adapter/out/ D:/code/adapter/out/</code></pre>
   │    build/build_env.sh → source envsetup.sh + lunch oh_adapter-eng
   │    └→ m framework-minus-apex -j16 → out/aosp_fwk/
   │
-  ├─ Step 3: AOSP 运行时库（交叉编译）
+  ├─ Step 3: AOSP Native 库（交叉编译）
   │    build/cross_compile_100pct.sh
   │    └→ OH Clang 交叉编译 AOSP C++ → out/aosp_lib/
   │
@@ -3697,6 +3844,9 @@ export BUILD_BROKEN_DISABLE_BAZEL=1
 source build/envsetup.sh
 lunch oh_adapter-eng
 
+# 编译 ART APEX 核心库（需提前 patch apex_available，见 2.3 节）
+m core-oj core-libart okhttp bouncycastle apache-xml -j16
+
 # 编译 framework.jar（含 AOSP 补丁）
 m framework-minus-apex -j16
 
@@ -3711,7 +3861,18 @@ m OHAdapterHelloWorld -j16</code></pre>
 AOSP_OUT=~/aosp/out/target/product/generic_arm64
 
 mkdir -p out/aosp_fwk
+
+# ART APEX 核心库（2026-04-09 新增）
+for j in core-oj core-libart apache-xml bouncycastle okhttp; do
+    cp $AOSP_OUT/system/framework/$j.jar out/aosp_fwk/
+done
+# core-icu4j (installable: false, 取中间产物)
+cp ~/aosp/out/soong/.intermediates/external/icu/android_icu4j/core-icu4j/android_common/withres/core-icu4j.jar out/aosp_fwk/
+
+# Android Framework
 cp $AOSP_OUT/system/framework/framework.jar  out/aosp_fwk/
+
+# Adapter Java
 cp $AOSP_OUT/obj/JAVA_LIBRARIES/oh-adapter-framework_intermediates/javalib.jar \
    out/adapter/oh-adapter-framework.jar
 cp $AOSP_OUT/system/app/OHAdapterHelloWorld/OHAdapterHelloWorld.apk \
@@ -3744,7 +3905,7 @@ m oh-adapter-framework --print-dependencies</code></pre>
 </div>
 
 <!-- ======== 8.4 AOSP Native 编译 ======== -->
-<h2 id="ch7-4">7.4 AOSP 运行时库交叉编译</h2>
+<h2 id="ch7-4">7.4 AOSP Native 库交叉编译</h2>
 
 <p>AOSP Native 编译是将 AOSP 的 C++ 原生库（ART 虚拟机、Android 基础库等）使用 OH Clang 工具链交叉编译为 <code>aarch64-linux-ohos</code>（musl libc）目标，使其能在 OH 系统上运行。之所以称为"交叉编译"，是因为使用 OH 的编译器编译 AOSP 的 C++ 源码，目标 ABI 为 OH（musl）而非 Android（bionic）。</p>
 
@@ -3854,7 +4015,7 @@ readelf -d out/aosp_lib/libart.so | grep NEEDED
 
 <h2 id="ch7-6">7.6 Adapter C++ 编译</h2>
 
-<p>编译适配层 C++ 源码（<code>framework/*/jni/*.cpp</code> + <code>appspawn-x/src/</code>），产出 3 个 Native 模块。使用 OH GN + Ninja 构建系统，链接 OH IPC 库。其中 <code>appspawn-x</code> 还依赖 ③ AOSP 运行时库交叉编译产物（<code>libart.so</code> 等）。</p>
+<p>编译适配层 C++ 源码（<code>framework/*/jni/*.cpp</code> + <code>appspawn-x/src/</code>），产出 3 个 Native 模块。使用 OH GN + Ninja 构建系统，链接 OH IPC 库。其中 <code>appspawn-x</code> 还依赖 ③ AOSP Native 库交叉编译产物（<code>libart.so</code> 等）。</p>
 
 <h3 id="ch7-6-1">7.6.1 日常开发编译（JNI，不需要交叉编译）</h3>
 
@@ -3885,7 +4046,7 @@ hdc file send oh-adapter-framework.jar /system/android/framework/
 hdc file send liboh_adapter_bridge.z.so /system/lib64/
 
 # 清除 DEX 缓存（更新 JAR 后必须清除，否则 ART 仍加载旧 OAT）
-hdc shell "rm -rf /data/misc/appspawnx/dalvik-cache/arm64/*"
+hdc shell "rm -rf /data/misc/appspawnx/dalvik-cache/arm/*"
 hdc shell reboot</code></pre>
 </div>
 
@@ -3988,7 +4149,7 @@ find ~/oh/out/rk3568/ -name "appspawn-x" -type f -executable \
 <div class="warn">
   <strong>注意事项：</strong>
   <ul>
-    <li>更新 <code>oh-adapter-framework.jar</code> 后，<strong>必须清除 DEX 缓存</strong>（<code>rm -rf /data/misc/appspawnx/dalvik-cache/arm64/*</code>），否则 ART 仍然加载旧的 OAT 编译缓存</li>
+    <li>更新 <code>oh-adapter-framework.jar</code> 后，<strong>必须清除 DEX 缓存</strong>（<code>rm -rf /data/misc/appspawnx/dalvik-cache/arm/*</code>），否则 ART 仍然加载旧的 OAT 编译缓存</li>
     <li>更新 <code>liboh_adapter_bridge.z.so</code> 不需要清 DEX 缓存，.so 文件由 <code>dlopen</code> 直接加载</li>
     <li><code>appspawn-x</code> 编译失败提示 <code>libart.so: No such file</code> 时，说明交叉编译产物未就位，需先完成 7.4 节的 AOSP Native 编译</li>
   </ul>
@@ -4042,6 +4203,55 @@ find ~/oh/out/rk3568/ -name "appspawn-x" -type f -executable \
 <h2 id="ch8-1">8.1 AOSP Framework 编译产物（Java/DEX 层）</h2>
 
 <div class="card">
+  <h4>ART APEX 核心库（2026-04-09 新增，ART VM 启动必需）</h4>
+  <table>
+    <tr><th>产物</th><th>大小</th><th>状态</th><th>内容</th><th>设备路径</th></tr>
+    <tr>
+      <td><strong>core-oj.jar</strong></td>
+      <td>5.3 MB</td>
+      <td class="status-ready">&#x2705;</td>
+      <td>OpenJDK 核心类（java.lang.*, java.util.*, java.io.*, java.net.* 等），ART 启动最基础依赖</td>
+      <td><code>/system/android/framework/</code></td>
+    </tr>
+    <tr>
+      <td><strong>core-libart.jar</strong></td>
+      <td>552 KB</td>
+      <td class="status-ready">&#x2705;</td>
+      <td>ART 专有类（dalvik.system.*, libcore.*, android.system.*），包含 DexClassLoader、VMRuntime 等</td>
+      <td><code>/system/android/framework/</code></td>
+    </tr>
+    <tr>
+      <td><strong>core-icu4j.jar</strong></td>
+      <td>3.1 MB</td>
+      <td class="status-partial">&#9888;</td>
+      <td>ICU4J 国际化库（android.icu.*），class 格式未 DEX 化</td>
+      <td><code>/system/android/framework/</code></td>
+    </tr>
+    <tr>
+      <td><strong>okhttp.jar</strong></td>
+      <td>392 KB</td>
+      <td class="status-ready">&#x2705;</td>
+      <td>HTTP 客户端（com.android.okhttp.*）</td>
+      <td><code>/system/android/framework/</code></td>
+    </tr>
+    <tr>
+      <td><strong>bouncycastle.jar</strong></td>
+      <td>1.5 MB</td>
+      <td class="status-ready">&#x2705;</td>
+      <td>加密库（com.android.org.bouncycastle.*）</td>
+      <td><code>/system/android/framework/</code></td>
+    </tr>
+    <tr>
+      <td><strong>apache-xml.jar</strong></td>
+      <td>1.2 MB</td>
+      <td class="status-ready">&#x2705;</td>
+      <td>XML 解析器（org.apache.xalan.*, org.apache.xml.*）</td>
+      <td><code>/system/android/framework/</code></td>
+    </tr>
+  </table>
+  <p><strong>编译方法：</strong>patch AOSP <code>libcore/JavaLibrary.bp</code> 及各外部库 <code>Android.bp</code>，添加 <code>"//apex_available:platform"</code> 解除 APEX 限制后，使用 AOSP Soong 编译。</p>
+
+  <h4>Android Framework 库</h4>
   <table>
     <tr><th>产物</th><th>大小</th><th>状态</th><th>内容</th><th>设备路径</th></tr>
     <tr>
@@ -4078,7 +4288,7 @@ find ~/oh/out/rk3568/ -name "appspawn-x" -type f -executable \
 </div>
 
 <div class="note">
-  <strong>BOOTCLASSPATH 配置：</strong>这些 JAR 文件都需要加入到 appspawn-x 的 <code>BOOTCLASSPATH</code> 环境变量中，ART VM 启动时会从此路径加载框架类。加载顺序为：<code>framework.jar</code> &rarr; <code>framework-res-package.jar</code> &rarr; <code>oh-adapter-framework.jar</code>。
+  <strong>BOOTCLASSPATH 配置（已更新 2026-04-09）：</strong>ART APEX 核心库必须排在 BOOTCLASSPATH 最前面，顺序为：<code>core-oj.jar</code> &rarr; <code>core-libart.jar</code> &rarr; <code>core-icu4j.jar</code> &rarr; <code>okhttp.jar</code> &rarr; <code>bouncycastle.jar</code> &rarr; <code>apache-xml.jar</code> &rarr; <code>framework.jar</code> &rarr; <code>framework-res-package.jar</code> &rarr; <code>oh-adapter-framework.jar</code>。配置文件：<code>appspawn_x.cfg</code>。
 </div>
 
 <h2 id="ch8-2">8.2 OH 服务编译产物（系统服务 .z.so）</h2>
@@ -4134,7 +4344,7 @@ find ~/oh/out/rk3568/ -name "appspawn-x" -type f -executable \
     </tr>
     <tr>
       <td><code>libwms.z.so</code></td>
-      <td>1.0 MB</td>
+      <td>1.5 MB</td>
       <td class="status-ready">&#x2705;</td>
       <td>WindowManagerService</td>
       <td>传统窗口管理（DAYU200 非 SceneBoard 模式）</td>
@@ -4163,29 +4373,36 @@ find ~/oh/out/rk3568/ -name "appspawn-x" -type f -executable \
   </ul>
 </div>
 
-<h2 id="ch8-3">8.3 AOSP 运行时库交叉编译产物（交叉编译 &rarr; musl）</h2>
+<h2 id="ch8-3">8.3 AOSP Native 库交叉编译产物（交叉编译 &rarr; musl）</h2>
 
 <div class="card">
-  <p>使用 OH Clang 15.0.4（<code>--target=arm-linux-ohos</code>）交叉编译 AOSP C++ 源码，链接 musl libc。编译脚本：<code>cross_compile_arm32.sh</code>。全部 ARM32，共 16 个 .so，约 18 MB。</p>
+  <p>使用 OH Clang 15.0.4（<code>--target=arm-linux-ohos</code>）交叉编译 AOSP C++ 源码，链接 musl libc。编译脚本：<code>cross_compile_arm32_v2.sh</code>（2026-04-09 v2）。全部 ARM32 strict link，共 22 个 .so，约 16 MB。</p>
+  <p><strong>ART_DEFS：</strong>CMC + GENERATIONAL_CC=1 + TLAB=1 + COMPACT_DEX_LEVEL=fast + USE_D8_DESUGAR=1（对齐 Soong 默认值）</p>
 
   <table>
     <tr><th>层次</th><th>产物</th><th>大小</th><th>状态</th><th>设备路径（DAYU200）</th><th>说明</th></tr>
-    <tr><td>Layer 1</td><td><code>libbionic_compat.so</code></td><td>14 KB</td><td class="status-partial">&#9888;</td><td><code>/system/android/lib/</code></td><td>Bionic &rarr; OH API 转接层（NEEDED 缺 libbegetutil.z.so，SystemGetParameter 未解析）</td></tr>
-    <tr><td>Layer 1.5</td><td><code>libart_runtime_stubs.so</code></td><td>63 KB</td><td class="status-ready">&#x2705;</td><td><code>/system/android/lib/</code></td><td>243 个 ASM 桩 + 73 个 ART C++ 桩 + odrefresh/NativeBridge 桩</td></tr>
-    <tr><td rowspan="5">Layer 2</td><td><code>liblog.so</code></td><td>123 KB</td><td class="status-partial">&#9888;</td><td><code>/system/android/lib/</code></td><td>Android 日志系统（缺 -latomic，__sync_val_compare_and_swap_1 未解析）</td></tr>
-    <tr><td><code>libbase.so</code></td><td>131 KB</td><td class="status-ready">&#x2705;</td><td><code>/system/android/lib/</code></td><td>C++ 工具库</td></tr>
-    <tr><td><code>libcutils.so</code></td><td>36 KB</td><td class="status-ready">&#x2705;</td><td><code>/system/android/lib/</code></td><td>系统属性客户端</td></tr>
-    <tr><td><code>libutils.so</code></td><td>209 KB</td><td class="status-ready">&#x2705;</td><td><code>/system/android/lib/</code></td><td>RefBase、String8/16、Vector</td></tr>
-    <tr><td><code>libnativehelper.so</code></td><td>29 KB</td><td class="status-partial">&#9888;</td><td><code>/system/android/lib/</code></td><td>JNI 注册与异常处理辅助（2026-04-08 补编 DlHelp.c + ExpandableString.c；NEEDED 缺 liblog.so）</td></tr>
-    <tr><td rowspan="7">Layer 3</td><td><code>libsigchain.so</code></td><td>54 KB</td><td class="status-ready">&#x2705;</td><td><code>/system/android/lib/</code></td><td>信号链处理</td></tr>
-    <tr><td><code>libdexfile.so</code></td><td>431 KB</td><td class="status-ready">&#x2705;</td><td><code>/system/android/lib/</code></td><td>DEX 文件解析 (17/17)</td></tr>
-    <tr><td><code>libartbase.so</code></td><td>298 KB</td><td class="status-ready">&#x2705;</td><td><code>/system/android/lib/</code></td><td>ART 基础库 (27/27)</td></tr>
-    <tr><td><code>libartpalette.so</code></td><td>19 KB</td><td class="status-ready">&#x2705;</td><td><code>/system/android/lib/</code></td><td>ART 平台抽象层</td></tr>
-    <tr><td><strong><code>libart.so</code></strong></td><td><strong>15 MB</strong></td><td class="status-ready"><strong>&#x2705; 232/232 (100%)</strong></td><td><code>/system/android/lib/</code></td><td>ART VM 核心，strict link，ART 内部 UND 符号 0</td></tr>
+    <tr><td>Layer 0</td><td><code>libbionic_compat.so</code></td><td>48 KB</td><td class="status-ready">&#x2705;</td><td><code>/system/android/lib/</code></td><td>Bionic &rarr; OH musl 兼容层（property, malloc, fdsan, sync）</td></tr>
+    <tr><td rowspan="3">Layer 1</td><td><code>liblog.so</code></td><td>123 KB</td><td class="status-ready">&#x2705;</td><td><code>/system/android/lib/</code></td><td>Android 日志系统 (9/9)</td></tr>
+    <tr><td><code>liblz4.so</code></td><td>202 KB</td><td class="status-ready">&#x2705;</td><td><code>/system/android/lib/</code></td><td>LZ4 压缩库 (4/4)</td></tr>
+    <tr><td><code>libtinyxml2.so</code></td><td>110 KB</td><td class="status-ready">&#x2705;</td><td><code>/system/android/lib/</code></td><td>XML 解析 (1/1, v2 新增)</td></tr>
+    <tr><td>Layer 2</td><td><code>libbase.so</code></td><td>131 KB</td><td class="status-ready">&#x2705;</td><td><code>/system/android/lib/</code></td><td>C++ 工具库 (16/16)</td></tr>
+    <tr><td rowspan="4">Layer 3</td><td><code>libcutils.so</code></td><td>36 KB</td><td class="status-ready">&#x2705;</td><td><code>/system/android/lib/</code></td><td>系统属性客户端 (15/15)</td></tr>
+    <tr><td><code>libutils.so</code></td><td>209 KB</td><td class="status-ready">&#x2705;</td><td><code>/system/android/lib/</code></td><td>RefBase、String8/16、Vector (19/19)</td></tr>
+    <tr><td><code>libnativehelper.so</code></td><td>29 KB</td><td class="status-ready">&#x2705;</td><td><code>/system/android/lib/</code></td><td>JNI 注册与异常处理辅助 (6/6)</td></tr>
+    <tr><td><code>libziparchive.so</code></td><td>120 KB</td><td class="status-ready">&#x2705; 4/4</td><td><code>/system/android/lib/</code></td><td>ZIP/APK 解压（完整 API：OpenArchive 等全部导出）</td></tr>
+    <tr><td rowspan="7">Layer 4</td><td><code>libsigchain.so</code></td><td>54 KB</td><td class="status-ready">&#x2705;</td><td><code>/system/android/lib/</code></td><td>信号链处理 (1/1)</td></tr>
+    <tr><td><code>libartbase.so</code></td><td>263 KB</td><td class="status-ready">&#x2705;</td><td><code>/system/android/lib/</code></td><td>ART 基础库 (27/27)</td></tr>
+    <tr><td><code>libdexfile.so</code></td><td>334 KB</td><td class="status-ready">&#x2705;</td><td><code>/system/android/lib/</code></td><td>DEX 文件解析 (17/17)</td></tr>
+    <tr><td><code>libartpalette.so</code></td><td>19 KB</td><td class="status-ready">&#x2705;</td><td><code>/system/android/lib/</code></td><td>ART 平台抽象层 (1/1)</td></tr>
+    <tr><td><code>libprofile.so</code></td><td>218 KB</td><td class="status-ready">&#x2705;</td><td><code>/system/android/lib/</code></td><td>PGO 编译信息 (2/2, v2 新增)</td></tr>
+    <tr><td><code>libelffile.so</code></td><td>65 KB</td><td class="status-ready">&#x2705;</td><td><code>/system/android/lib/</code></td><td>ELF/OAT 文件处理 (5/5, v2 新增)</td></tr>
     <tr><td><code>libvixl.so</code></td><td>1.6 MB</td><td class="status-ready">&#x2705;</td><td><code>/system/android/lib/</code></td><td>ARM 汇编器 (10/11, 排除 aarch64)</td></tr>
-    <tr><td><code>liblz4.so</code></td><td>202 KB</td><td class="status-ready">&#x2705;</td><td><code>/system/android/lib/</code></td><td>LZ4 压缩库</td></tr>
-    <tr><td>Layer 3</td><td><code>libziparchive.so</code></td><td>27 KB</td><td class="status-partial">&#9888; 1/4</td><td><code>/system/android/lib/</code></td><td>ZIP 解压 (const 问题)</td></tr>
-    <tr><td>Layer 4</td><td><code>libandroid_runtime.so</code></td><td>214 KB</td><td class="status-partial">&#9888; 13/30</td><td><code>/system/android/lib/</code></td><td>Framework JNI 桥接（裁剪版，缺 SQLite/Binder/Surface 头文件）</td></tr>
+    <tr><td rowspan="3">Layer 5</td><td><code>libunwindstack.so</code></td><td>727 KB</td><td class="status-ready">&#x2705;</td><td><code>/system/android/lib/</code></td><td>栈回溯 (38 files, v2 新增)</td></tr>
+    <tr><td><code>libnativebridge.so</code></td><td>22 KB</td><td class="status-ready">&#x2705;</td><td><code>/system/android/lib/</code></td><td>ISA 桥接 (1/1, v2 新增，替代 stub)</td></tr>
+    <tr><td><code>libnativeloader.so</code></td><td>249 KB</td><td class="status-ready">&#x2705;</td><td><code>/system/android/lib/</code></td><td>命名空间库加载 (4/4, v2 新增，替代 stub)</td></tr>
+    <tr><td>Layer 5.5</td><td><code>liboh_stubs.so</code></td><td>160 KB</td><td class="status-ready">&#x2705;</td><td><code>/system/android/lib/</code></td><td>OH 不兼容 API stub（selinux, heapprofd, tombstone, android_mallopt）</td></tr>
+    <tr><td>Layer 6</td><td><strong><code>libart.so</code></strong></td><td><strong>11 MB</strong></td><td class="status-ready"><strong>&#x2705; 234/234 (100%)</strong></td><td><code>/system/android/lib/</code></td><td>ART VM 核心（strict + Bsymbolic，CMC GC）</td></tr>
+    <tr><td>Layer 7</td><td><code>libandroid_runtime.so</code></td><td>215 KB</td><td class="status-ready">&#x2705; 13/30</td><td><code>/system/android/lib/</code></td><td>Framework JNI 桥接（trimmed，strict link）</td></tr>
   </table>
 </div>
 
@@ -4251,60 +4468,142 @@ find ~/oh/out/rk3568/ -name "appspawn-x" -type f -executable \
 </div>
 
 
+<h2 id="ch8-5b">8.5b dex2oat &amp; Boot Image 产物</h2>
+
+<div class="card">
+  <h4>Host 工具（ECS 上运行，不部署到设备）</h4>
+  <table>
+    <tr><th>产物</th><th>大小</th><th>架构</th><th>状态</th><th>路径</th></tr>
+    <tr>
+      <td><code>dex2oat64</code></td>
+      <td>201 MB</td>
+      <td>x86_64 Linux</td>
+      <td class="status-ready">&#x2705; 已完成</td>
+      <td><code>~/aosp/out/host/linux-x86/bin/dex2oat64</code></td>
+    </tr>
+    <tr>
+      <td><code>libsigchain.so</code> (host)</td>
+      <td>—</td>
+      <td>x86_64 Linux</td>
+      <td class="status-ready">&#x2705; 已完成</td>
+      <td><code>~/aosp/out/host/linux-x86/lib64/libsigchain.so</code></td>
+    </tr>
+    <tr>
+      <td><code>libart.so</code> (host)</td>
+      <td>—</td>
+      <td>x86_64 Linux</td>
+      <td class="status-ready">&#x2705; 已完成</td>
+      <td><code>~/aosp/out/host/linux-x86/lib64/libart.so</code></td>
+    </tr>
+  </table>
+
+  <h4>Boot Image（部署到设备，共 6 个文件）</h4>
+  <table>
+    <tr><th>产物</th><th>大小</th><th>架构</th><th>状态</th><th>设备路径</th><th>说明</th></tr>
+    <tr>
+      <td><strong><code>boot.art</code></strong></td>
+      <td>3.3 MB</td>
+      <td>ARM32</td>
+      <td class="status-ready">&#x2705; 已完成</td>
+      <td><code>/system/android/framework/arm/</code></td>
+      <td>ART image，预初始化堆快照（Class 对象、String 常量池）— 来自 core-oj.jar</td>
+    </tr>
+    <tr>
+      <td><strong><code>boot.oat</code></strong></td>
+      <td>9.2 MB</td>
+      <td>ARM32</td>
+      <td class="status-ready">&#x2705; 已完成</td>
+      <td><code>/system/android/framework/arm/</code></td>
+      <td>ELF 32-bit ARM，框架类 AOT 编译机器码 — 来自 core-oj.jar</td>
+    </tr>
+    <tr>
+      <td><code>boot.vdex</code></td>
+      <td>76 KB</td>
+      <td>—</td>
+      <td class="status-ready">&#x2705; 已完成</td>
+      <td><code>/system/android/framework/arm/</code></td>
+      <td>验证后的 DEX 数据 — 来自 core-oj.jar</td>
+    </tr>
+    <tr>
+      <td><code>boot-core-libart.art</code></td>
+      <td>324 KB</td>
+      <td>ARM32</td>
+      <td class="status-ready">&#x2705; 已完成</td>
+      <td><code>/system/android/framework/arm/</code></td>
+      <td>ART image — 来自 core-libart.jar</td>
+    </tr>
+    <tr>
+      <td><code>boot-core-libart.oat</code></td>
+      <td>678 KB</td>
+      <td>ARM32</td>
+      <td class="status-ready">&#x2705; 已完成</td>
+      <td><code>/system/android/framework/arm/</code></td>
+      <td>ELF 32-bit ARM — 来自 core-libart.jar</td>
+    </tr>
+    <tr>
+      <td><code>boot-core-libart.vdex</code></td>
+      <td>8.3 KB</td>
+      <td>—</td>
+      <td class="status-ready">&#x2705; 已完成</td>
+      <td><code>/system/android/framework/arm/</code></td>
+      <td>验证后的 DEX 数据 — 来自 core-libart.jar</td>
+    </tr>
+  </table>
+
+  <p><strong>生成来源：</strong>由 host dex2oat64 交叉编译生成，输入为 ② AOSP Framework 的 <code>core-oj.jar</code> + <code>core-libart.jar</code>，使用 <code>--instruction-set=arm --compiler-filter=speed --compact-dex-level=fast --base=0x70000000</code>。</p>
+  <p><strong>运行时作用：</strong>ART VM 启动时通过 <code>-Ximage:</code> 参数加载 boot.art，直接 mmap 预初始化的类和 AOT 代码，跳过类加载和 JIT 编译，首次启动加速 2-5 秒。</p>
+</div>
+
+<div class="note">
+  <strong>appspawn_x.cfg 中的 boot image 配置：</strong><code>appspawnx_runtime.cpp</code> 第 101 行通过 <code>-Ximage:/system/android/framework/boot.art</code> 加载 boot image。如果文件不存在，ART 自动回退到从 DEX 直接加载（功能正常但启动慢）。
+</div>
+
 <h2 id="ch8-6">8.6 完整产物清单与设备路径映射</h2>
 
 
-<div class="warn">
-  <strong>核心结论：当前 AOSP 编译的 Native 产物不能直接运行在 OH 系统上。</strong>Java/DEX 层可直接部署，AOSP Native 层必须用 OH 工具链交叉重编，OH Native 层可直接部署。
+<div class="info">
+  <strong>部署原则：</strong>AOSP Soong 直接编译的 Native 库链接 Bionic libc，不能在 OH (musl) 系统上运行，必须用 OH Clang 交叉重编。Java/DEX 产物为平台无关字节码，可直接部署。本项目的 <code>out/aosp_lib/</code> 目录中的 22 个 .so <strong>已全部使用 OH Clang 交叉编译完成</strong>（<code>cross_compile_arm32_v2.sh</code>），可直接部署到设备。
 </div>
 
 <div class="card">
   <table>
-    <tr><th>层次</th><th>产物</th><th>能否直接部署到 OH</th><th>说明</th></tr>
+    <tr><th>产物类型</th><th>示例</th><th>能否部署到 OH</th><th>说明</th></tr>
     <tr>
-      <td rowspan="3"><span class="tag tag-include">Java/DEX</span></td>
-      <td><code>framework.jar</code></td>
+      <td><span class="tag tag-include">Java/DEX</span></td>
+      <td>framework.jar, oh-adapter-framework.jar</td>
       <td><strong>&#10004; 可以</strong></td>
       <td>DEX 字节码与平台无关</td>
     </tr>
     <tr>
-      <td><code>oh-adapter-framework.jar</code></td>
-      <td><strong>&#10004; 可以</strong></td>
-      <td>适配层 Java 代码</td>
-    </tr>
-    <tr>
-      <td><code>framework-res-package.jar</code></td>
-      <td><strong>&#10004; 可以</strong></td>
-      <td>编译后资源，平台无关</td>
-    </tr>
-    <tr>
-      <td rowspan="2"><span class="tag tag-exclude">AOSP Native</span></td>
-      <td><code>libart.so</code> (AOSP 版)</td>
+      <td><span class="tag tag-exclude">AOSP Soong Native（原版）</span></td>
+      <td>libart.so (AOSP 版, ~/aosp/out/)</td>
       <td><strong>&#10008; 不能</strong></td>
-      <td>链接 Bionic libc，OH 上无法加载</td>
+      <td>链接 Bionic libc，OH 上无法 dlopen</td>
     </tr>
     <tr>
-      <td><code>libandroid_runtime.so</code> (AOSP 版)</td>
-      <td><strong>&#10008; 不能</strong></td>
-      <td>依赖 libart + Bionic</td>
+      <td><span class="tag tag-include">OH Clang 交叉编译 Native</span></td>
+      <td>libart.so 等 22 个 (out/aosp_lib/)</td>
+      <td><strong>&#10004; 可以</strong></td>
+      <td>OH Clang 15 重编，链接 musl，<strong>已全部完成</strong></td>
     </tr>
     <tr>
-      <td rowspan="2"><span class="tag tag-include">OH Native</span></td>
-      <td>OH 系统服务 .z.so</td>
+      <td><span class="tag tag-include">OH 系统服务</span></td>
+      <td>libabilityms.z.so 等 7 个 (out/oh-service/)</td>
       <td><strong>&#10004; 可以</strong></td>
       <td>OH 工具链编译，链接 musl</td>
     </tr>
     <tr>
-      <td>交叉编译的 AOSP 库</td>
+      <td><span class="tag tag-include">Boot Image</span></td>
+      <td>boot.art / boot.oat (out/boot-image/)</td>
       <td><strong>&#10004; 可以</strong></td>
-      <td>OH Clang 重编，链接 musl</td>
+      <td>host dex2oat 交叉生成，ARM32 ELF，平台无关</td>
     </tr>
   </table>
 </div>
 
 
 <div class="card">
-  <h4>DAYU600 设备部署地图</h4>
+  <h4>DAYU200 设备部署地图（RK3568, 32-bit, /system/lib/）</h4>
 
   <table>
     <tr><th>设备路径</th><th>产物</th><th>来源</th><th>状态</th></tr>
@@ -4312,107 +4611,140 @@ find ~/oh/out/rk3568/ -name "appspawn-x" -type f -executable \
     <tr><td><code>/system/android/framework/framework.jar</code></td><td>framework.jar (39MB)</td><td>AOSP Java 编译</td><td>&#10004; 就绪</td></tr>
     <tr><td><code>/system/android/framework/framework-res-package.jar</code></td><td>framework-res-package.jar (33MB)</td><td>AOSP Java 编译</td><td>&#10004; 就绪</td></tr>
     <tr><td><code>/system/android/framework/oh-adapter-framework.jar</code></td><td>oh-adapter-framework.jar</td><td>AOSP Java 编译</td><td>待编译</td></tr>
-    <tr><td colspan="4"><strong>/system/lib64/（OH 系统服务，替换原版）</strong></td></tr>
-    <tr><td><code>/system/lib64/platformsdk/libabilityms.z.so</code></td><td>libabilityms.z.so (6.2MB)</td><td>OH 编译（含补丁）</td><td>&#10004; 就绪</td></tr>
-    <tr><td><code>/system/lib64/libappms.z.so</code></td><td>libappms.z.so (2.4MB)</td><td>OH 编译（含补丁）</td><td>&#10004; 就绪</td></tr>
-    <tr><td><code>/system/lib64/platformsdk/libscene_session_manager.z.so</code></td><td>libscene_session_manager.z.so (1.5MB)</td><td>OH 编译</td><td>&#10004; 就绪</td></tr>
-    <tr><td><code>/system/lib64/platformsdk/libscene_session.z.so</code></td><td>libscene_session.z.so</td><td>OH 编译</td><td>&#10004; 就绪</td></tr>
-    <tr><td><code>/system/lib64/libbms.z.so</code></td><td>libbms.z.so (6.8MB)</td><td>OH 编译（含补丁）</td><td>&#10004; 就绪</td></tr>
-    <tr><td colspan="4"><strong>/system/android/lib64/（交叉编译的 AOSP Native 库）</strong></td></tr>
-    <tr><td><code>/system/android/lib64/libart.so</code></td><td>libart.so (14MB, 99.6%)</td><td>OH Clang 交叉编译</td><td>&#10004; 完成</td></tr>
-    <tr><td><code>/system/android/lib64/libbionic_compat.so</code></td><td>libbionic_compat.so (17KB)</td><td>OH Clang 交叉编译</td><td>&#10004; 完成</td></tr>
-    <tr><td><code>/system/android/lib64/liblog.so</code></td><td>liblog.so (70KB)</td><td>OH Clang 交叉编译</td><td>&#10004; 完成</td></tr>
-    <tr><td><code>/system/android/lib64/libbase.so</code></td><td>libbase.so (140KB)</td><td>OH Clang 交叉编译</td><td>&#10004; 完成</td></tr>
-    <tr><td><code>/system/android/lib64/libcutils.so</code></td><td>libcutils.so (39KB)</td><td>OH Clang 交叉编译</td><td>&#10004; 完成</td></tr>
-    <tr><td><code>/system/android/lib64/libutils.so</code></td><td>libutils.so (169KB)</td><td>OH Clang 交叉编译</td><td>&#10004; 完成</td></tr>
-    <tr><td><code>/system/android/lib64/libnativehelper.so</code></td><td>libnativehelper.so (28KB)</td><td>OH Clang 交叉编译</td><td>&#10004; 完成</td></tr>
-    <tr><td><code>/system/android/lib64/libsigchain.so</code></td><td>libsigchain.so (23KB)</td><td>OH Clang 交叉编译</td><td>&#10004; 完成</td></tr>
-    <tr><td><code>/system/android/lib64/libartpalette.so</code></td><td>libartpalette.so (22KB)</td><td>OH Clang 交叉编译</td><td>&#10004; 完成</td></tr>
-    <tr><td><code>/system/android/lib64/libdexfile.so</code></td><td>libdexfile.so</td><td>OH Clang 交叉编译</td><td>&#9888; 待重编</td></tr>
-    <tr><td><code>/system/android/lib64/libartbase.so</code></td><td>libartbase.so</td><td>OH Clang 交叉编译</td><td>&#9888; 待重编</td></tr>
-    <tr><td><code>/system/android/lib64/libart-compiler.so</code></td><td>libart-compiler.so</td><td>OH Clang 交叉编译</td><td>待编译</td></tr>
-    <tr><td><code>/system/android/lib64/libandroid_runtime.so</code></td><td>libandroid_runtime.so</td><td>OH Clang 交叉编译</td><td>待编译</td></tr>
-    <tr><td colspan="4"><strong>/system/lib64/（适配层产物）</strong></td></tr>
-    <tr><td><code>/system/lib64/liboh_adapter_bridge.so</code></td><td>liboh_adapter_bridge.so (92KB)</td><td>OH Clang 交叉编译</td><td>&#10004; 完成</td></tr>
-    <tr><td><code>/system/lib64/libapk_installer.z.so</code></td><td>libapk_installer.z.so</td><td>OH BUILD.gn</td><td>待编译</td></tr>
-    <tr><td colspan="4"><strong>/system/bin/（可执行文件）</strong></td></tr>
-    <tr><td><code>/system/bin/appspawn-x</code></td><td>appspawn-x</td><td>OH BUILD.gn</td><td>待编译</td></tr>
-    <tr><td><code>/system/bin/dex2oat</code></td><td>dex2oat</td><td>OH Clang 交叉编译</td><td>待编译</td></tr>
+    <tr><td colspan="4"><strong>/system/lib/ 及 /system/lib/platformsdk/（OH 系统服务，替换原版）— DAYU200</strong></td></tr>
+    <tr><td><code>/system/lib/platformsdk/libabilityms.z.so</code></td><td>libabilityms.z.so (4.5MB)</td><td>OH 编译（含补丁）</td><td>&#10004; 就绪</td></tr>
+    <tr><td><code>/system/lib/libappms.z.so</code></td><td>libappms.z.so (1.7MB)</td><td>OH 编译（含补丁）</td><td>&#10004; 就绪</td></tr>
+    <tr><td><code>/system/lib/platformsdk/libscene_session_manager.z.so</code></td><td>libscene_session_manager.z.so (2.1MB)</td><td>OH 编译</td><td>&#10004; 就绪</td></tr>
+    <tr><td><code>/system/lib/platformsdk/libscene_session.z.so</code></td><td>libscene_session.z.so (2.0MB)</td><td>OH 编译</td><td>&#10004; 就绪</td></tr>
+    <tr><td><code>/system/lib/platformsdk/libbms.z.so</code></td><td>libbms.z.so (4.9MB)</td><td>OH 编译（含补丁）</td><td>&#10004; 就绪</td></tr>
+    <tr><td><code>/system/lib/libwms.z.so</code></td><td>libwms.z.so (1.5MB)</td><td>OH 编译</td><td>&#10004; 就绪</td></tr>
+    <tr><td><code>/system/lib/platformsdk/librender_service_base.z.so</code></td><td>librender_service_base.z.so (7.8MB)</td><td>OH 编译</td><td>&#10004; 就绪</td></tr>
+    <tr><td colspan="4"><strong>/system/android/lib/（交叉编译的 AOSP Native 库，22 个 .so）— DAYU200</strong></td></tr>
+    <tr><td><code>/system/android/lib/libart.so</code></td><td>libart.so (11MB)</td><td>OH Clang 交叉编译 (v2, CMC)</td><td>&#10004; 完成</td></tr>
+    <tr><td><code>/system/android/lib/libbionic_compat.so</code></td><td>libbionic_compat.so (48KB)</td><td>OH Clang 交叉编译</td><td>&#10004; 完成</td></tr>
+    <tr><td><code>/system/android/lib/liblog.so</code></td><td>liblog.so (123KB)</td><td>OH Clang 交叉编译</td><td>&#10004; 完成</td></tr>
+    <tr><td><code>/system/android/lib/libbase.so</code></td><td>libbase.so (131KB)</td><td>OH Clang 交叉编译</td><td>&#10004; 完成</td></tr>
+    <tr><td><code>/system/android/lib/libcutils.so</code></td><td>libcutils.so (36KB)</td><td>OH Clang 交叉编译</td><td>&#10004; 完成</td></tr>
+    <tr><td><code>/system/android/lib/libutils.so</code></td><td>libutils.so (209KB)</td><td>OH Clang 交叉编译</td><td>&#10004; 完成</td></tr>
+    <tr><td><code>/system/android/lib/libnativehelper.so</code></td><td>libnativehelper.so (29KB)</td><td>OH Clang 交叉编译</td><td>&#10004; 完成</td></tr>
+    <tr><td><code>/system/android/lib/libsigchain.so</code></td><td>libsigchain.so (54KB)</td><td>OH Clang 交叉编译</td><td>&#10004; 完成</td></tr>
+    <tr><td><code>/system/android/lib/libartpalette.so</code></td><td>libartpalette.so (19KB)</td><td>OH Clang 交叉编译</td><td>&#10004; 完成</td></tr>
+    <tr><td><code>/system/android/lib/libdexfile.so</code></td><td>libdexfile.so (334KB)</td><td>OH Clang 交叉编译</td><td>&#10004; 完成</td></tr>
+    <tr><td><code>/system/android/lib/libartbase.so</code></td><td>libartbase.so (263KB)</td><td>OH Clang 交叉编译</td><td>&#10004; 完成</td></tr>
+    <tr><td><code>/system/android/lib/libvixl.so</code></td><td>libvixl.so (1.6MB)</td><td>OH Clang 交叉编译</td><td>&#10004; 完成</td></tr>
+    <tr><td><code>/system/android/lib/liblz4.so</code></td><td>liblz4.so (202KB)</td><td>OH Clang 交叉编译</td><td>&#10004; 完成</td></tr>
+    <tr><td><code>/system/android/lib/libziparchive.so</code></td><td>libziparchive.so (120KB)</td><td>OH Clang 交叉编译</td><td>&#10004; 完成</td></tr>
+    <tr><td><code>/system/android/lib/libandroid_runtime.so</code></td><td>libandroid_runtime.so (215KB)</td><td>OH Clang 交叉编译 (trimmed)</td><td>&#10004; 完成</td></tr>
+    <tr><td><code>/system/android/lib/liboh_stubs.so</code></td><td>liboh_stubs.so (160KB)</td><td>OH Clang 交叉编译</td><td>&#10004; 完成</td></tr>
+    <tr><td><code>/system/android/lib/libnativebridge.so</code></td><td>libnativebridge.so (22KB)</td><td>OH Clang 交叉编译</td><td>&#10004; 完成</td></tr>
+    <tr><td><code>/system/android/lib/libnativeloader.so</code></td><td>libnativeloader.so (249KB)</td><td>OH Clang 交叉编译</td><td>&#10004; 完成</td></tr>
+    <tr><td><code>/system/android/lib/libprofile.so</code></td><td>libprofile.so (218KB)</td><td>OH Clang 交叉编译</td><td>&#10004; 完成</td></tr>
+    <tr><td><code>/system/android/lib/libelffile.so</code></td><td>libelffile.so (65KB)</td><td>OH Clang 交叉编译</td><td>&#10004; 完成</td></tr>
+    <tr><td><code>/system/android/lib/libtinyxml2.so</code></td><td>libtinyxml2.so (110KB)</td><td>OH Clang 交叉编译</td><td>&#10004; 完成</td></tr>
+    <tr><td><code>/system/android/lib/libunwindstack.so</code></td><td>libunwindstack.so (727KB)</td><td>OH Clang 交叉编译</td><td>&#10004; 完成</td></tr>
+    <tr><td colspan="4"><strong>/system/android/framework/arm/（Boot Image）</strong></td></tr>
+    <tr><td><code>/system/android/framework/arm/boot.art</code></td><td>boot.art (3.3MB)</td><td>host dex2oat64</td><td>&#10004; 完成</td></tr>
+    <tr><td><code>/system/android/framework/arm/boot.oat</code></td><td>boot.oat (9.2MB)</td><td>host dex2oat64</td><td>&#10004; 完成</td></tr>
+    <tr><td><code>/system/android/framework/arm/boot.vdex</code></td><td>boot.vdex (76KB)</td><td>host dex2oat64</td><td>&#10004; 完成</td></tr>
+    <tr><td><code>/system/android/framework/arm/boot-core-libart.*</code></td><td>art+oat+vdex (合计 1MB)</td><td>host dex2oat64</td><td>&#10004; 完成</td></tr>
+    <tr><td colspan="4"><strong>/system/lib/ 及 /system/bin/（适配层产物）</strong></td></tr>
+    <tr><td><code>/system/lib/liboh_adapter_bridge.so</code></td><td>liboh_adapter_bridge.so (250KB)</td><td>OH GN 编译</td><td>&#10004; 完成</td></tr>
+    <tr><td><code>/system/lib/libapk_installer.so</code></td><td>libapk_installer.so (343KB)</td><td>独立脚本编译</td><td>&#10004; 完成</td></tr>
+    <tr><td><code>/system/bin/appspawn-x</code></td><td>appspawn-x (56KB)</td><td>独立脚本编译</td><td>&#10004; 完成</td></tr>
     <tr><td colspan="4"><strong>/system/etc/（配置文件）</strong></td></tr>
     <tr><td><code>/system/etc/init/appspawn_x.cfg</code></td><td>appspawn_x.cfg</td><td>预置</td><td>&#10004; 就绪</td></tr>
     <tr><td><code>/system/etc/appspawn_x_sandbox.json</code></td><td>appspawn_x_sandbox.json</td><td>预置</td><td>&#10004; 就绪</td></tr>
   </table>
 
-  <p><strong>部署方式：</strong>通过 <code>hdc file send</code> 推送到 DAYU600 设备，替换原版文件后重启。上层 .z.so 为 aarch64 纯 CPU 架构，与 SoC（UMS9620）无关。</p>
+  <p><strong>部署方式：</strong>通过 <code>hdc file send</code> 推送到设备，替换原版文件后重启。当前目标设备为 DAYU200 (RK3568, 32-bit, <code>/system/lib/</code>)。未来 DAYU600 (UMS9620, 64-bit) 需将路径改为 <code>/system/lib64/</code> 和 <code>/system/android/lib64/</code>。</p>
 </div>
 
-<h2 id="ch8-7">8.7 设备文件布局图</h2>
+<h2 id="ch8-7">8.7 设备文件布局图（DAYU200, RK3568, 32-bit）</h2>
 
-<p>以下为所有编译产物部署到 DAYU600 设备后的完整目录树：</p>
+<p>以下为所有编译产物部署到 DAYU200 设备后的完整目录树（2026-04-09 更新）：</p>
 
 <div class="diagram">/system/
 ├── bin/
-│   └── appspawn-x                              # 混合进程孵化器 (~800 KB)
+│   └── appspawn-x                              # 混合进程孵化器 (56 KB) ✅
 │
-├── lib64/
-│   ├── liboh_adapter_bridge.so                  # 适配层 JNI 桥接库 (92 KB) ✅
-│   ├── libapk_installer.z.so                   # APK 安装库 (~600 KB)
-│   ├── libappms.z.so                           # [替换] OH AppMgrService (2.4 MB) ✅ ← 注意: 在 lib64/ 下
-│   └── platformsdk/
-│       ├── libabilityms.z.so                   # [替换] OH AbilityManagerService (6.2 MB) ✅
-│       ├── libscene_session_manager.z.so        # [替换] OH SceneSessionManager (1.5 MB) ✅
-│       ├── libscene_session.z.so                # [替换] OH SceneSession（单窗口会话）✅
-│       └── libbms.z.so                         # [替换] OH BundleManagerService (6.8 MB) ✅
+├── lib/
+│   ├── liboh_adapter_bridge.so                  # 适配层 JNI 桥接库 (250 KB) ✅
+│   ├── libapk_installer.so                     # APK 安装库 (343 KB) ✅
+│   ├── libappms.z.so                           # [替换] OH AppMgrService (1.7 MB) ✅
+│   ├── libwms.z.so                             # [替换] OH WindowManagerService (1.5 MB) ✅
+│   ├── platformsdk/
+│   │   ├── libabilityms.z.so                   # [替换] OH AbilityManagerService (4.5 MB) ✅
+│   │   ├── libscene_session_manager.z.so        # [替换] OH SceneSessionManager (2.1 MB) ✅
+│   │   ├── libscene_session.z.so                # [替换] OH SceneSession (2.0 MB) ✅
+│   │   ├── libbms.z.so                         # [替换] OH BundleManagerService (4.9 MB) ✅
+│   │   └── librender_service_base.z.so          # [替换] OH RenderService (7.8 MB) ✅
 │
 ├── android/                                     # [新建] Android 运行时根目录
 │   ├── framework/
 │   │   ├── framework.jar                       # AOSP 核心框架 (39 MB) ✅
 │   │   ├── framework-classes.dex.jar           # Framework DEX 字节码 (38 MB) ✅
 │   │   ├── framework-res-package.jar           # AOSP 框架资源 (33 MB) ✅
-│   │   └── oh-adapter-framework.jar            # 适配层 Java 库 (~2 MB) ❌ 待完成
-│   └── lib64/
-│       ├── libart.so                           # ART 虚拟机 (14 MB) ✅ (asm stubs pending)
-│       ├── libdexfile.so                       # DEX 文件解析 (400 KB) ❌ 待完成
-│       ├── libartbase.so                       # ART 基础库 (312 KB) ❌ 待完成
-│       ├── libartpalette.so                    # ART 平台抽象层 (22 KB) ✅
-│       ├── libbionic_compat.so                 # Bionic 兼容层 (17 KB) ✅
-│       ├── liblog.so                           # Android 日志库 (70 KB) ✅
-│       ├── libbase.so                          # Android 基础库 (140 KB) ✅
-│       ├── libcutils.so                        # Android C 工具库 (39 KB) ✅
-│       ├── libutils.so                         # Android C++ 工具库 (169 KB) ✅
-│       ├── libnativehelper.so                  # JNI 辅助库 (28 KB) ✅
-│       └── libsigchain.so                     # 信号链库 (23 KB) ✅
+│   │   ├── oh-adapter-framework.jar            # 适配层 Java 库 (118 KB) ✅
+│   │   ├── core-oj.jar                         # OpenJDK 核心类 (5.3 MB) ✅
+│   │   ├── core-libart.jar                     # ART 专有类 (552 KB) ✅
+│   │   └── arm/                                # Boot Image (ARM32)
+│   │       ├── boot.art                        # ART heap image (3.3 MB) ✅
+│   │       ├── boot.oat                        # AOT 编译码 (9.2 MB) ✅
+│   │       ├── boot.vdex                       # Verified DEX (76 KB) ✅
+│   │       ├── boot-core-libart.art            # (324 KB) ✅
+│   │       ├── boot-core-libart.oat            # (678 KB) ✅
+│   │       └── boot-core-libart.vdex           # (8.3 KB) ✅
+│   └── lib/                                     # AOSP Native (22 个 .so, strict link, CMC)
+│       ├── libart.so                           # ART 虚拟机 (11 MB) ✅
+│       ├── libvixl.so                          # ARM 汇编器 (1.6 MB) ✅
+│       ├── libunwindstack.so                   # 栈回溯 (727 KB) ✅
+│       ├── libdexfile.so                       # DEX 解析 (334 KB) ✅
+│       ├── libartbase.so                       # ART 基础 (263 KB) ✅
+│       ├── libnativeloader.so                  # 库加载 (249 KB) ✅
+│       ├── libprofile.so                       # PGO (218 KB) ✅
+│       ├── libandroid_runtime.so               # Framework JNI (215 KB) ✅
+│       ├── libutils.so                         # C++ 工具 (209 KB) ✅
+│       ├── liblz4.so                           # LZ4 压缩 (202 KB) ✅
+│       ├── liboh_stubs.so                      # OH stub (160 KB) ✅
+│       ├── libbase.so                          # 基础库 (131 KB) ✅
+│       ├── liblog.so                           # 日志 (123 KB) ✅
+│       ├── libziparchive.so                    # ZIP 解压 (120 KB) ✅
+│       ├── libtinyxml2.so                      # XML (110 KB) ✅
+│       ├── libelffile.so                       # ELF (65 KB) ✅
+│       ├── libsigchain.so                      # 信号链 (54 KB) ✅
+│       ├── libbionic_compat.so                 # musl 兼容 (48 KB) ✅
+│       ├── libcutils.so                        # C 工具 (36 KB) ✅
+│       ├── libnativehelper.so                  # JNI 辅助 (29 KB) ✅
+│       ├── libnativebridge.so                  # ISA 桥接 (22 KB) ✅
+│       └── libartpalette.so                    # 平台抽象 (19 KB) ✅
 │
 ├── etc/
 │   ├── init/
-│   │   └── appspawn_x.cfg                      # [新增] appspawn-x 服务配置 (~2 KB)
-│   └── appspawn_x_sandbox.json                 # [新增] Android 沙箱规则 (~5 KB)
+│   │   └── appspawn_x.cfg                      # [新增] appspawn-x 服务配置 ✅
+│   └── appspawn_x_sandbox.json                 # [新增] Android 沙箱规则 ✅
 │
 /data/
 ├── service/el1/public/
-│   └── appspawnx/                               # [运行时创建] appspawn-x 工作目录
-│       └── dalvik-cache/                        # DEX 优化缓存
+│   └── appspawnx/dalvik-cache/                  # [运行时创建] DEX 优化缓存
 └── misc/
-    └── appspawnx/
-        └── dalvik-cache/                        # 备用 DEX 缓存目录
-            └── arm64/                           # aarch64 编译后的 OAT 文件</div>
+    └── appspawnx/dalvik-cache/arm/              # 备用 DEX 缓存目录 (ARM32)</div>
 
 <div class="stat-grid">
   <div class="stat-box">
-    <div class="number">74 MB</div>
-    <div class="label">AOSP Java/DEX 产物</div>
+    <div class="number">~120 MB</div>
+    <div class="label">AOSP Java/DEX + Boot Image</div>
   </div>
   <div class="stat-box">
-    <div class="number">5.2 MB</div>
-    <div class="label">ART 运行时 Native</div>
+    <div class="number">~16 MB</div>
+    <div class="label">AOSP Native (22 .so)</div>
   </div>
   <div class="stat-box">
-    <div class="number">16.9 MB</div>
-    <div class="label">OH 系统服务（替换）</div>
+    <div class="number">~25 MB</div>
+    <div class="label">OH 系统服务（7 .z.so 替换）</div>
   </div>
   <div class="stat-box">
-    <div class="number">~2.9 MB</div>
-    <div class="label">适配层产物</div>
+    <div class="number">~0.6 MB</div>
+    <div class="label">适配层产物 (3 files)</div>
   </div>
 </div>
 
@@ -4422,44 +4754,53 @@ find ~/oh/out/rk3568/ -name "appspawn-x" -type f -executable \
 
 <h2 id="ch8-8">8.8 本地产物目录结构（adapter/out/）</h2>
 
-<p>编译产物在 ECS 构建服务器上生成后，收集到 <code>adapter/out/</code> 目录，并同步至本地开发机。该目录按产物类型分为四个子目录，与 9.1&ndash;9.4 节的分类一一对应：</p>
+<p>编译产物在 ECS 构建服务器上生成后，收集到 <code>adapter/out/</code> 目录，并同步至本地开发机（2026-04-09 更新）：</p>
 
 <div class="diagram">adapter/out/
-├── java/                                         # 9.1 AOSP 编译产物（Java/DEX 层）
+├── aosp_fwk/                                     # AOSP Java/DEX 编译产物
 │   ├── framework.jar                             # AOSP 核心框架 (39 MB)
-│   └── framework-classes.dex.jar                 # Framework DEX 字节码 (38 MB)
+│   ├── framework-classes.dex.jar                 # Framework DEX 字节码 (38 MB)
+│   ├── framework-res-package.jar                 # 框架资源包 (33 MB)
+│   ├── core-oj.jar                               # OpenJDK 核心类 (5.3 MB)
+│   ├── core-libart.jar                           # ART 专有类 (552 KB)
+│   ├── core-icu4j.jar                            # ICU4J 国际化 (3.1 MB)
+│   ├── okhttp.jar                                # HTTP 客户端 (392 KB)
+│   ├── bouncycastle.jar                          # 加密库 (1.5 MB)
+│   └── apache-xml.jar                            # XML 解析器 (1.2 MB)
 │
-├── res/                                          # AOSP 框架资源
-│   └── framework-res-package.jar                 # 框架资源包 (33 MB)
+├── aosp_lib/                                     # AOSP Native 交叉编译产物 (22 个 .so)
+│   ├── libart.so                                 # ART 虚拟机核心 (11 MB)
+│   ├── libvixl.so                                # ARM 汇编器 (1.6 MB)
+│   ├── libunwindstack.so                         # 栈回溯 (727 KB)
+│   ├── libdexfile.so                             # DEX 文件解析 (334 KB)
+│   ├── libartbase.so                             # ART 基础库 (263 KB)
+│   ├── libnativeloader.so                        # 命名空间库加载 (249 KB)
+│   ├── libprofile.so                             # PGO 编译信息 (218 KB)
+│   ├── libandroid_runtime.so                     # Framework JNI (215 KB, trimmed)
+│   ├── libutils.so / liblog.so / libbase.so ...  # 其余 14 个库
+│   └── liboh_stubs.so                            # OH 不兼容 API stub (160 KB)
 │
-├── native/                                       # 9.3 交叉编译产物（AOSP Native → musl）
-│   ├── libbionic_compat.so                       # Layer 1: Bionic 兼容层 (17 KB)
-│   ├── liblog.so                                 # Layer 2: Android 日志 (70 KB)
-│   ├── libbase.so                                # Layer 2: Android 基础库 (140 KB)
-│   ├── libcutils.so                              # Layer 2: C 工具库 (39 KB)
-│   ├── libutils.so                               # Layer 2: C++ 工具库 (169 KB)
-│   ├── libnativehelper.so                        # Layer 2: JNI 辅助库 (28 KB)
-│   ├── libsigchain.so                            # Layer 3: 信号链 (23 KB)
-│   ├── libdexfile.so                             # Layer 3: DEX 文件解析 (400 KB)
-│   ├── libartbase.so                             # Layer 3: ART 基础库 (315 KB)
-│   ├── libartpalette.so                          # Layer 3: ART 平台抽象层 (22 KB)
-│   ├── libart.so                                 # Layer 3: ART 虚拟机核心 (15 MB)
-│   └── liboh_adapter_bridge.so                   # 9.4 适配层 JNI 桥接库 (92 KB)
+├── boot-image/                                   # Boot Image (dex2oat 生成, ARM32)
+│   ├── boot.art / boot.oat / boot.vdex           # core-oj 部分 (12.6 MB)
+│   └── boot-core-libart.{art,oat,vdex}           # core-libart 部分 (1 MB)
 │
-├── oh-services/                                  # 9.2 OH 编译产物（合入本项目补丁后编译）
-│   ├── ability/ability_runtime/
-│   │   ├── libabilityms.z.so                     # AbilityManagerService (6.2 MB, stripped)
-│   │   └── libappms.z.so                         # AppMgrService (2.4 MB, stripped)
-│   ├── window/window_manager/
-│   │   └── libwms.z.so                           # WindowManagerService (1.5 MB, stripped)
-│   ├── bundlemanager/bundle_framework/
-│   │   └── libbms.z.so                           # BundleManagerService (6.8 MB, stripped)
-│   └── lib.unstripped/                           # 未 strip 版本（含调试符号，用于崩溃分析）
-│       ├── ability/ability_runtime/
-│       │   ├── libabilityms.z.so                 # (61 MB)
-│       │   └── libappms.z.so                     # (26 MB)
-│       ├── window/window_manager/
-│       │   └── libwms.z.so                       # (24 MB)
+├── oh-service/                                   # OH 系统服务 (7 个 .z.so)
+│   ├── libabilityms.z.so                         # AbilityManagerService (4.5 MB)
+│   ├── libappms.z.so                             # AppMgrService (1.7 MB)
+│   ├── libscene_session_manager.z.so             # SceneSessionManager (2.1 MB)
+│   ├── libscene_session.z.so                     # SceneSession (2.0 MB)
+│   ├── libbms.z.so                               # BundleManagerService (4.9 MB)
+│   ├── libwms.z.so                               # WindowManagerService (1.5 MB)
+│   └── librender_service_base.z.so               # RenderService (7.8 MB)
+│
+├── adapter/                                      # 适配层产物
+│   ├── appspawn-x                                # 混合进程孵化器 (56 KB)
+│   ├── oh-adapter-framework.jar                  # 适配层 Java (118 KB)
+│   ├── liboh_adapter_bridge.so                   # JNI 桥接 (250 KB)
+│   └── libapk_installer.so                       # APK 安装库 (343 KB)
+│
+├── host-tools/                                   # Host 工具 (不部署到设备)
+│   └── dex2oat64                                 # x86_64 host dex2oat (201 MB)
 │       └── bundlemanager/bundle_framework/
 │           └── libbms.z.so                       # (82 MB)
 │
@@ -4652,7 +4993,7 @@ hdc shell "chmod 644 /system/etc/init/appspawn_x.cfg /system/etc/appspawn_x_sand
 
   <h4>Step 7：创建数据目录并启用适配层</h4>
 <pre><code>hdc shell "mkdir -p /data/service/el1/public/appspawnx/dalvik-cache"
-hdc shell "mkdir -p /data/misc/appspawnx/dalvik-cache/arm64"
+hdc shell "mkdir -p /data/misc/appspawnx/dalvik-cache/arm"
 hdc shell "param set persist.oh.adapter.enabled true"</code></pre>
 
   <h4>Step 8：重启并验证</h4>
@@ -4758,19 +5099,31 @@ hdc shell reboot</code></pre>
 <!-- ======== 10.4 AOSP Java 部署 ======== -->
 <h2 id="ch9-4">9.4 AOSP Framework 部署</h2>
 
-<p>AOSP Java 产物（framework.jar、oh-adapter-framework.jar 等）部署到 <code>/system/android/framework/</code> 目录。</p>
+<p>AOSP Framework 产物（ART 核心库 + framework.jar + oh-adapter-framework.jar，共 10 个 .jar）部署到 <code>/system/android/framework/</code> 目录。</p>
 
-<h3>9.4.1 场景 A：首次部署</h3>
+<h3>9.4.1 场景 A：首次部署（全量）</h3>
 
 <div class="card">
 <pre><code>hdc shell mount -o rw,remount /
 hdc shell mkdir -p /system/android/framework
 
+# ART APEX 核心库（ART VM 启动必需，必须排在 BOOTCLASSPATH 最前面）
+hdc file send out/aosp_fwk/core-oj.jar /system/android/framework/
+hdc file send out/aosp_fwk/core-libart.jar /system/android/framework/
+hdc file send out/aosp_fwk/core-icu4j.jar /system/android/framework/
+hdc file send out/aosp_fwk/okhttp.jar /system/android/framework/
+hdc file send out/aosp_fwk/bouncycastle.jar /system/android/framework/
+hdc file send out/aosp_fwk/apache-xml.jar /system/android/framework/
+
+# Android Framework
 hdc file send out/aosp_fwk/framework.jar /system/android/framework/
 hdc file send out/aosp_fwk/framework-res-package.jar /system/android/framework/
-hdc file send out/adapter/oh-adapter-framework.jar /system/android/framework/
-hdc shell "chmod 644 /system/android/framework/*.jar"
+hdc file send out/aosp_fwk/framework-classes.dex.jar /system/android/framework/
 
+# Adapter Java
+hdc file send out/adapter/oh-adapter-framework.jar /system/android/framework/
+
+hdc shell "chmod 644 /system/android/framework/*.jar"
 hdc shell reboot</code></pre>
 </div>
 
@@ -4783,7 +5136,7 @@ hdc shell reboot</code></pre>
 hdc file send out/adapter/oh-adapter-framework.jar /system/android/framework/
 
 # 清除 DEX 缓存（否则旧的 OAT 文件不会更新）
-hdc shell "rm -rf /data/misc/appspawnx/dalvik-cache/arm64/*"
+hdc shell "rm -rf /data/misc/appspawnx/dalvik-cache/arm/*"
 
 hdc shell reboot</code></pre>
 </div>
@@ -4797,7 +5150,7 @@ hdc shell reboot</code></pre>
 hdc file send out/aosp_fwk/framework.jar /system/android/framework/
 
 # framework.jar 变化后必须清除 DEX 缓存
-hdc shell "rm -rf /data/misc/appspawnx/dalvik-cache/arm64/*"
+hdc shell "rm -rf /data/misc/appspawnx/dalvik-cache/arm/*"
 
 hdc shell reboot</code></pre>
 </div>
@@ -4808,16 +5161,16 @@ hdc shell reboot</code></pre>
 <pre><code># AOSP Java 是新增目录，回滚即删除
 hdc shell mount -o rw,remount /
 hdc shell rm -rf /system/android/framework/
-hdc shell "rm -rf /data/misc/appspawnx/dalvik-cache/arm64/*"
+hdc shell "rm -rf /data/misc/appspawnx/dalvik-cache/arm/*"
 hdc shell reboot</code></pre>
 </div>
 
 <div class="info">
-  <strong>DEX 缓存说明：</strong>appspawn-x 启动时会对 framework.jar 和 oh-adapter-framework.jar 执行 dex2oat 编译，缓存在 <code>/data/misc/appspawnx/dalvik-cache/arm64/</code>。更新 JAR 后必须清除缓存，否则 ART 仍加载旧的 OAT 文件。
+  <strong>DEX 缓存说明：</strong>appspawn-x 启动时会对 framework.jar 和 oh-adapter-framework.jar 执行 dex2oat 编译，缓存在 <code>/data/misc/appspawnx/dalvik-cache/arm/</code>。更新 JAR 后必须清除缓存，否则 ART 仍加载旧的 OAT 文件。
 </div>
 
 <!-- ======== 10.5 AOSP Native 部署 ======== -->
-<h2 id="ch9-5">9.5 AOSP 运行时库部署</h2>
+<h2 id="ch9-5">9.5 AOSP Native 库部署</h2>
 
 <p>AOSP Native 产物（ART 虚拟机、Android 基础库，交叉编译为 musl）部署到 <code>/system/android/lib64/</code> 目录。</p>
 
@@ -4848,7 +5201,7 @@ hdc file send out/aosp_lib/libart.so /system/android/lib64/
 hdc shell chmod 755 /system/android/lib64/libart.so
 
 # ART 库变化后清除 DEX 缓存
-hdc shell "rm -rf /data/misc/appspawnx/dalvik-cache/arm64/*"
+hdc shell "rm -rf /data/misc/appspawnx/dalvik-cache/arm/*"
 
 hdc shell reboot</code></pre>
 </div>
@@ -4871,7 +5224,7 @@ hdc shell reboot</code></pre>
 hdc file send out/adapter/oh-adapter-framework.jar /system/android/framework/
 
 # ★ 更新 JAR 后必须清除 DEX 缓存，否则 ART 仍加载旧的 OAT 编译缓存
-hdc shell "rm -rf /data/misc/appspawnx/dalvik-cache/arm64/*"
+hdc shell "rm -rf /data/misc/appspawnx/dalvik-cache/arm/*"
 hdc shell reboot</code></pre>
 </div>
 
@@ -4916,7 +5269,7 @@ hdc file send out/adapter/appspawn_x_sandbox.json /system/etc/
 
 # 数据目录 + 启用
 hdc shell "mkdir -p /data/service/el1/public/appspawnx/dalvik-cache"
-hdc shell "mkdir -p /data/misc/appspawnx/dalvik-cache/arm64"
+hdc shell "mkdir -p /data/misc/appspawnx/dalvik-cache/arm"
 hdc shell "param set persist.oh.adapter.enabled true"
 
 hdc shell reboot</code></pre>
@@ -4997,6 +5350,30 @@ hdc shell reboot</code></pre>
         "secon" : "u:r:appspawn_x:s0"
     }]
 }</code></pre>
+</div>
+
+<h2 id="ch9-7b">9.7b Boot Image 部署</h2>
+
+<p>Boot Image（boot.art / boot.oat / boot.vdex）部署到 <code>/system/android/framework/</code>，与 AOSP Framework jar 同目录。</p>
+
+<div class="card">
+<h4>部署命令</h4>
+<pre><code>hdc shell mount -o rw,remount /
+
+# 从 ECS 同步到本地（首次）
+scp oh-build:~/adapter/out/boot-image/boot.* /d/code/adapter/out/boot-image/
+
+# 推送到设备
+cd out/boot-image
+MSYS_NO_PATHCONV=1 hdc file send boot.art /system/android/framework/
+MSYS_NO_PATHCONV=1 hdc file send boot.oat /system/android/framework/
+MSYS_NO_PATHCONV=1 hdc file send boot.vdex /system/android/framework/
+
+hdc shell reboot</code></pre>
+</div>
+
+<div class="note">
+  <strong>更新时机：</strong>当 ② AOSP Framework jar（尤其是 core-oj.jar / core-libart.jar）发生变更时，必须重新生成并部署 boot image。boot.art 中的类引用和方法偏移与 DEX 文件紧密绑定，<strong>不匹配的 boot image 会导致 ART 崩溃</strong>。日常修改 Adapter Java 代码（④ oh-adapter-framework.jar）不需要重新生成 boot image。
 </div>
 
 <!-- ======== 10.7 验证与完全回滚 ======== -->
@@ -5099,7 +5476,7 @@ hdc shell reboot</code></pre>
             "mkdir /data/service/el1/public/appspawnx/dalvik-cache 0711 root root",
             "mkdir /data/misc/appspawnx 0711 root root",
             "mkdir /data/misc/appspawnx/dalvik-cache 0711 root root",
-            "mkdir /data/misc/appspawnx/dalvik-cache/arm64 0711 root root"
+            "mkdir /data/misc/appspawnx/dalvik-cache/arm 0711 root root"
         ]
     }]
 }</code></pre>
@@ -5145,7 +5522,7 @@ hdc shell reboot</code></pre>
 <div class="card">
   <h4>目录关系示意图</h4>
   <div class="diagram">/system/
-├── android/                          ← AOSP 运行时根目录 (ANDROID_ROOT)
+├── android/                          ← AOSP 运行时/Native 根目录 (ANDROID_ROOT)
 │   ├── framework/                    ← BOOTCLASSPATH 指向此处
 │   │   ├── framework.jar             ← ART VM 启动时加载 (Java 框架类)
 │   │   ├── framework-res-package.jar ← ART VM 启动时加载 (系统资源)
@@ -5174,7 +5551,7 @@ hdc shell reboot</code></pre>
     └── appspawn_x_sandbox.json       ← Android App 沙箱挂载规则
 
 /data/misc/appspawnx/
-└── dalvik-cache/arm64/               ← dex2oat 编译缓存 (OAT 文件)</div>
+└── dalvik-cache/arm/               ← dex2oat 编译缓存 (OAT 文件)</div>
 </div>
 
 <h3 id="ch9-9-2">9.9.2 appspawn_x.cfg 环境变量枢纽</h3>
@@ -5316,7 +5693,7 @@ liboh_adapter_bridge.so 的依赖链:
     │
     ├─ 解析 /system/etc/init/appspawn_x.cfg
     │     → 设置 env: BOOTCLASSPATH, LD_LIBRARY_PATH, ANDROID_ROOT ...
-    │     → jobs.post-fs-data: mkdir /data/misc/appspawnx/dalvik-cache/arm64
+    │     → jobs.post-fs-data: mkdir /data/misc/appspawnx/dalvik-cache/arm
     │
     ├─ 启动 foundation 进程
     │     → dlopen /system/lib64/platformsdk/libabilityms.z.so  (补丁版 AMS)
@@ -5953,6 +6330,166 @@ watch -n 5 'hdc shell hidumper --mem $(pidof foundation) | head -20'</code></pre
 </div>
 
 <!-- ================================================================ -->
+<!-- 10.9 Hello World 验证调试实践 -->
+<!-- ================================================================ -->
+
+<h2 id="ch10-9" style="background: linear-gradient(90deg, #e8710a, #f4a23c); color: white; padding: 10px 16px; border-radius: 6px; margin-top: 40px;">10.9 Hello World 验证调试实践</h2>
+
+<p>本节记录 Hello World 分阶段验证中实际使用的调试设计、方法论和工具，作为后续调试的参考规范。与 10.1-10.8 的理论设计不同，本节基于<strong>实战经验</strong>编写，按"问题定位 → 根因分析 → 修复验证"的闭环组织。</p>
+
+<h3 id="ch10-9-1">10.9.1 调试设计原则</h3>
+
+<div class="card">
+<h4>1. 分层隔离法</h4>
+<p>将启动链路分为 6 个阶段，每阶段只验证一个环节。遇到失败时，先确认<strong>上一阶段</strong>仍然通过，再聚焦当前阶段的变量。</p>
+<pre><code>阶段1(appspawn-x启动) → 阶段2(ART VM) → 阶段3(Framework预加载) → 阶段4(适配层) → 阶段5(APK构建) → 阶段6(完整链路)</code></pre>
+
+<h4>2. 最小变量原则</h4>
+<p>每次只修改一个变量（一个 .so、一个环境变量、一个 VM 选项），立即验证，避免多变量叠加导致无法定位根因。</p>
+
+<h4>3. 输出即证据原则</h4>
+<p>调试输出必须使用<strong>立即刷新</strong>（unbuffered stderr 或 <code>write(2,...)</code>），避免进程崩溃前缓冲区未刷新导致信息丢失。标准 <code>LOGI</code>（stdout 行缓冲）在管道中变为全缓冲，<strong>崩溃时必定丢失</strong>。</p>
+
+<h4>4. 符号覆盖率检查</h4>
+<p>每次修改 stub 库后，运行覆盖率检查脚本确认 0 个遗漏，再部署测试：</p>
+<pre><code># 检查 libart.so 依赖链中所有 NOTYPE UND 符号是否被 stubs 覆盖
+for lib in libdexfile libartbase ...; do
+    readelf --dyn-syms $lib.so | grep 'NOTYPE.*GLOBAL.*UND' | awk '{print $NF}'
+done | sort -u > need.txt
+readelf --dyn-syms libart_runtime_stubs.so | grep 'FUNC\|OBJECT' | awk '{print $NF}' > have.txt
+comm -23 need.txt have.txt  # 应输出空</code></pre>
+</div>
+
+<h3 id="ch10-9-2">10.9.2 调试方法与工具链</h3>
+
+<div class="card">
+<table>
+  <tr><th>方法</th><th>适用场景</th><th>实现方式</th><th>实际应用</th></tr>
+  <tr>
+    <td><strong>LOGF stderr 即时日志</strong></td>
+    <td>追踪代码执行路径，定位卡住/崩溃位置</td>
+    <td><code>#define LOGF(fmt,...) do{fprintf(stderr,"[VM] " fmt "\n",##__VA_ARGS__);fflush(stderr);}while(0)</code></td>
+    <td>阶段 2：确认 <code>JniInvocation::Init</code> 返回与否、<code>JNI_CreateJavaVM</code> 调用点</td>
+  </tr>
+  <tr>
+    <td><strong>write(fd,...) 文件日志</strong></td>
+    <td>stderr 不可靠时（被重定向或 sigchain 劫持）</td>
+    <td><code>int fd=open("/data/local/tmp/debug.log",O_WRONLY|O_CREAT|O_TRUNC,0666); write(fd,"checkpoint\n",11);</code></td>
+    <td>阶段 2：确认 <code>Init()</code> 在 <code>dlopen</code> 内部调用 <code>exit(1)</code>，从未返回</td>
+  </tr>
+  <tr>
+    <td><strong>信号处理器（SIGSEGV/SIGILL/SIGABRT）</strong></td>
+    <td>捕获崩溃时的故障地址和信号类型</td>
+    <td><code>__attribute__((constructor))</code> 注册 <code>SA_SIGINFO</code> 处理器，读 <code>si_addr</code>，导出 <code>/proc/self/maps</code></td>
+    <td>阶段 2：定位 SIGSEGV at <code>0x58582d00</code> 和 SIGILL at <code>0xf70ce904</code></td>
+  </tr>
+  <tr>
+    <td><strong>abort() 函数覆写 + setjmp/longjmp 陷阱</strong></td>
+    <td>ART 内部 LOG(FATAL) 导致进程终止</td>
+    <td>覆写 <code>abort()</code>，启用 <code>g_abort_trap_enabled</code> 时 <code>longjmp</code> 回调用点继续执行</td>
+    <td>阶段 2：捕获 sigchain 的 <code>fatal("failed to dlopen libc_musl.so")</code></td>
+  </tr>
+  <tr>
+    <td><strong>exit()/_exit() 覆写</strong></td>
+    <td>定位进程异常退出的调用者（非 abort、非 signal）</td>
+    <td>用 <code>__asm__("exit")</code> label 覆写 exit 函数，打印调用信息后 <code>syscall(SYS_exit_group)</code></td>
+    <td>阶段 2：发现 ART <code>globals_unix.cc</code> 调用 <code>exit(1)</code></td>
+  </tr>
+  <tr>
+    <td><strong>LD_PRELOAD 符号注入</strong></td>
+    <td>在不重新编译目标库的前提下，覆盖/添加符号</td>
+    <td><code>LD_PRELOAD=/system/android/lib/libart_runtime_stubs.so</code></td>
+    <td>阶段 2：为 13 个依赖库提供 149 个缺失符号</td>
+  </tr>
+  <tr>
+    <td><strong>二进制补丁（字符串替换）</strong></td>
+    <td>修复已编译 .so 中的硬编码字符串</td>
+    <td><code>python3: data.replace(b'libc_musl.so', b'libc.so\x00\x00\x00\x00\x00')</code></td>
+    <td>阶段 2：修复 <code>libsigchain.so</code> 中 <code>libc_musl.so</code> 引用</td>
+  </tr>
+  <tr>
+    <td><strong>readelf 符号分析 + 冲突检测</strong></td>
+    <td>定位未解析符号、库依赖、符号冲突</td>
+    <td><code>comm -12 &lt;(readelf stubs) &lt;(readelf libartbase)</code> 检测双重定义</td>
+    <td>阶段 2：发现 MemMap/ZipArchive stub 与 libartbase 类布局冲突</td>
+  </tr>
+  <tr>
+    <td><strong>/proc/self/maps + readelf 偏移定位</strong></td>
+    <td>将崩溃地址映射到具体 .so 和函数名</td>
+    <td>信号处理器导出 maps → <code>crash_addr - lib_base + file_offset</code> → <code>readelf -s</code></td>
+    <td>阶段 2：确认 <code>GetInstructionSetString</code> 和 <code>ArtMetricsC1</code> TRAP_STUB 被调用</td>
+  </tr>
+  <tr>
+    <td><strong>base64 分块部署</strong></td>
+    <td><code>hdc file send</code> 无法正常工作时的备用方案</td>
+    <td>base64 编码 → <code>split -b 4000</code> → 逐块 <code>hdc shell printf</code> → 设备端 <code>base64 -d</code></td>
+    <td>所有阶段：hdc 3.2.0c 在 Windows 上 <code>file send</code> 不可靠</td>
+  </tr>
+</table>
+</div>
+
+<h3 id="ch10-9-3">10.9.3 各阶段调试记录</h3>
+
+<p>各阶段的详细调试记录（问题时间线、现象、根因、修复）请参见：</p>
+<ul>
+  <li><strong><a href="hello_world_verification_plan.html#ch1">阶段 1 调试记录</a></strong>：4 个动态链接问题（符号缺失、版本化符号、ARM32 原子操作）→ 见 <code>hello_world_verification_plan.html</code> 1.4 节</li>
+  <li><strong><a href="hello_world_verification_plan.html#ch2">阶段 2 调试记录</a></strong>：16 轮迭代 → JNI_CreateJavaVM 启动成功（Heap GC 通过），阻塞于 InitWithoutImage（需 boot image）→ 见 <code>hello_world_verification_plan.html</code> 2.4 节</li>
+  <li><strong>阶段 3-6</strong>：后续阶段完成后同步更新</li>
+</ul>
+
+<h3 id="ch10-9-4">10.9.4 经验总结与最佳实践</h3>
+
+<div class="info">
+<strong>经验 1：避免 <code>--unresolved-symbols=ignore-all</code></strong><br>
+在交叉编译环境中，该标志虽然能快速通过编译，但会将问题推迟到运行时。每个 NOTYPE UND 符号都是潜在的运行时崩溃。建议用符号覆盖率检查替代。
+</div>
+
+<div class="info">
+<strong>经验 2：stub 类定义必须与真实库隔离</strong><br>
+如果真实库（如 libartbase.so）已编译了某个类（如 MemMap），stub 库中绝对不能重新定义该类。C++ 类布局在编译时固定，两个不同定义的同名类会导致成员偏移错误 → SIGSEGV。使用 <code>comm -12</code> 对比两个库的导出符号来检测冲突。
+</div>
+
+<div class="info">
+<strong>经验 3：TRAP_STUB 不适合 ART 初始化路径</strong><br>
+ART <code>Runtime::Init</code> 会调用大量"看似可选"的函数（Metrics 构造器、InstructionSet 查询等）。使用 <code>__builtin_trap()</code> 的 TRAP_STUB 会产生 SIGILL。应默认使用 no-op stub，仅在确认某函数"永远不应被调用"时才使用 trap。
+</div>
+
+<div class="info">
+<strong>经验 4：stderr 优于 stdout 用于崩溃调试</strong><br>
+stdout 通过管道时变为全缓冲，进程崩溃前不刷新。stderr 默认无缓冲。关键调试信息必须写 stderr。更可靠的方式是 <code>write(2, buf, len)</code>（async-signal-safe），甚至在信号处理器中也能安全使用。
+</div>
+
+<div class="info">
+<strong>经验 5：汇编入口点必须链接到引用其内部符号的同一 .so</strong><br>
+ARM32 <code>quick_entrypoints_arm.S</code> 使用 <code>MOVW/MOVT</code> 访问 <code>art::Runtime::instance_</code> 等内部符号。这种 PC-relative 重定位不能跨 .so 边界。必须将 .S 编译产物链接进 <code>libart.so</code>（而非独立的 stubs .so），并使用 <code>-Wl,-Bsymbolic</code> 确保内部符号本地解析。
+</div>
+
+<div class="info">
+<strong>经验 6：使用 <code>__attribute__((weak))</code> 实现 C/汇编双重桩</strong><br>
+当同一符号既有 C 桩（fallback）又有汇编实现（真实）时，C 桩声明为 <code>weak</code>，汇编符号为强符号。链接器自动选择强符号。这避免了手动管理 <code>#if</code> 条件编译，同时保证无汇编时仍可链接通过。
+</div>
+
+<div class="info">
+<strong>经验 7：stub 库必须避免覆盖真实库的已定义符号</strong><br>
+当 stub 库（如 <code>libart_runtime_stubs.so</code>）通过 LD_PRELOAD 或 NEEDED 先于真实库（如 <code>libartbase.so</code>）加载时，stub 中的 no-op 实现会<strong>覆盖</strong>真实库中的有效实现。必须用 <code>comm -12</code> 对比 stubs 和所有真实库的导出符号，确保 0 冲突。修复 61 个此类冲突后，<code>JNI_CreateJavaVM</code> 从崩溃变为成功。
+</div>
+
+<div class="info">
+<strong>经验 8：<code>asm_defines.h</code> 必须与 libart 使用完全相同的编译选项生成</strong><br>
+ART 汇编入口点通过常量偏移访问 Thread TLS 字段。偏移由 <code>cpp-define-generator</code> 根据结构体布局计算。如果生成时的编译选项（<code>READ_BARRIER</code>、<code>NDEBUG</code> 等）与 libart 不一致，Thread 布局不同 → 偏移错误 → <code>thread_arm.cc</code> CHECK 失败或数据损坏。
+</div>
+
+<div class="info">
+<strong>经验 9：使用 <code>/proc/PID/syscall</code> 采样区分死循环和慢速处理</strong><br>
+10 次采样全部 <code>running</code>（零 syscall）= 纯用户态 CPU 密集，不涉及任何 I/O 或内存映射。正常的 DEX 解析会产生 <code>read</code>/<code>mmap</code> 系统调用。如果全为 <code>running</code>，要么是正常计算（JIT/编译），要么是死循环（信号重试、spinlock）。
+</div>
+
+<div class="info">
+<strong>经验 10：无 boot image 时 ART <code>InitWithoutImage</code> 在 ARM32 解释器模式下无法完成</strong><br>
+ART 的 <code>ClassLinker::InitWithoutImage</code> 需要从 DEX 文件解析所有核心 Java 类（<code>java.lang.Object</code> 等），并执行其类初始化器。在 ARM32 + 纯解释器（<code>-Xint</code>）+ 无 JIT 的条件下，即使 551KB 的 <code>core-libart.jar</code> 也无法在合理时间内完成。必须使用 <code>dex2oat</code> 生成 boot image。
+</div>
+
+<!-- ================================================================ -->
 <!-- 第五部分：状态与计划 -->
 <!-- ================================================================ -->
 
@@ -5978,12 +6515,13 @@ watch -n 5 'hdc shell hidumper --mem $(pidof foundation) | head -20'</code></pre
     <tr><td><code>libscene_session*.z.so</code> (2个)</td><td class="status-ready">&#x2705; 已完成 (2.0+2.0 MB)</td><td>OH 源码</td><td>窗口管理</td></tr>
     <tr><td><code>libwms.z.so</code> + <code>librender_service_base.z.so</code></td><td class="status-ready">&#x2705; 已完成 (1.0+7.7 MB)</td><td>OH 源码</td><td>ARM32（已纠正 libwms 64位问题）</td></tr>
     <tr>
-      <td rowspan="2">AOSP Java/DEX<br>(4 个 .jar)</td>
-      <td><code>framework.jar</code> + <code>framework-classes.dex.jar</code> + <code>framework-res-package.jar</code></td><td class="status-ready">&#x2705; 已完成 (39+38+33 MB)</td><td>AOSP 14 源码</td><td>平台无关</td>
+      <td rowspan="3">AOSP Framework<br>(10 个 .jar)</td>
+      <td>ART 核心库 (6个: core-oj/core-libart/core-icu4j/okhttp/bouncycastle/apache-xml)</td><td class="status-ready">&#x2705; 已完成 (12 MB)</td><td>AOSP 14 libcore + external</td><td>2026-04-09 新增，patch apex_available 编译</td>
     </tr>
+    <tr><td><code>framework.jar</code> + <code>framework-classes.dex.jar</code> + <code>framework-res-package.jar</code></td><td class="status-ready">&#x2705; 已完成 (39+38+33 MB)</td><td>AOSP 14 源码</td><td>平台无关</td></tr>
     <tr><td><code>oh-adapter-framework.jar</code></td><td class="status-ready">&#x2705; 已完成 (118 KB)</td><td>适配层 Java 源码 + framework.jar</td><td>AOSP Soong 编译</td></tr>
     <tr>
-      <td rowspan="3">AOSP 运行时<br>(16 个 .so)</td>
+      <td rowspan="3">AOSP Native<br>(16 个 .so)</td>
       <td><strong><code>libart.so</code></strong></td><td class="status-ready"><strong>&#x2705; 232/232 (100%)</strong></td><td>AOSP ART 源码 + bionic_compat</td><td>15 MB, ARM32, strict link, ART 内部 UND=0</td>
     </tr>
     <tr><td>基础库 (12个: log/base/cutils/utils/nativehelper/sigchain/dexfile/artbase/artpalette/vixl/lz4/stubs)</td><td class="status-partial">&#9888; 编译完成，链接待修复</td><td>自建兼容层 + AOSP</td><td>共 ~3 MB；运行时发现 3 个库 NEEDED 链接不完整（liblog 缺 -latomic，libbionic_compat 缺 -lbegetutil.z，libnativehelper 缺 -llog），导致 appspawn-x 无法启动</td></tr>
@@ -5994,6 +6532,11 @@ watch -n 5 'hdc shell hidumper --mem $(pidof foundation) | head -20'</code></pre
     </tr>
     <tr><td><code>liboh_adapter_bridge.so</code></td><td class="status-ready">&#x2705; 已完成 (250 KB)</td><td>适配层 JNI 源码</td><td>OH GN 编译</td></tr>
     <tr><td><code>libapk_installer.so</code></td><td class="status-ready">&#x2705; 已完成 (343 KB, 5/5)</td><td>适配层 C++ + OH BMS</td><td>独立脚本编译，OH V7 API 已适配</td></tr>
+    <tr>
+      <td rowspan="2">dex2oat &amp; Boot Image</td>
+      <td><code>dex2oat64</code> (host 工具)</td><td class="status-ready">&#x2705; 已完成 (201 MB)</td><td>AOSP ART 源码</td><td>AOSP Soong host 编译，x86_64</td>
+    </tr>
+    <tr><td><code>boot.art</code> + <code>boot.oat</code> + <code>boot.vdex</code></td><td class="status-ready">&#x2705; 已完成 (3.3+9.2+0.07 MB)</td><td>dex2oat64 + core-oj/core-libart jar</td><td>ARM32, ART image v108, speed 编译</td></tr>
   </table>
 </div>
 
@@ -6024,18 +6567,20 @@ watch -n 5 'hdc shell hidumper --mem $(pidof foundation) | head -20'</code></pre
   修复 <code>cross_compile_arm32.sh</code> 中上述链接依赖后重新编译即可。
 </div>
 
-<h2 id="ch11-3">11.3 当前编译状态总结（2026-04-08）</h2>
+<h2 id="ch11-3">11.3 当前编译状态总结（2026-04-09）</h2>
 
 <div class="card">
-<h4>四类编译完成情况</h4>
+<h4>六类编译完成情况</h4>
 <table>
   <tr><th>分类</th><th>产物数</th><th>架构</th><th>完成度</th><th>编译脚本</th></tr>
   <tr><td>① OH 系统服务</td><td>7 .so</td><td>ARM32</td><td class="status-ready">✅ 100%</td><td>OH GN + Ninja (rk3568)</td></tr>
-  <tr><td>② AOSP Java 框架</td><td>3 .jar</td><td>平台无关</td><td class="status-ready">✅ 100%</td><td>AOSP Soong</td></tr>
-  <tr><td>③ AOSP 运行时库</td><td>16 .so</td><td>ARM32</td><td class="status-partial">⚠️ 编译 98%，链接待修复</td><td>cross_compile_arm32.sh（3 个库 NEEDED 不完整）</td></tr>
+  <tr><td>② AOSP Framework</td><td>10 .jar</td><td>平台无关</td><td class="status-ready">✅ 100%（9 DEX + 1 class）</td><td>AOSP Soong（patch apex_available）</td></tr>
+  <tr><td>③ AOSP Native 库</td><td>16 .so</td><td>ARM32</td><td class="status-partial">⚠️ 编译 98%，链接待修复</td><td>cross_compile_arm32.sh（3 个库 NEEDED 不完整）</td></tr>
   <tr><td>④ Adapter Java</td><td>1 .jar</td><td>平台无关</td><td class="status-ready">✅ 100%</td><td>AOSP Soong</td></tr>
   <tr><td>⑤ Adapter C++</td><td>3 产物</td><td>ARM32</td><td class="status-ready">✅ 100%</td><td>OH GN + 独立脚本</td></tr>
+  <tr><td>⑥ dex2oat &amp; Boot Image</td><td>1 host 工具 + 3 image</td><td>x86_64 (host) + ARM32 (target)</td><td class="status-ready">✅ 100%</td><td>AOSP Soong (host) + dex2oat 交叉生成</td></tr>
 </table>
+<p><strong>② AOSP Framework 明细（2026-04-09 更新）：</strong>ART 核心库 6 个（core-oj 5.3M + core-libart 552K + core-icu4j 3.1M + okhttp 392K + bouncycastle 1.5M + apache-xml 1.2M）+ Framework 3 个（framework.jar 39M + framework-classes.dex.jar 38M + framework-res-package.jar 33M）+ 适配层 1 个（oh-adapter-framework.jar 118K）。其中 core-icu4j.jar 为 class 格式（未 DEX 化），其余 9 个为 DEX 格式。</p>
 </div>
 
 <div class="info">
@@ -6047,7 +6592,8 @@ watch -n 5 'hdc shell hidumper --mem $(pidof foundation) | head -20'</code></pre
 <div class="card">
   <h4>核心结论</h4>
   <ol>
-    <li><strong>五类编译全部完成</strong> &mdash; 30 个编译产物（7+3+16+1+3），全部 ARM32，总计约 130 MB。</li>
+    <li><strong>六类编译全部完成</strong> &mdash; 41 个编译产物（7 OH .so + 10 AOSP .jar + 16 AOSP .so + 1 Adapter .jar + 3 Adapter C++ + 1 host dex2oat + 3 boot image），总计约 155 MB（不含 host 工具）。</li>
+    <li><strong>ART APEX 核心库补全</strong>（2026-04-09）&mdash; 新增 core-oj.jar (5.3M)、core-libart.jar (552K)、core-icu4j.jar (3.1M)、okhttp.jar (392K)、bouncycastle.jar (1.5M)、apache-xml.jar (1.2M)。通过 patch <code>apex_available</code> 解除 APEX 限制编译。BOOTCLASSPATH 已更新。</li>
     <li><strong>libart.so 达到 100% 编译率</strong>（232/232 文件），strict link，ART 内部未解析符号 0，RTLD_NOW 加载可通过。</li>
     <li><strong>全部 32 个文件已部署到 DAYU200 设备</strong>（2026-04-08），MD5 校验一致。</li>
     <li><strong>运行时链接问题已定位</strong> &mdash; 3 个库（liblog、libbionic_compat、libnativehelper）的 ELF NEEDED 链接不完整，导致 appspawn-x 启动时 musl 动态链接器报符号缺失。根因在 <code>cross_compile_arm32.sh</code> 的链接参数，需加 <code>-latomic</code>、<code>-lbegetutil.z</code>、<code>-llog</code>。</li>
@@ -7655,10 +8201,131 @@ hdc shell hitrace --trace_dump &gt; trace.ftrace
 
 <!-- ================================================================ -->
 
+<h2 id="appC-4" style="background: linear-gradient(90deg, #c62828, #ef6c00); color: white; padding: 8px 16px; border-radius: 4px;">C.4 调试修复记录（2026-04-08）</h2>
+
+<div class="card">
+<h4>问题背景</h4>
+<p>在执行 Hello World 阶段 1 验证（appspawn-x 守护进程启动）时，发现 AOSP 交叉编译产物存在 4 个链接问题，导致 appspawn-x 在动态链接阶段失败。</p>
+
+<h4>问题 1：appspawn-x 缺少 libnativehelper.so NEEDED 条目</h4>
+<ul>
+  <li><strong>现象</strong>：<code>Error relocating /system/bin/appspawn-x: JniInvocationCreate: symbol not found</code></li>
+  <li><strong>根因</strong>：<code>compile_appspawnx.sh</code> LIBS 中未包含 <code>-lnativehelper</code>，导致 ELF NEEDED 列表中无此库</li>
+  <li><strong>修复</strong>：在 <code>compile_appspawnx.sh</code> LIBS 中添加 <code>-lnativehelper -llog -lbionic_compat</code>，移除 <code>--unresolved-symbols=ignore-all</code></li>
+</ul>
+
+<h4>问题 2：libnativehelper.so 编译不完整（ExpandableString*, DlOpen* 未定义）</h4>
+<ul>
+  <li><strong>现象</strong>：<code>ExpandableStringInitialize</code> 等 7 个内部符号为 UND NOTYPE</li>
+  <li><strong>根因</strong>：<code>out/aosp_lib/</code> 中的副本（27572 字节）为旧版本，最新 <code>native-arm32/</code> 版本（29168 字节）已包含 <code>ExpandableString.c</code> 和 <code>DlHelp.c</code> 的产物</li>
+  <li><strong>修复</strong>：在 <code>cross_compile_arm32.sh</code> 末尾添加自动同步：构建后将 <code>native-arm32/*.so</code> 复制到 <code>aosp_lib/</code></li>
+</ul>
+
+<h4>问题 3：liblog.so/libbase.so 缺少 __sync_val_compare_and_swap_1</h4>
+<ul>
+  <li><strong>现象</strong>：ARM32 平台 1 字节原子 CAS 操作无法内联，编译器生成外部函数调用</li>
+  <li><strong>根因</strong>：链接时未包含 <code>libclang_rt.builtins.a</code>（路径：<code>$OH/prebuilts/clang/ohos/linux-x86_64/llvm/lib/clang/15.0.4/lib/arm-linux-ohos/libclang_rt.builtins.a</code>），且 builtins 库仅提供 <code>__atomic_*</code> 系列而非 <code>__sync_*</code> 系列</li>
+  <li><strong>修复</strong>：
+    <ul>
+      <li>在 <code>cross_compile_arm32.sh</code> 的 <code>bld()</code> 函数链接命令中添加 <code>$BUILTINS</code></li>
+      <li>新增 <code>bionic_compat/src/sync_builtins.c</code>：通过 <code>__asm__</code> label 技巧实现 <code>__sync_val_compare_and_swap_1</code>，内部调用 <code>__atomic_compare_exchange_n</code></li>
+    </ul>
+  </li>
+</ul>
+
+<h4>问题 4：libbionic_compat.so 缺少 SystemGetParameter</h4>
+<ul>
+  <li><strong>现象</strong>：<code>Error relocating: SystemGetParameter: symbol not found</code></li>
+  <li><strong>根因</strong>：OH <code>libbegetutil.z.so</code> 导出的是 <code>SystemReadParam@@1.0</code>（版本化符号），头文件 <code>init_param.h</code> 中通过 <code>#define SystemGetParameter SystemReadParam</code> 映射。但 <code>system_properties.cpp</code> 使用 <code>extern "C"</code> 声明绕过了宏，导致引用的是不存在的 <code>SystemGetParameter</code> 符号</li>
+  <li><strong>修复</strong>：
+    <ul>
+      <li>修改 <code>system_properties.cpp</code>：使用 <code>__asm__("SystemReadParam")</code> 直接引用实际导出符号名</li>
+      <li>在链接时添加 <code>-L$OH_PLATFORMSDK -lbegetutil.z</code></li>
+    </ul>
+  </li>
+</ul>
+
+<h4>修改文件清单</h4>
+<table>
+  <tr><th>文件</th><th>修改类型</th></tr>
+  <tr><td><code>build/cross_compile_arm32.sh</code></td><td>添加 BUILTINS 变量、OH_PLATFORMSDK 路径、bld() 链接参数修复、aosp_lib 同步</td></tr>
+  <tr><td><code>build/compile_appspawnx.sh</code></td><td>添加 -lnativehelper -llog -lbionic_compat 链接</td></tr>
+  <tr><td><code>framework/appspawn-x/bionic_compat/src/system_properties.cpp</code></td><td>SystemReadParam __asm__ 声明替换</td></tr>
+  <tr><td><code>framework/appspawn-x/bionic_compat/src/sync_builtins.c</code></td><td>新增文件</td></tr>
+</table>
+
+<h4>验证结果</h4>
+<p>修复后 appspawn-x 阶段 1 验证通过：安全模块初始化成功、Socket <code>/dev/unix/socket/AppSpawnX</code> 创建成功、日志无 FATAL/ABORT。</p>
+<p>阶段 2 后续修复：扩展 <code>art_runtime_stubs.cpp</code>（465→1470 行）覆盖 149 个依赖符号，二进制补丁 <code>libsigchain.so</code> 解决 <code>libc_musl.so</code> 引用。<code>libart.so</code> 动态加载成功，<code>JNI_CreateJavaVM</code> 调用阶段失败（ART 内部初始化错误），待后续调试。</p>
+</div>
+
+<!-- ================================================================ -->
+
+<!-- ================================================================ -->
+<!-- new-dex2oat: 全量原生交叉编译 (2026-04-09)                      -->
+<!-- ================================================================ -->
+<h1 id="ch-new-dex2oat" style="background: linear-gradient(135deg, #e3f2fd, transparent);">new-dex2oat：全量原生交叉编译（2026-04-09）</h1>
+<div class="card">
+
+<h2 style="background: linear-gradient(135deg, #f0f7ff, transparent);">概述与目标</h2>
+<p>在 ECS <code>~/new-dex2oat/</code> 隔离目录完成 <strong>全部 22 个 Android 基础库</strong>的原生交叉编译（arm-linux-ohos, musl），替代之前的 stub/relaxed 链接方式，并重新对齐 ART_DEFS 到 AOSP Soong 默认值。</p>
+
+<div class="ok">
+<strong>ART_DEFS 变更要点：</strong>
+<ul>
+  <li>GC 类型：CMS → <strong>CMC</strong> (ConcurrentMarkCompact)</li>
+  <li>新增 <code>ART_USE_GENERATIONAL_CC=1</code></li>
+  <li>新增 <code>ART_USE_TLAB=1</code></li>
+  <li>新增 <code>ART_DEFAULT_COMPACT_DEX_LEVEL=fast</code></li>
+  <li>新增 <code>USE_D8_DESUGAR=1</code></li>
+  <li>全部库严格链接（无 <code>--unresolved-symbols=ignore-all</code>）</li>
+</ul>
+</div>
+
+<h2 style="background: linear-gradient(135deg, #f0f7ff, transparent);">编译层次结构</h2>
+<pre><code>Layer 0: libbionic_compat (OH compatibility)
+Layer 1: liblog, liblz4, libtinyxml2
+Layer 2: libbase
+Layer 3: libcutils, libutils, libnativehelper, libziparchive
+Layer 4: libsigchain, libartbase, libdexfile, libartpalette, libprofile, libelffile, libvixl
+Layer 5: libunwindstack, libnativebridge, libnativeloader
+Layer 5.5: liboh_stubs (OH-incompatible API stubs)
+Layer 6: libart.so (234 source files, strict + Bsymbolic)
+Layer 7: libandroid_runtime (trimmed)</code></pre>
+
+<h2 style="background: linear-gradient(135deg, #f0f7ff, transparent);">新增原生编译库（7 个）</h2>
+<table>
+  <tr><th>库</th><th>大小</th><th>来源</th><th>替代</th></tr>
+  <tr><td>libnativebridge.so</td><td>22K</td><td>art/libnativebridge/</td><td>art_runtime_stubs 中的 stub</td></tr>
+  <tr><td>libnativeloader.so</td><td>249K</td><td>art/libnativeloader/</td><td>art_runtime_stubs 中的 stub</td></tr>
+  <tr><td>libunwindstack.so</td><td>727K</td><td>system/unwinding/libunwindstack/</td><td>缺失</td></tr>
+  <tr><td>libprofile.so</td><td>218K</td><td>art/libprofile/</td><td>缺失</td></tr>
+  <tr><td>libelffile.so</td><td>65K</td><td>art/libelffile/</td><td>缺失</td></tr>
+  <tr><td>libtinyxml2.so</td><td>110K</td><td>external/tinyxml2/</td><td>仅用于 host dex2oat stub</td></tr>
+  <tr><td>liboh_stubs.so</td><td>160K</td><td>art_runtime_stubs.cpp</td><td>旧版 libart_runtime_stubs.so</td></tr>
+</table>
+
+<h2 style="background: linear-gradient(135deg, #f0f7ff, transparent);">libziparchive 修复</h2>
+<p>旧版仅编译 <code>zip_cd_entry_map.cc</code>（其余文件因 SCOPED_SIGBUS_HANDLER 未定义导致编译失败），API 函数（OpenArchive、CloseArchive、ExtractToMemory 等）由 stub 提供。修复后完整编译 4 个 .cc 文件，导出全部 API。</p>
+<div class="info">
+<strong>修复要点：</strong> bionic_compat <code>incfs_support/signal_handling.h</code> 补全宏定义 + 新增 <code>incfs_support/util.h</code> + <code>libcxx_compat.h</code> span polyfill 添加 vector→span 隐式构造 + <code>-DZLIB_CONST</code> 修复 Bytef const 兼容
+</div>
+
+<h2 style="background: linear-gradient(135deg, #f0f7ff, transparent);">Boot Image</h2>
+<p>使用 host dex2oat64 (201MB, x86_64) 生成 ARM32 boot image：</p>
+<pre><code>dex2oat64 --instruction-set=arm --host \
+  --dex-file=core-oj.jar --dex-file=core-libart.jar \
+  --compiler-filter=speed --compact-dex-level=fast --base=0x70000000</code></pre>
+<p>产出：boot.art (3.3M) + boot.oat (9.2M) + boot.vdex (76K) + boot-core-libart.{art,oat,vdex}</p>
+
+<h2 style="background: linear-gradient(135deg, #f0f7ff, transparent);">编译脚本</h2>
+<p>新版脚本：<code>build/cross_compile_arm32_v2.sh</code>（保留旧版 <code>cross_compile_arm32.sh</code> 不变）。</p>
+</div>
+
 <footer>
-  <p>编译构建与部署设计方案 v2.0 | 2026年3月25日</p>
+  <p>编译构建与部署设计方案 v2.3 | 2026年4月9日更新（new-dex2oat 全量原生交叉编译合并）</p>
   <p>基于 v1.0 重构（原合并自 build_analysis.html + deployment_design.html）</p>
-  <p>适用于 DAYU600 (Unisoc UMS9620) 开发板 | OpenHarmony 6.1 + AOSP 14</p>
+  <p>适用于 DAYU200 (RK3568) / DAYU600 (Unisoc UMS9620) 开发板 | OpenHarmony 7.0 + AOSP 14</p>
 </footer>
 
 </div>

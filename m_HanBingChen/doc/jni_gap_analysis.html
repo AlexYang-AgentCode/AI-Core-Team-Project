@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hello World UI 渲染 JNI 缺口分析报告</title>
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-dark: #0d47a1;
+    --accent: #e8710a;
+    --bg: #fafafa;
+    --card-bg: #fff;
+    --text: #333;
+    --text-light: #666;
+    --border: #e0e0e0;
+    --code-bg: #f5f5f5;
+    --bridged: #2e7d32;
+    --stub: #ef6c00;
+    --partial: #1565c0;
+    --high: #c62828;
+    --medium: #ef6c00;
+    --low: #2e7d32;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', 'Microsoft YaHei', Tahoma, sans-serif; background: var(--bg); color: var(--text); line-height: 1.8; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 20px 30px; }
+  h1 { color: var(--primary-dark); font-size: 1.9em; border-bottom: 3px solid var(--primary); padding-bottom: 12px; margin: 30px 0 20px; background: linear-gradient(90deg, #e3f2fd, transparent); padding: 12px 16px; }
+  h2 { color: var(--primary); font-size: 1.4em; margin: 28px 0 14px; border-left: 4px solid var(--primary); padding-left: 12px; background: linear-gradient(90deg, #e8f0fe, transparent); padding: 8px 12px; }
+  h3 { color: var(--text); font-size: 1.1em; margin: 18px 0 10px; }
+  h4 { color: #5c6bc0; margin: 14px 0 8px; }
+  p { margin: 8px 0; }
+  ul, ol { margin: 8px 0 8px 24px; }
+  li { margin: 4px 0; }
+  .header { background: linear-gradient(135deg, #b71c1c, #e65100); color: white; padding: 40px 30px; margin: -20px -30px 30px; }
+  .header h1 { color: white; border-bottom-color: rgba(255,255,255,0.3); background: none; }
+  .header p { color: rgba(255,255,255,0.9); font-size: 1.05em; }
+  .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; margin: 16px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.92em; }
+  th { background: var(--primary); color: white; padding: 10px 12px; text-align: left; }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:hover td { background: #f0f7ff; }
+  code { background: var(--code-bg); padding: 2px 6px; border-radius: 3px; font-family: 'Cascadia Code', Consolas, monospace; font-size: 0.9em; }
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px; padding: 16px; overflow-x: auto; font-size: 0.88em; line-height: 1.5; margin: 12px 0; }
+  pre code { background: none; padding: 0; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.8em; font-weight: 600; color: white; margin-right: 4px; }
+  .tag-pass { background: var(--bridged); }
+  .tag-fail { background: var(--high); }
+  .tag-skip { background: #757575; }
+  .tag-need { background: var(--medium); }
+  .tag-noneed { background: #9e9e9e; }
+  .tag-stub { background: var(--stub); }
+  .tag-critical { background: var(--high); }
+  .tag-optional { background: #78909c; }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin: 16px 0; }
+  .stat-box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px; text-align: center; }
+  .stat-box .number { font-size: 2em; font-weight: 700; color: var(--primary); }
+  .stat-box .label { font-size: 0.9em; color: var(--text-light); }
+  .diagram { background: #263238; color: #e0e0e0; border-radius: 8px; padding: 20px; margin: 16px 0; font-family: 'Cascadia Code', Consolas, monospace; font-size: 0.82em; line-height: 1.6; white-space: pre; overflow-x: auto; }
+  .diagram .comment { color: #78909c; }
+  .diagram .ok { color: #81c784; }
+  .diagram .fail { color: #ef5350; }
+  .diagram .warn { color: #ffb74d; }
+  .diagram .highlight { color: #64b5f6; }
+  .toc { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; margin: 20px 0; }
+  .toc ul { list-style: none; padding-left: 0; }
+  .toc li { padding: 3px 0; }
+  .toc a { color: var(--primary); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .toc .sub { padding-left: 24px; }
+  .note { background: #fff3e0; border-left: 4px solid var(--accent); padding: 12px 16px; margin: 12px 0; border-radius: 0 4px 4px 0; }
+  .warn { background: #fce4ec; border-left: 4px solid var(--high); padding: 12px 16px; margin: 12px 0; border-radius: 0 4px 4px 0; }
+  .info { background: #e3f2fd; border-left: 4px solid #1e88e5; padding: 12px 16px; margin: 16px 0; border-radius: 0 4px 4px 0; }
+  .ok { background: #e8f5e9; border-left: 4px solid var(--bridged); padding: 12px 16px; margin: 12px 0; border-radius: 0 4px 4px 0; }
+  .strategy { border: 2px solid var(--primary); border-radius: 8px; padding: 20px; margin: 20px 0; }
+  .strategy.recommended { border-color: var(--bridged); background: #f1f8e9; }
+  .strategy h3 { margin-top: 0; }
+  footer { margin-top: 40px; padding: 20px 0; border-top: 1px solid var(--border); color: var(--text-light); font-size: 0.85em; text-align: center; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+  <h1>Hello World UI 渲染 JNI 缺口分析报告</h1>
+  <p>Android-OpenHarmony Adapter Project &mdash; libandroid_runtime.so 编译缺口 &amp; 图形渲染栈深度分析</p>
+  <p>2026-04-09</p>
+</div>
+
+<!-- 目录 -->
+<div class="toc">
+  <strong>目录</strong>
+  <ul>
+    <li><a href="#ch1">1. 问题概述</a></li>
+    <li><a href="#ch2">2. libandroid_runtime.so 当前状态</a></li>
+    <li class="sub"><a href="#ch2-1">2.1 已编译成功的文件（13/30）</a></li>
+    <li class="sub"><a href="#ch2-2">2.2 编译失败的文件（17/30）及精确错误</a></li>
+    <li><a href="#ch3">3. Hello World 渲染调用链分析</a></li>
+    <li class="sub"><a href="#ch3-1">3.1 应用 UI 结构</a></li>
+    <li class="sub"><a href="#ch3-2">3.2 完整渲染调用链</a></li>
+    <li class="sub"><a href="#ch3-3">3.3 深层依赖：Skia / libhwui 问题</a></li>
+    <li><a href="#ch4">4. 17 个失败文件分类与 Hello World 相关性</a></li>
+    <li><a href="#ch5">5. 缺失头文件解决方案</a></li>
+    <li><a href="#ch6">6. 四种可行策略对比</a></li>
+    <li class="sub"><a href="#ch6-1">策略 1：编译完整 Android 图形栈</a></li>
+    <li class="sub"><a href="#ch6-2">策略 2：拦截 View 层重定向到 OH ArkUI</a></li>
+    <li class="sub"><a href="#ch6-3">策略 3：最小 Software Canvas + OH Surface Buffer</a></li>
+    <li class="sub"><a href="#ch6-4">策略 4（推荐）：分阶段推进</a></li>
+    <li><a href="#ch7">7. 各策略对 17 个文件的需求矩阵</a></li>
+    <li><a href="#ch8">8. 推荐执行路径与时间线</a></li>
+    <li><a href="#ch9">9. 结论</a></li>
+  </ul>
+</div>
+
+<!-- ================================================================ -->
+<h1 id="ch1">1. 问题概述</h1>
+<!-- ================================================================ -->
+
+<p>在 Android-OH Adapter 项目的 Hello World 验证中，Phase 2（ART VM 创建）阶段因缺少 boot image 导致 <code>JNI_CreateJavaVM</code> CPU 100% 卡死。该问题已通过编译 boot image + 配置 <code>ANDROID_BOOT_IMAGE</code> 环境变量解决（待设备验证）。</p>
+
+<p>本报告聚焦于<strong>后续阶段</strong>的关键障碍：Hello World 应用的 <strong>UI 渲染</strong>需要 AOSP 框架层 JNI（<code>libandroid_runtime.so</code>），而当前该库仅编译了 43%（13/30 个源文件）。更深层的问题是，即使补全这 17 个失败文件，完整的 Android 渲染管线还依赖 <strong>Skia / libhwui</strong> 图形引擎——这是一个远超 17 个文件范围的巨型编译目标。</p>
+
+<div class="stat-grid">
+  <div class="stat-box">
+    <div class="number">13/30</div>
+    <div class="label">libandroid_runtime 已编译</div>
+  </div>
+  <div class="stat-box">
+    <div class="number">17</div>
+    <div class="label">编译失败文件</div>
+  </div>
+  <div class="stat-box">
+    <div class="number">8</div>
+    <div class="label">种缺失头文件</div>
+  </div>
+  <div class="stat-box">
+    <div class="number">215 KB</div>
+    <div class="label">当前 .so 大小 (trimmed)</div>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<h1 id="ch2">2. libandroid_runtime.so 当前状态</h1>
+<!-- ================================================================ -->
+
+<h2 id="ch2-1">2.1 已编译成功的文件（13/30）</h2>
+
+<p>以下文件已成功编译并链接进 <code>libandroid_runtime.so</code>（215KB），提供 ART VM 启动和基础框架所需的 JNI：</p>
+
+<div class="card">
+<table>
+  <tr><th>#</th><th>源文件</th><th>提供的 JNI 功能</th></tr>
+  <tr><td>1</td><td><code>AndroidRuntime.cpp</code></td><td>ART 运行时启动入口、startReg JNI 注册框架</td></tr>
+  <tr><td>2</td><td><code>core_jni_helpers.cpp</code></td><td>RegisterMethodsOrDie 等 JNI 工具函数</td></tr>
+  <tr><td>3</td><td><code>android_os_SystemProperties.cpp</code></td><td>SystemProperties.get/set — 系统属性</td></tr>
+  <tr><td>4</td><td><code>android_os_SystemClock.cpp</code></td><td>SystemClock.uptimeMillis/elapsedRealtime</td></tr>
+  <tr><td>5</td><td><code>android_os_MessageQueue.cpp</code></td><td>MessageQueue.nativeInit/nativePollOnce — Looper 消息循环</td></tr>
+  <tr><td>6</td><td><code>android_os_Parcel.cpp</code></td><td>Parcel 序列化/反序列化 — IPC 数据传输</td></tr>
+  <tr><td>7</td><td><code>android_util_Log.cpp</code></td><td>Log.i/d/w/e — Android 日志系统</td></tr>
+  <tr><td>8</td><td><code>android_util_EventLog.cpp</code></td><td>EventLog 事件日志</td></tr>
+  <tr><td>9</td><td><code>android_util_CharsetUtils.cpp</code></td><td>字符集编码转换</td></tr>
+  <tr><td>10</td><td><code>android_app_ActivityThread.cpp</code></td><td>ActivityThread JNI — 应用进程主线程</td></tr>
+  <tr><td>11</td><td><code>android_app_Activity.cpp</code></td><td>Activity JNI — 界面生命周期</td></tr>
+  <tr><td>12</td><td><code>android_animation_PropertyValuesHolder.cpp</code></td><td>属性动画插值计算</td></tr>
+  <tr><td>13</td><td><code>android_net_LocalSocketImpl.cpp</code></td><td>Unix domain socket 本地通信</td></tr>
+</table>
+</div>
+
+<div class="ok">
+<strong>已编译部分覆盖</strong>：ART 启动、应用生命周期、消息循环、日志、Parcel 序列化。足够支撑 Phase 2-3（VM 创建 + 类预加载）和 Phase 5a（生命周期验证）。
+</div>
+
+<h2 id="ch2-2">2.2 编译失败的文件（17/30）及精确错误</h2>
+
+<p>所有 17 个文件的编译失败原因均为<strong>缺失头文件</strong>（fatal error: file not found），不存在代码逻辑错误。错误日志来源：<code>~/new-dex2oat/log/android_runtime_compile.err</code>。</p>
+
+<div class="card">
+<table>
+  <tr><th>#</th><th>源文件</th><th>缺失头文件</th><th>错误类型</th></tr>
+  <tr><td>1</td><td><code>android_os_Debug.cpp</code></td><td><code>debuggerd/client.h</code></td><td>debuggerd 崩溃转储客户端库头文件</td></tr>
+  <tr><td>2</td><td><code>android_os_Trace.cpp</code></td><td>OH libc++ <code>&lt;atomic&gt;</code> vs clang <code>&lt;stdatomic.h&gt;</code></td><td>C++ 标准库版本冲突（需 C++23）</td></tr>
+  <tr><td>3</td><td><code>android_util_Binder.cpp</code></td><td><code>binderthreadstate/CallerUtils.h</code></td><td>Binder 线程状态跟踪库</td></tr>
+  <tr><td>4</td><td><code>android_util_AssetManager.cpp</code></td><td><code>util/map_ptr.h</code> (via androidfw/Asset.h)</td><td>Android 资源框架内部头文件</td></tr>
+  <tr><td>5</td><td><code>android_content_res_ApkAssets.cpp</code></td><td><code>util/map_ptr.h</code> (via androidfw/Asset.h)</td><td>同上</td></tr>
+  <tr><td>6</td><td><code>android_content_res_Configuration.cpp</code></td><td><code>util/map_ptr.h</code> (via androidfw/Asset.h)</td><td>同上</td></tr>
+  <tr><td>7</td><td><code>android_text_AndroidCharacter.cpp</code></td><td><code>unicode/uchar.h</code></td><td>ICU Unicode 库</td></tr>
+  <tr><td>8</td><td><code>android_database_CursorWindow.cpp</code></td><td><code>sqlite3.h</code></td><td>SQLite 数据库</td></tr>
+  <tr><td>9</td><td><code>android_database_SQLiteCommon.cpp</code></td><td><code>sqlite3.h</code></td><td>同上</td></tr>
+  <tr><td>10</td><td><code>android_database_SQLiteConnection.cpp</code></td><td><code>sqlite3.h</code></td><td>同上</td></tr>
+  <tr><td>11</td><td><code>android_database_SQLiteGlobal.cpp</code></td><td><code>sqlite3.h</code></td><td>同上</td></tr>
+  <tr><td>12</td><td><code>android_view_Surface.cpp</code></td><td><code>nativebase/nativebase.h</code> (via GraphicBuffer)</td><td>HAL 原生窗口缓冲区基类</td></tr>
+  <tr><td>13</td><td><code>android_view_SurfaceControl.cpp</code></td><td><code>aidl/.../PixelFormat.h</code></td><td>AIDL 生成的图形格式枚举</td></tr>
+  <tr><td>14</td><td><code>android_view_InputChannel.cpp</code></td><td><code>android/os/IInputConstants.h</code></td><td>AIDL 生成的输入常量</td></tr>
+  <tr><td>15</td><td><code>android_view_KeyEvent.cpp</code></td><td><code>android/os/IInputConstants.h</code></td><td>同上</td></tr>
+  <tr><td>16</td><td><code>android_view_MotionEvent.cpp</code></td><td><code>android/os/IInputConstants.h</code></td><td>同上</td></tr>
+  <tr><td>17</td><td><code>android_util_Process.cpp</code></td><td><code>meminfo/procmeminfo.h</code></td><td>进程内存信息库</td></tr>
+</table>
+</div>
+
+<!-- ================================================================ -->
+<h1 id="ch3">3. Hello World 渲染调用链分析</h1>
+<!-- ================================================================ -->
+
+<h2 id="ch3-1">3.1 应用 UI 结构</h2>
+
+<p>Hello World 应用 (<code>app/java/com/example/helloworld/MainActivity.java</code>) 使用纯代码构建 UI（无 XML 布局文件膨胀）：</p>
+
+<div class="card">
+<pre><code>// MainActivity.onCreate()
+LinearLayout layout = new LinearLayout(this);       // 垂直线性布局
+  ├─ TextView  title        "Android-OH Adapter Demo"  (24sp)
+  ├─ TextView  mHelloText   "Hello World!"             (36sp, 可变色)
+  ├─ Button    btnChangeColor   "Change Color"          → onClick → 改变文字颜色
+  ├─ TextView  mStatusText     适配层状态信息            (14sp)
+  ├─ Button    btnStartActivity → startActivity(SecondActivity)
+  ├─ Button    btnBindService   → nativeConnectAbility()
+  └─ Button    btnShowFlow      → 显示调用链流程文字
+setContentView(layout);</code></pre>
+</div>
+
+<p><strong>UI 依赖分析</strong>：仅使用 <code>LinearLayout</code>、<code>TextView</code>、<code>Button</code> 三种基础 View 组件，无自定义绘制、无图片资源、无 XML 布局膨胀。文字渲染是唯一的图形需求。</p>
+
+<h2 id="ch3-2">3.2 完整渲染调用链</h2>
+
+<p>从 <code>setContentView()</code> 到屏幕像素输出，调用链经过 <strong>5 个层级</strong>：</p>
+
+<div class="diagram"><span class="highlight">Activity.setContentView(layout)</span>
+  │
+  ├── PhoneWindow.setContentView() → DecorView 包裹
+  ├── WindowManagerGlobal.addView()
+  │     └── <span class="ok">WindowManagerAdapter 拦截 → OH 窗口创建 ✓ (adapter JNI)</span>
+  │
+  ├── ViewRootImpl.setView()
+  │     ├── <span class="ok">WindowSessionAdapter.addToDisplay() → OH ISession ✓ (adapter JNI)</span>
+  │     └── InputChannel 创建 → <span class="fail">需要 android_view_InputChannel JNI ✗</span>
+  │
+  ├── ViewRootImpl.performTraversals()                          <span class="comment">← 主渲染循环</span>
+  │     ├── View.measure() / View.layout()                      <span class="ok">← 纯 Java 计算 ✓</span>
+  │     └── ViewRootImpl.performDraw()
+  │           │
+  │           ├── <span class="warn">[路径 A] 硬件渲染（默认）</span>
+  │           │     └── ThreadedRenderer.draw()
+  │           │           └── <span class="fail">libhwui.so → Skia → OpenGL/Vulkan ✗ (完全不可用)</span>
+  │           │
+  │           └── <span class="warn">[路径 B] 软件渲染</span>
+  │                 ├── Surface.lockCanvas()                    <span class="fail">← 需要 android_view_Surface JNI ✗</span>
+  │                 ├── View.draw(canvas)
+  │                 │     ├── Canvas.drawColor()                <span class="fail">← 需要 Skia (libhwui.so) ✗</span>
+  │                 │     ├── Canvas.drawText()                 <span class="fail">← 需要 Skia + FreeType ✗</span>
+  │                 │     └── Canvas.drawRect()                 <span class="fail">← 需要 Skia ✗</span>
+  │                 └── Surface.unlockCanvasAndPost()           <span class="fail">← 需要 android_view_Surface JNI ✗</span>
+  │
+  └── 像素提交到显示
+        └── <span class="ok">OH RenderService 合成 ✓ (OH 原生能力)</span></div>
+
+<div class="warn">
+<strong>核心发现</strong>：不论硬件还是软件渲染路径，都需要 <strong>Skia 渲染引擎</strong>（包含在 <code>libhwui.so</code> 中）。这不在 17 个失败文件的范围内，是一个独立的巨型编译目标。
+</div>
+
+<h2 id="ch3-3">3.3 深层依赖：Skia / libhwui 问题</h2>
+
+<p>Android 的 <code>Canvas</code> API 底层由 Skia 图形库实现。<code>libhwui.so</code> 包含 Skia、Canvas JNI、RenderNode、DisplayList 等组件。其依赖链如下：</p>
+
+<div class="card">
+<pre><code>libhwui.so (~2MB)
+  ├── Skia (libskia.so ~5MB)
+  │     ├── FreeType → 字体渲染
+  │     ├── HarfBuzz → 文本整形
+  │     ├── ICU → Unicode 处理
+  │     ├── libpng / libjpeg → 图片解码
+  │     └── zlib → 压缩
+  ├── libui.so → GraphicBuffer, Fence, 像素格式
+  ├── libgui.so → Surface, IGraphicBufferProducer
+  ├── libbinder.so → IPC 传输缓冲区
+  └── EGL / OpenGL ES (硬件渲染路径)</code></pre>
+</div>
+
+<p>完整编译 libhwui + Skia 涉及<strong>数十万行代码、30+ 个依赖库</strong>，且 Skia 的 GPU 后端需要 OH 的 GPU 驱动接口（与 Android 的 EGL/Vulkan 实现不同）。这不是一个短期可完成的任务。</p>
+
+<!-- ================================================================ -->
+<h1 id="ch4">4. 17 个失败文件分类与 Hello World 相关性</h1>
+<!-- ================================================================ -->
+
+<div class="card">
+<table>
+  <tr>
+    <th>分类</th>
+    <th>缺失头文件</th>
+    <th>失败文件</th>
+    <th>Hello World 需要？</th>
+  </tr>
+  <tr>
+    <td rowspan="3"><strong>A: 图形/Surface</strong></td>
+    <td><code>nativebase/nativebase.h</code></td>
+    <td>android_view_Surface.cpp</td>
+    <td><span class="tag tag-need">渲染必需</span></td>
+  </tr>
+  <tr>
+    <td><code>aidl/.../PixelFormat.h</code></td>
+    <td>android_view_SurfaceControl.cpp</td>
+    <td><span class="tag tag-need">渲染必需</span></td>
+  </tr>
+  <tr>
+    <td colspan="3" style="font-size:0.85em;color:#666">Surface.lockCanvas() / unlockCanvasAndPost() 是软件渲染路径的必经之路</td>
+  </tr>
+  <tr>
+    <td rowspan="2"><strong>B: 输入系统</strong></td>
+    <td><code>android/os/IInputConstants.h</code></td>
+    <td>android_view_InputChannel.cpp<br>android_view_KeyEvent.cpp<br>android_view_MotionEvent.cpp</td>
+    <td><span class="tag tag-need">交互必需</span></td>
+  </tr>
+  <tr>
+    <td colspan="3" style="font-size:0.85em;color:#666">Button 点击需要 InputChannel 传递触摸事件到 ViewRootImpl</td>
+  </tr>
+  <tr>
+    <td><strong>C: Binder</strong></td>
+    <td><code>binderthreadstate/CallerUtils.h</code></td>
+    <td>android_util_Binder.cpp</td>
+    <td><span class="tag tag-stub">可桩替代</span></td>
+  </tr>
+  <tr>
+    <td rowspan="2"><strong>D: 资源框架</strong></td>
+    <td><code>util/map_ptr.h</code></td>
+    <td>android_util_AssetManager.cpp<br>android_content_res_ApkAssets.cpp<br>android_content_res_Configuration.cpp</td>
+    <td><span class="tag tag-noneed">代码 UI 不需要</span></td>
+  </tr>
+  <tr>
+    <td colspan="3" style="font-size:0.85em;color:#666">Hello World 使用纯代码构建 UI，不加载 XML 布局/资源文件</td>
+  </tr>
+  <tr>
+    <td><strong>E: SQLite</strong></td>
+    <td><code>sqlite3.h</code></td>
+    <td>android_database_*.cpp (4个)</td>
+    <td><span class="tag tag-noneed">不需要</span></td>
+  </tr>
+  <tr>
+    <td><strong>F: Unicode</strong></td>
+    <td><code>unicode/uchar.h</code></td>
+    <td>android_text_AndroidCharacter.cpp</td>
+    <td><span class="tag tag-noneed">基础文本不需要</span></td>
+  </tr>
+  <tr>
+    <td><strong>G: 调试</strong></td>
+    <td><code>debuggerd/client.h</code></td>
+    <td>android_os_Debug.cpp</td>
+    <td><span class="tag tag-noneed">不需要</span></td>
+  </tr>
+  <tr>
+    <td><strong>H: Trace</strong></td>
+    <td>OH <code>&lt;atomic&gt;</code> 冲突</td>
+    <td>android_os_Trace.cpp</td>
+    <td><span class="tag tag-noneed">不需要</span></td>
+  </tr>
+  <tr>
+    <td><strong>I: 进程信息</strong></td>
+    <td><code>meminfo/procmeminfo.h</code></td>
+    <td>android_util_Process.cpp</td>
+    <td><span class="tag tag-noneed">不需要</span></td>
+  </tr>
+</table>
+</div>
+
+<div class="info">
+<strong>总结</strong>：17 个失败文件中，Hello World 渲染仅需要 <strong>A 类（Surface，2个）</strong> 和 <strong>B 类（Input，3个）</strong> 共 5 个文件。但 Surface JNI 背后还需要 <strong>Skia/libhwui</strong>，这是更大的问题。
+</div>
+
+<!-- ================================================================ -->
+<h1 id="ch5">5. 缺失头文件解决方案</h1>
+<!-- ================================================================ -->
+
+<p>所有 17 个编译失败均为<strong>头文件缺失</strong>，无代码逻辑错误。以下是每种缺失头文件的具体解决方法：</p>
+
+<div class="card">
+<table>
+  <tr><th>缺失头文件</th><th>解决方法</th><th>难度</th><th>说明</th></tr>
+  <tr>
+    <td><code>android/os/IInputConstants.h</code></td>
+    <td>从 AOSP <code>out/soong/.intermediates/</code> 拷贝 AIDL 生成的头文件</td>
+    <td><span class="tag tag-pass">低</span></td>
+    <td>AIDL 编译产物，约 50 行，仅包含 enum 常量定义</td>
+  </tr>
+  <tr>
+    <td><code>aidl/.../PixelFormat.h</code></td>
+    <td>从 AOSP <code>out/soong/.intermediates/</code> 拷贝 AIDL 生成的头文件</td>
+    <td><span class="tag tag-pass">低</span></td>
+    <td>同上，枚举类型定义</td>
+  </tr>
+  <tr>
+    <td><code>binderthreadstate/CallerUtils.h</code></td>
+    <td>创建桩头文件：声明 <code>CallerUtils</code> 类，<code>clearCallingIdentity()</code> / <code>restoreCallingIdentity()</code> 空实现</td>
+    <td><span class="tag tag-pass">低</span></td>
+    <td>仅声明接口，实现可为空（适配层不走真实 Binder IPC）</td>
+  </tr>
+  <tr>
+    <td><code>util/map_ptr.h</code></td>
+    <td>从 AOSP <code>frameworks/base/libs/androidfw/</code> 中拷贝</td>
+    <td><span class="tag tag-pass">低</span></td>
+    <td>androidfw 内部工具类，纯头文件</td>
+  </tr>
+  <tr>
+    <td><code>nativebase/nativebase.h</code></td>
+    <td>创建桩头文件：声明 <code>ANativeWindowBuffer</code> 结构体和 <code>android_native_base_t</code> 基类</td>
+    <td><span class="tag tag-stub">中</span></td>
+    <td>需要对齐 <code>GraphicBuffer</code> 继承的结构体布局，字段偏移必须正确</td>
+  </tr>
+  <tr>
+    <td><code>debuggerd/client.h</code></td>
+    <td>创建桩头文件：声明 <code>debuggerd_trigger_dump()</code> 空函数</td>
+    <td><span class="tag tag-pass">低</span></td>
+    <td>崩溃转储，Hello World 不需要</td>
+  </tr>
+  <tr>
+    <td><code>meminfo/procmeminfo.h</code></td>
+    <td>创建桩头文件：声明 <code>ProcMemInfo</code> 类空实现</td>
+    <td><span class="tag tag-pass">低</span></td>
+    <td>进程内存统计，Hello World 不需要</td>
+  </tr>
+  <tr>
+    <td><code>sqlite3.h</code></td>
+    <td>从 AOSP <code>external/sqlite/dist/sqlite3.h</code> 拷贝</td>
+    <td><span class="tag tag-pass">低</span></td>
+    <td>公开标准头文件，Hello World 不需要</td>
+  </tr>
+  <tr>
+    <td><code>unicode/uchar.h</code></td>
+    <td>添加 OH ICU 头文件路径 <code>-I$OH/third_party/icu/.../unicode/</code></td>
+    <td><span class="tag tag-pass">低</span></td>
+    <td>OH 系统已有 ICU，Hello World 不需要</td>
+  </tr>
+  <tr>
+    <td>OH <code>&lt;atomic&gt;</code> 冲突</td>
+    <td>添加 <code>-D_LIBCPP_HAS_NO_C11_STDATOMIC</code> 或在 <code>libcxx_compat.h</code> 中 <code>#undef kill_dependency</code> 等宏</td>
+    <td><span class="tag tag-stub">中</span></td>
+    <td>OH clang 15 的 libc++ 与 C11 stdatomic.h 宏冲突，Hello World 不需要</td>
+  </tr>
+</table>
+</div>
+
+<!-- ================================================================ -->
+<h1 id="ch6">6. 四种可行策略对比</h1>
+<!-- ================================================================ -->
+
+<h2 id="ch6-1">策略 1：编译完整 Android 图形栈</h2>
+
+<div class="strategy">
+<h3>编译 libhwui + Skia + libui + libgui 完整图形管线</h3>
+
+<p><strong>方案</strong>：交叉编译 Skia 图形引擎（含 FreeType、HarfBuzz、ICU）和 Android UI 库（libui、libgui），构建完整的 Canvas/Surface/SurfaceFlinger 客户端栈。</p>
+
+<div class="card">
+<table>
+  <tr><th>需要编译的库</th><th>估算大小</th><th>主要依赖</th></tr>
+  <tr><td>libhwui.so</td><td>~2 MB</td><td>Skia, RenderThread, Canvas JNI</td></tr>
+  <tr><td>libskia.so</td><td>~5 MB</td><td>FreeType, HarfBuzz, ICU, libpng, libjpeg</td></tr>
+  <tr><td>libui.so</td><td>~500 KB</td><td>GraphicBuffer, Fence, PixelFormat</td></tr>
+  <tr><td>libgui.so</td><td>~800 KB</td><td>Surface, IGraphicBufferProducer, BufferQueue</td></tr>
+  <tr><td>libbinder.so</td><td>~1 MB</td><td>Binder IPC（需桩或重定向到 OH IPC）</td></tr>
+  <tr><td>其他</td><td>~2 MB</td><td>libsync, libEGL, libGLES (GPU 后端)</td></tr>
+</table>
+</div>
+
+<ul>
+  <li><strong>优点</strong>：完全兼容标准 Android View 渲染，所有 View 类型均可工作，后续应用开发无限制</li>
+  <li><strong>缺点</strong>：工作量巨大（估计 2-4 周）；Skia GPU 后端需适配 OH 的图形驱动接口；libbinder 需处理 OH 无 Binder 驱动的问题</li>
+  <li><strong>风险</strong>：Skia 的 GPU 后端 (OpenGL ES / Vulkan) 与 OH 的 EGL 实现可能不兼容，软件渲染路径可行但性能差</li>
+</ul>
+</div>
+
+<h2 id="ch6-2">策略 2：拦截 View 层重定向到 OH ArkUI</h2>
+
+<div class="strategy">
+<h3>将 Android View 映射为 OH ArkUI 组件渲染</h3>
+
+<p><strong>方案</strong>：在 Android View 系统的 draw() 层拦截，将 View 树映射为 OH ArkUI 组件树，利用 OH 原生渲染能力显示。</p>
+
+<div class="card">
+<pre><code>Android View          映射为         OH ArkUI
+─────────────         ─────         ────────
+LinearLayout    →     Column / Row
+TextView        →     Text
+Button          →     Button
+ImageView       →     Image
+EditText        →     TextInput
+ScrollView      →     Scroll
+RecyclerView    →     List / LazyForEach</code></pre>
+</div>
+
+<ul>
+  <li><strong>优点</strong>：完全利用 OH 已有的完整渲染栈（ArkUI），无需编译 Skia；性能好（OH 原生渲染）</li>
+  <li><strong>缺点</strong>：需为每个 Android View 类型编写映射层；复杂 View（自定义 onDraw、Canvas 直接绘制）无法映射；两套 UI 框架的属性/行为差异大</li>
+  <li><strong>适用性</strong>：Hello World 这种简单 UI 完全可行，但扩展到复杂应用时映射工作量呈指数增长</li>
+</ul>
+</div>
+
+<h2 id="ch6-3">策略 3：最小 Software Canvas + OH Surface Buffer</h2>
+
+<div class="strategy">
+<h3>自实现最小 Canvas（CPU 软渲染），直接写入 OH Surface Buffer</h3>
+
+<p><strong>方案</strong>：实现一个极简的 <code>MinimalCanvas</code>（不依赖 Skia），仅支持 <code>drawColor</code>、<code>drawText</code>、<code>drawRect</code> 三种操作。Surface buffer 由 OH <code>RSSurfaceNode</code> 提供。</p>
+
+<div class="diagram">ViewRootImpl.drawSoftware()
+  │
+  ├── Surface.lockCanvas()
+  │     └── <span class="highlight">拦截 → 获取 OH RSSurfaceNode 的像素 buffer (mmap)</span>
+  │         └── 返回 MinimalCanvas(buffer, width, height, stride)
+  │
+  ├── View.draw(MinimalCanvas)
+  │     ├── <span class="ok">drawColor(bg)    → memset(buffer, color, size)      ✓</span>
+  │     ├── <span class="ok">drawRect(bounds)  → 逐行填充像素                     ✓</span>
+  │     └── <span class="ok">drawText(str,x,y) → FreeType/stb_truetype 渲染字形   ✓</span>
+  │
+  └── Surface.unlockCanvasAndPost()
+        └── <span class="highlight">拦截 → 提交 buffer 给 OH RenderService 显示</span></div>
+
+<ul>
+  <li><strong>优点</strong>：代码量可控（估计 ~2000 行 C++）；足以让 Hello World 在屏幕上显示文字；完全自主可控，无外部大型库依赖</li>
+  <li><strong>缺点</strong>：功能极度有限（仅文本、矩形、纯色背景）；无法支持 Bitmap、Path、Shader 等复杂图形操作；文本渲染质量有限（无 HarfBuzz 排版）</li>
+  <li><strong>适用性</strong>：作为 Hello World 验证阶段的过渡方案最合适</li>
+</ul>
+</div>
+
+<h2 id="ch6-4">策略 4（推荐）：分阶段推进</h2>
+
+<div class="strategy recommended">
+<h3>先验证生命周期，再逐步补齐渲染能力</h3>
+
+<p><strong>方案</strong>：将 Hello World 验证拆分为 4 个可独立验证的子阶段，每个阶段有明确的验证目标和所需 JNI 范围：</p>
+
+<div class="card">
+<table>
+  <tr><th>子阶段</th><th>验证目标</th><th>需要新增 JNI</th><th>工作量</th></tr>
+  <tr>
+    <td><strong>Phase 5a<br>生命周期</strong></td>
+    <td>Activity.onCreate() 成功执行<br><code>Log.i</code> 输出 "Hello World"<br>setContentView() 可以失败</td>
+    <td><strong>无</strong> — 当前 13 个文件足够</td>
+    <td>0 天<br>（仅部署验证）</td>
+  </tr>
+  <tr>
+    <td><strong>Phase 5b<br>窗口创建</strong></td>
+    <td>WindowSessionAdapter.addToDisplay() 成功<br>OH 窗口创建并获得 Surface<br>不需要实际渲染</td>
+    <td><strong>无</strong> — adapter JNI 已有</td>
+    <td>0-1 天</td>
+  </tr>
+  <tr>
+    <td><strong>Phase 5c<br>最小渲染</strong></td>
+    <td>屏幕显示 "Hello World" 文字<br>MinimalCanvas + OH Surface Buffer</td>
+    <td><strong>策略 3 的实现</strong><br>+ android_view_Surface 桩头文件</td>
+    <td>3-5 天</td>
+  </tr>
+  <tr>
+    <td><strong>Phase 5d<br>输入事件</strong></td>
+    <td>Button 点击 → 文字颜色变化<br>OH MMI → InputChannel → View.onClick()</td>
+    <td>Input 3 个文件的 AIDL 头文件<br>+ InputEventBridge JNI 对接</td>
+    <td>2-3 天</td>
+  </tr>
+</table>
+</div>
+
+<ul>
+  <li><strong>优点</strong>：每一步都有可验证的里程碑；Phase 5a 立即可做（无需新编译）；风险逐步暴露而非一次爆发</li>
+  <li><strong>优点</strong>：Phase 5a-5b 验证通过后，可以灵活选择 5c 的具体渲染策略（策略 1/2/3 均可）</li>
+  <li><strong>缺点</strong>：最终仍需解决渲染问题，分阶段只是推迟而非消除</li>
+</ul>
+</div>
+
+<!-- ================================================================ -->
+<h1 id="ch7">7. 各策略对 17 个文件的需求矩阵</h1>
+<!-- ================================================================ -->
+
+<div class="card">
+<table>
+  <tr>
+    <th>文件</th>
+    <th>策略 1<br>完整图形栈</th>
+    <th>策略 2<br>ArkUI 映射</th>
+    <th>策略 3<br>最小 Canvas</th>
+    <th>策略 4 Phase 5a<br>生命周期</th>
+  </tr>
+  <tr>
+    <td><code>android_util_Binder.cpp</code></td>
+    <td><span class="tag tag-critical">必需</span></td>
+    <td><span class="tag tag-critical">必需</span></td>
+    <td><span class="tag tag-critical">必需</span></td>
+    <td><span class="tag tag-noneed">不需要</span></td>
+  </tr>
+  <tr>
+    <td><code>android_view_Surface.cpp</code></td>
+    <td><span class="tag tag-critical">必需</span></td>
+    <td><span class="tag tag-noneed">不需要</span></td>
+    <td><span class="tag tag-critical">必需</span></td>
+    <td><span class="tag tag-noneed">不需要</span></td>
+  </tr>
+  <tr>
+    <td><code>android_view_SurfaceControl.cpp</code></td>
+    <td><span class="tag tag-critical">必需</span></td>
+    <td><span class="tag tag-noneed">不需要</span></td>
+    <td><span class="tag tag-optional">可选</span></td>
+    <td><span class="tag tag-noneed">不需要</span></td>
+  </tr>
+  <tr>
+    <td><code>android_view_InputChannel.cpp</code></td>
+    <td><span class="tag tag-critical">必需</span></td>
+    <td><span class="tag tag-critical">必需</span></td>
+    <td><span class="tag tag-critical">必需</span></td>
+    <td><span class="tag tag-noneed">不需要</span></td>
+  </tr>
+  <tr>
+    <td><code>android_view_KeyEvent.cpp</code></td>
+    <td><span class="tag tag-critical">必需</span></td>
+    <td><span class="tag tag-critical">必需</span></td>
+    <td><span class="tag tag-critical">必需</span></td>
+    <td><span class="tag tag-noneed">不需要</span></td>
+  </tr>
+  <tr>
+    <td><code>android_view_MotionEvent.cpp</code></td>
+    <td><span class="tag tag-critical">必需</span></td>
+    <td><span class="tag tag-critical">必需</span></td>
+    <td><span class="tag tag-critical">必需</span></td>
+    <td><span class="tag tag-noneed">不需要</span></td>
+  </tr>
+  <tr>
+    <td><code>android_util_AssetManager.cpp</code></td>
+    <td><span class="tag tag-critical">必需</span></td>
+    <td><span class="tag tag-optional">可选</span></td>
+    <td><span class="tag tag-optional">可选</span></td>
+    <td><span class="tag tag-noneed">不需要</span></td>
+  </tr>
+  <tr>
+    <td><code>android_content_res_*.cpp</code> (2)</td>
+    <td><span class="tag tag-critical">必需</span></td>
+    <td><span class="tag tag-optional">可选</span></td>
+    <td><span class="tag tag-noneed">不需要</span></td>
+    <td><span class="tag tag-noneed">不需要</span></td>
+  </tr>
+  <tr>
+    <td><code>android_database_*.cpp</code> (4)</td>
+    <td><span class="tag tag-noneed">不需要</span></td>
+    <td><span class="tag tag-noneed">不需要</span></td>
+    <td><span class="tag tag-noneed">不需要</span></td>
+    <td><span class="tag tag-noneed">不需要</span></td>
+  </tr>
+  <tr>
+    <td>其他 4 个</td>
+    <td><span class="tag tag-noneed">不需要</span></td>
+    <td><span class="tag tag-noneed">不需要</span></td>
+    <td><span class="tag tag-noneed">不需要</span></td>
+    <td><span class="tag tag-noneed">不需要</span></td>
+  </tr>
+  <tr style="font-weight:bold; background:#f5f5f5">
+    <td>需要解决的文件数</td>
+    <td>9 + libhwui</td>
+    <td>5</td>
+    <td>6</td>
+    <td>0</td>
+  </tr>
+</table>
+</div>
+
+<!-- ================================================================ -->
+<h1 id="ch8">8. 推荐执行路径与时间线</h1>
+<!-- ================================================================ -->
+
+<div class="card">
+<table>
+  <tr><th>阶段</th><th>目标</th><th>具体任务</th><th>预计耗时</th></tr>
+  <tr>
+    <td><strong>立即<br>(Phase 5a)</strong></td>
+    <td>验证 Activity 生命周期</td>
+    <td>
+      1. 连接设备，部署 boot image<br>
+      2. 验证 <code>JNI_CreateJavaVM</code> 返回成功<br>
+      3. 验证 <code>Activity.onCreate()</code> 执行<br>
+      4. 观察 Log 输出 "Hello World"
+    </td>
+    <td>0 天<br>（仅部署）</td>
+  </tr>
+  <tr>
+    <td><strong>短期<br>(Phase 5b)</strong></td>
+    <td>验证窗口创建</td>
+    <td>
+      1. 验证 WindowManagerAdapter 拦截生效<br>
+      2. 验证 OH 窗口创建成功<br>
+      3. 观察 <code>ViewRootImpl.setView()</code> 调用链
+    </td>
+    <td>0-1 天</td>
+  </tr>
+  <tr>
+    <td><strong>中期<br>(Phase 5c)</strong></td>
+    <td>屏幕显示文字</td>
+    <td>
+      1. 提供 <code>nativebase/nativebase.h</code> 桩头文件<br>
+      2. 提供 AIDL 生成头文件 (PixelFormat.h)<br>
+      3. 编译 android_view_Surface.cpp<br>
+      4. 实现 MinimalCanvas (drawColor + drawText + drawRect)<br>
+      5. 实现 OH Surface buffer 桥接 (oh_surface_bridge)<br>
+      6. 部署验证
+    </td>
+    <td>3-5 天</td>
+  </tr>
+  <tr>
+    <td><strong>中期<br>(Phase 5d)</strong></td>
+    <td>触摸交互</td>
+    <td>
+      1. 从 AOSP out/ 拷贝 <code>IInputConstants.h</code><br>
+      2. 编译 Input 3 个文件<br>
+      3. 实现 OH MMI → InputChannel 事件桥接<br>
+      4. 验证 Button 点击改变文字颜色
+    </td>
+    <td>2-3 天</td>
+  </tr>
+  <tr>
+    <td><strong>长期</strong></td>
+    <td>完整渲染能力</td>
+    <td>
+      选择策略 1（编译 Skia）或策略 2（ArkUI 映射）作为长期渲染方案
+    </td>
+    <td>2-4 周</td>
+  </tr>
+</table>
+</div>
+
+<!-- ================================================================ -->
+<h1 id="ch9">9. 结论</h1>
+<!-- ================================================================ -->
+
+<div class="info">
+<strong>核心判断</strong>
+</div>
+
+<ol>
+  <li><strong>Phase 5a（生命周期验证）现在就能做</strong>。当前编译产物（13/30 libandroid_runtime + boot image + adapter JNI）已足够验证 Activity.onCreate() 执行。这是连接设备后的第一优先级。</li>
+
+  <li><strong>17 个编译失败文件本身不是瓶颈</strong>。它们全部因缺失头文件而失败，均可通过提供桩头文件或 AIDL 生成文件在 1-2 天内解决。</li>
+
+  <li><strong>真正的瓶颈是 Skia / libhwui</strong>。标准 Android View 渲染管线的最底层依赖 Skia 图形引擎（~5MB 代码、30+ 个依赖库），这远超 17 个文件的范围。即使 17 个文件全部编译成功，仍无法渲染任何像素。</li>
+
+  <li><strong>推荐分阶段推进（策略 4）</strong>。先以 Phase 5a 验证生命周期通路，再以 Phase 5c 的最小 Canvas 方案（~2000 行 C++）让 Hello World 显示在屏幕上，最后根据项目需求选择长期渲染方案。</li>
+</ol>
+
+<footer>
+  Android-OpenHarmony Adapter Project &mdash; Hello World UI 渲染 JNI 缺口分析报告 &mdash; 2026年4月9日
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,7 @@
+cc_library {
+    name: "libprocinfo",
+    host_supported: true,
+    srcs: ["stub.cpp"],
+    export_include_dirs: ["include"],
+    apex_available: ["//apex_available:platform", "com.android.runtime"],
+}

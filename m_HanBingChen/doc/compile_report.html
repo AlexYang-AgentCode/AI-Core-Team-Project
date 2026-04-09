@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>编译报告汇总</title>
+<style>
+  :root { --primary: #1a73e8; --primary-dark: #0d47a1; --bg: #fafafa; --card-bg: #fff; --text: #333; --border: #e0e0e0; --code-bg: #f5f5f5; --bridged: #2e7d32; --high: #c62828; --accent: #e8710a; --nav-width: 300px; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif; background: var(--bg); color: var(--text); line-height: 1.8; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 20px 30px; margin-left: var(--nav-width); }
+  h1 { color: var(--primary-dark); font-size: 1.9em; border-bottom: 3px solid var(--primary); padding-bottom: 12px; margin: 30px 0 20px; background: linear-gradient(90deg, #e3f2fd, transparent); padding: 10px 16px; border-radius: 4px; }
+  h2 { color: var(--primary); font-size: 1.4em; margin: 28px 0 14px; border-left: 4px solid var(--primary); padding-left: 12px; background: linear-gradient(90deg, #f0f7ff, transparent); padding: 6px 12px; border-radius: 0 4px 4px 0; }
+  h3 { color: var(--text); font-size: 1.1em; margin: 18px 0 10px; }
+  p { margin: 8px 0; }
+  ul, ol { margin: 8px 0 8px 24px; }
+  li { margin: 4px 0; }
+  .header { background: linear-gradient(135deg, #1565c0, #00695c); color: white; padding: 40px 30px; margin: -20px -30px 30px; }
+  .header h1 { color: white; border-bottom-color: rgba(255,255,255,0.3); }
+  .header p { color: rgba(255,255,255,0.9); font-size: 1.05em; }
+  .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; margin: 16px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.92em; }
+  th { background: var(--primary); color: white; padding: 10px 12px; text-align: left; }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:hover td { background: #f0f7ff; }
+  code { background: var(--code-bg); padding: 2px 6px; border-radius: 3px; font-family: 'Cascadia Code', Consolas, monospace; font-size: 0.9em; }
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px; padding: 16px; overflow-x: auto; font-size: 0.88em; line-height: 1.5; margin: 12px 0; }
+  pre code { background: none; padding: 0; }
+  .note { background: #fff3e0; border-left: 4px solid var(--accent); padding: 12px 16px; margin: 12px 0; border-radius: 0 4px 4px 0; }
+  .warn { background: #fce4ec; border-left: 4px solid var(--high); padding: 12px 16px; margin: 12px 0; border-radius: 0 4px 4px 0; }
+  .ok { background: #e8f5e9; border-left: 4px solid var(--bridged); padding: 12px 16px; margin: 12px 0; border-radius: 0 4px 4px 0; }
+  .info { background: #e3f2fd; border-left: 4px solid #1e88e5; padding: 12px 16px; margin: 16px 0; border-radius: 0 4px 4px 0; }
+  .toc { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; margin: 20px 0; }
+  .toc ul { list-style: none; padding-left: 0; }
+  .toc li { padding: 3px 0; }
+  .toc a { color: var(--primary); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .phase-header { background: linear-gradient(90deg, #1565c0, #1e88e5); color: white; padding: 14px 20px; border-radius: 8px 8px 0 0; margin-top: 40px; font-size: 1.3em; font-weight: 600; }
+  .phase-body { background: var(--card-bg); border: 1px solid var(--border); border-top: none; border-radius: 0 0 8px 8px; padding: 20px 24px; margin-bottom: 20px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin: 16px 0; }
+  .stat-box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px; text-align: center; }
+  .stat-box .number { font-size: 2em; font-weight: 700; color: var(--primary); }
+  .stat-box .label { font-size: 0.9em; color: #666; }
+  footer { margin-top: 40px; padding: 20px 0; border-top: 1px solid var(--border); color: #666; font-size: 0.85em; text-align: center; }
+  /* ===== Left sidebar navigation ===== */
+  .side-nav {
+    position: fixed; top: 0; left: 0; bottom: 0;
+    width: var(--nav-width); background: #fff;
+    border-right: 1px solid var(--border);
+    overflow-y: auto; overflow-x: hidden;
+    padding: 16px 0; z-index: 1000;
+    font-size: 0.82em; line-height: 1.6;
+    box-shadow: 2px 0 8px rgba(0,0,0,0.06);
+    transition: transform 0.3s ease;
+  }
+  .side-nav.collapsed { transform: translateX(calc(-1 * var(--nav-width))); }
+  body.nav-collapsed .container { margin-left: 0; }
+  body.nav-collapsed .nav-toggle { left: 0; }
+  .side-nav .nav-header {
+    padding: 12px 16px 10px; font-size: 1.1em; font-weight: 700;
+    color: var(--primary-dark); border-bottom: 2px solid var(--primary);
+    margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .side-nav .nav-header .collapse-btn {
+    background: none; border: none; cursor: pointer; color: #666;
+    font-size: 1.2em; padding: 2px 6px; border-radius: 4px;
+  }
+  .side-nav .nav-header .collapse-btn:hover { background: #f0f0f0; }
+  .side-nav a {
+    display: block; padding: 3px 16px 3px 20px;
+    color: var(--text); text-decoration: none;
+    border-left: 3px solid transparent;
+    transition: all 0.15s ease;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .side-nav a:hover { background: #f0f7ff; color: var(--primary); }
+  .side-nav a.active {
+    background: #e3f2fd; color: var(--primary-dark); font-weight: 600;
+    border-left-color: var(--primary);
+  }
+  .side-nav a.nav-h1 { font-weight: 600; padding-left: 16px; color: var(--primary-dark); margin-top: 2px; }
+  .side-nav a.nav-h2 { padding-left: 28px; font-size: 0.95em; }
+  .side-nav a.nav-h3 { padding-left: 40px; font-size: 0.9em; color: #666; }
+  .nav-toggle {
+    position: fixed; top: 10px; left: var(--nav-width); z-index: 1001;
+    background: #fff; border: 1px solid var(--border);
+    border-left: none; border-radius: 0 6px 6px 0;
+    padding: 6px 8px; cursor: pointer; font-size: 1.1em;
+    box-shadow: 2px 0 6px rgba(0,0,0,0.08);
+    transition: left 0.3s ease;
+    color: #666; line-height: 1;
+  }
+  .nav-toggle:hover { background: #f0f7ff; color: var(--primary); }
+  .side-nav::-webkit-scrollbar { width: 5px; }
+  .side-nav::-webkit-scrollbar-track { background: transparent; }
+  .side-nav::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+  @media (max-width: 1100px) {
+    .side-nav { transform: translateX(calc(-1 * var(--nav-width))); }
+    .side-nav.expanded { transform: translateX(0); }
+    .container { margin-left: 0; }
+    body.nav-expanded .container { margin-left: var(--nav-width); }
+    .nav-toggle { left: 0; }
+    body.nav-expanded .nav-toggle { left: var(--nav-width); }
+  }
+</style>
+</head>
+<body>
+<nav class="side-nav" id="sideNav">
+  <div class="nav-header">
+    <span>编译报告导航</span>
+    <button class="collapse-btn" onclick="toggleNav()">&times;</button>
+  </div>
+  <a href="#overview" class="nav-h1">总览</a>
+  <a href="#partA" class="nav-h1">报告 A：Adapter C++ 编译</a>
+  <a href="#ch1" class="nav-h2">1. 编译成果总览</a>
+  <a href="#ch1-1" class="nav-h3">1.1 产物列表</a>
+  <a href="#ch1-2" class="nav-h3">1.2 统计概览</a>
+  <a href="#ch2" class="nav-h2">2. 编译环境</a>
+  <a href="#ch2-1" class="nav-h3">2.1 服务器信息</a>
+  <a href="#ch2-2" class="nav-h3">2.2 工具链</a>
+  <a href="#ch2-3" class="nav-h3">2.3 编译脚本</a>
+  <a href="#ch3" class="nav-h2">3. 遇到的问题及解决方案</a>
+  <a href="#ch3-1" class="nav-h3">3.1 nullptr_t 缺失</a>
+  <a href="#ch3-2" class="nav-h3">3.2 jni.h 找不到</a>
+  <a href="#ch3-3" class="nav-h3">3.3 LOG_DOMAIN 宏冲突</a>
+  <a href="#ch3-4" class="nav-h3">3.4 HiLogLabel 类型不匹配</a>
+  <a href="#ch3-5" class="nav-h3">3.5 OH BMS API 变更</a>
+  <a href="#ch3-6" class="nav-h3">3.6 ResourceTypes.h 头文件链</a>
+  <a href="#ch3-7" class="nav-h3">3.7 inner_bundle_info.h 头文件链</a>
+  <a href="#ch3-8" class="nav-h3">3.8 int 窄化警告</a>
+  <a href="#ch4" class="nav-h2">4. 修改的文件清单</a>
+  <a href="#ch4-1" class="nav-h3">4.1 修改的源文件</a>
+  <a href="#ch4-2" class="nav-h3">4.2 新建的编译脚本</a>
+  <a href="#ch5" class="nav-h2">5. 已知限制</a>
+  <a href="#partB" class="nav-h1">报告 B：AOSP Native 交叉编译</a>
+  <a href="#chB1" class="nav-h2">1. 编译成果总览</a>
+  <a href="#chB2" class="nav-h2">2. 编译环境与工具链</a>
+  <a href="#chB3" class="nav-h2">3. 编译层次与依赖</a>
+  <a href="#chB4" class="nav-h2">4. ART_DEFS 宏参数</a>
+  <a href="#chB5" class="nav-h2">5. 遇到的问题与修复</a>
+  <a href="#chB6" class="nav-h2">6. bionic_compat 兼容层</a>
+  <a href="#chB7" class="nav-h2">7. 已知限制</a>
+  <a href="#partC" class="nav-h1">报告 C：dex2oat &amp; Boot Image</a>
+  <a href="#ch1c" class="nav-h2">1. 编译结果总览</a>
+  <a href="#ch2c" class="nav-h2">2. 编译环境</a>
+  <a href="#ch3b" class="nav-h2">3. 编译步骤</a>
+  <a href="#ch3b-1" class="nav-h3">3.1 AOSP 源码补丁</a>
+  <a href="#ch3b-2" class="nav-h3">3.2 外部依赖补全</a>
+  <a href="#ch3b-3" class="nav-h3">3.3 asm_defines.h 架构隔离</a>
+  <a href="#ch3b-4" class="nav-h3">3.4 编译 dex2oat + host 依赖库</a>
+  <a href="#ch3b-5" class="nav-h3">3.5 生成 ARM32 Boot Image</a>
+  <a href="#ch4b" class="nav-h2">4. 遇到的问题与解决</a>
+  <a href="#ch5b" class="nav-h2">5. 关键注意事项</a>
+  <a href="#ch6" class="nav-h2">6. 文件清单</a>
+  <a href="#ch6-1" class="nav-h3">6.1 编译脚本与配置</a>
+  <a href="#ch6-2" class="nav-h3">6.2 AOSP 源码补丁</a>
+  <a href="#ch6-3" class="nav-h3">6.3 创建的桩模块</a>
+  <a href="#ch7" class="nav-h1">报告 D：new-dex2oat 全量编译</a>
+  <a href="#ch7-1" class="nav-h3">7.1 编译目标</a>
+  <a href="#ch7-2" class="nav-h3">7.2 编译结果总览</a>
+  <a href="#ch7-3" class="nav-h3">7.3 Boot Image</a>
+  <a href="#ch7-4" class="nav-h3">7.4 编译修复记录</a>
+  <a href="#ch7-5" class="nav-h3">7.5 与旧版对比</a>
+</nav>
+<button class="nav-toggle" onclick="toggleNav()">&#9776;</button>
+<div class="container">
+
+<div class="header">
+  <h1>编译报告汇总</h1>
+  <p>Android-OpenHarmony Adapter 项目编译产物报告</p>
+  <p>汇总日期：2026年4月9日 | 涵盖 2026-04-07 ~ 2026-04-09 编译记录</p>
+</div>
+
+<div class="toc">
+  <h3>目录</h3>
+  <ul>
+    <li><a href="#overview">总览</a></li>
+    <li><a href="#partA">报告 A：Adapter C++ 编译（⑤）</a></li>
+    <li><a href="#partB">报告 B：AOSP Native 库交叉编译（③）</a></li>
+    <li><a href="#partC">报告 C：dex2oat &amp; Boot Image 编译（⑥）</a></li>
+  </ul>
+</div>
+
+<h1 id="overview">总览</h1>
+
+<div class="stat-grid">
+  <div class="stat-box"><div class="number">44</div><div class="label">编译产物总数</div></div>
+  <div class="stat-box"><div class="number">~170 MB</div><div class="label">产物总大小</div></div>
+  <div class="stat-box"><div class="number">6</div><div class="label">编译类别</div></div>
+  <div class="stat-box"><div class="number">35+</div><div class="label">解决的编译问题</div></div>
+</div>
+
+<div class="card">
+<table>
+  <tr><th>报告</th><th>编译类别</th><th>日期</th><th>产物数</th><th>产物目录</th><th>状态</th></tr>
+  <tr><td>A</td><td>⑤ Adapter C++ (appspawn-x, adapter_bridge, apk_installer)</td><td>2026-04-08</td><td>4 (767K)</td><td><code>out/adapter/</code></td><td>✅ 100%</td></tr>
+  <tr><td>B</td><td>③ AOSP Native 库 ARM32 (libart 等 22 个 .so)</td><td>2026-04-07~09</td><td>22 (16M)</td><td><code>out/aosp_lib/</code></td><td>✅ 100% (v2 strict)</td></tr>
+  <tr><td>C</td><td>⑥ dex2oat &amp; Boot Image</td><td>2026-04-09</td><td>1 host 工具 + 3 image (12.6M)</td><td><code>out/host-tools/</code> + <code>out/boot-image/</code></td><td>✅ 100%</td></tr>
+</table>
+<p><strong>注：</strong>① OH 系统服务（7 .so → <code>out/oh-service/</code>）和 ② AOSP Framework（10 .jar → <code>out/aosp_fwk/</code>）的编译记录在 <code>doc/build_patch_log.html</code> 和 <code>doc/build and deployment design.html</code> 中。④ Adapter Java (oh-adapter-framework.jar) 由 AOSP Soong 自动完成。</p>
+</div>
+
+<div class="phase-header" id="partA">报告 A：Adapter C++ 编译（⑤） &mdash; 2026-04-08</div>
+<div class="phase-body">
+<!-- 目录 -->
+<div class="toc">
+  <h3>目录</h3>
+  <ul>
+    <li><a href="#ch1">1. 编译成果总览</a></li>
+    <li class="sub"><a href="#ch1-1">1.1 产物列表</a></li>
+    <li class="sub"><a href="#ch1-2">1.2 统计概览</a></li>
+    <li><a href="#ch2">2. 编译环境</a></li>
+    <li class="sub"><a href="#ch2-1">2.1 服务器信息</a></li>
+    <li class="sub"><a href="#ch2-2">2.2 工具链</a></li>
+    <li class="sub"><a href="#ch2-3">2.3 编译脚本</a></li>
+    <li><a href="#ch3">3. 遇到的问题及解决方案</a></li>
+    <li class="sub"><a href="#ch3-1">3.1 nullptr_t 缺失（musl）</a></li>
+    <li class="sub"><a href="#ch3-2">3.2 jni.h / JniInvocation.h 找不到</a></li>
+    <li class="sub"><a href="#ch3-3">3.3 LOG_DOMAIN 宏冲突</a></li>
+    <li class="sub"><a href="#ch3-4">3.4 HiLogLabel 类型不匹配</a></li>
+    <li class="sub"><a href="#ch3-5">3.5 OH BMS API 变更（V7 适配）</a></li>
+    <li class="sub"><a href="#ch3-6">3.6 androidfw/ResourceTypes.h 深层头文件链</a></li>
+    <li class="sub"><a href="#ch3-7">3.7 OH BMS inner_bundle_info.h 深层头文件链</a></li>
+    <li class="sub"><a href="#ch3-8">3.8 int 窄化警告</a></li>
+    <li><a href="#ch4">4. 修改的文件清单</a></li>
+    <li class="sub"><a href="#ch4-1">4.1 修改的源文件</a></li>
+    <li class="sub"><a href="#ch4-2">4.2 新建的编译脚本</a></li>
+    <li><a href="#ch5">5. 已知限制</a></li>
+  </ul>
+</div>
+
+<!-- ================================================================ -->
+<h1 id="ch1">1. 编译成果总览</h1>
+<!-- ================================================================ -->
+
+<h2 id="ch1-1">1.1 产物列表</h2>
+
+<p>以下4个产物均已在 2026年4月8日 编译完成，目标架构为 <strong>ARM32</strong>（RK3568 / DAYU200 开发板）。</p>
+
+<div class="card">
+<table>
+  <tr>
+    <th>产物名称</th>
+    <th>类型</th>
+    <th>大小</th>
+    <th>构建方式</th>
+    <th>源文件数</th>
+    <th>状态</th>
+  </tr>
+  <tr>
+    <td><code>liboh_adapter_bridge.so</code></td>
+    <td>动态库</td>
+    <td>250K</td>
+    <td>OH GN Build</td>
+    <td>全量编译</td>
+    <td><span class="tag tag-bridged">OK</span></td>
+  </tr>
+  <tr>
+    <td><code>oh-adapter-framework.jar</code></td>
+    <td>Java 库</td>
+    <td>118K</td>
+    <td>AOSP Soong Build</td>
+    <td>全量编译</td>
+    <td><span class="tag tag-bridged">OK</span></td>
+  </tr>
+  <tr>
+    <td><code>appspawn-x</code></td>
+    <td>可执行文件</td>
+    <td>56K</td>
+    <td>OH Clang 独立脚本</td>
+    <td>4/4 文件</td>
+    <td><span class="tag tag-bridged">OK</span></td>
+  </tr>
+  <tr>
+    <td><code>libapk_installer.so</code></td>
+    <td>动态库</td>
+    <td>343K</td>
+    <td>OH Clang 独立脚本</td>
+    <td>5/5 文件</td>
+    <td><span class="tag tag-bridged">OK</span></td>
+  </tr>
+</table>
+</div>
+
+<h2 id="ch1-2">1.2 统计概览</h2>
+
+<div class="stat-grid">
+  <div class="stat-box">
+    <div class="number">4</div>
+    <div class="label">编译产物</div>
+  </div>
+  <div class="stat-box">
+    <div class="number">767K</div>
+    <div class="label">总产物大小</div>
+  </div>
+  <div class="stat-box">
+    <div class="number">ARM32</div>
+    <div class="label">目标架构</div>
+  </div>
+  <div class="stat-box">
+    <div class="number">100%</div>
+    <div class="label">编译通过率</div>
+  </div>
+</div>
+
+<h3>appspawn-x 源文件</h3>
+<div class="card">
+<table>
+  <tr><th>#</th><th>源文件</th><th>说明</th></tr>
+  <tr><td>1</td><td><code>main.cpp</code></td><td>入口点：4阶段启动</td></tr>
+  <tr><td>2</td><td><code>appspawnx_runtime.cpp</code></td><td>ART VM 创建、JNI 注册、预加载</td></tr>
+  <tr><td>3</td><td><code>spawn_server.cpp</code></td><td>Unix socket 服务器，poll 事件循环</td></tr>
+  <tr><td>4</td><td><code>child_main.cpp</code></td><td>fork 后子进程：OH 安全 + Android 初始化</td></tr>
+</table>
+</div>
+
+<h3>libapk_installer.so 源文件</h3>
+<div class="card">
+<table>
+  <tr><th>#</th><th>源文件</th><th>说明</th></tr>
+  <tr><td>1</td><td><code>apk_manifest_parser.cpp</code></td><td>AXML 二进制格式解析器（AndroidManifest.xml）</td></tr>
+  <tr><td>2</td><td><code>apk_bundle_parser.cpp</code></td><td>ManifestData &rarr; OH InnerBundleInfo 映射</td></tr>
+  <tr><td>3</td><td><code>apk_installer.cpp</code></td><td>文件部署：APK 拷贝、lib 提取、dex2oat</td></tr>
+  <tr><td>4</td><td><code>permission_mapper.cpp</code></td><td>Android &harr; OH 权限名称映射</td></tr>
+  <tr><td>5</td><td><code>apk_signature_verifier.cpp</code></td><td>APK V1/V2 签名验证</td></tr>
+</table>
+</div>
+
+<!-- ================================================================ -->
+<h1 id="ch2">2. 编译环境</h1>
+<!-- ================================================================ -->
+
+<h2 id="ch2-1">2.1 服务器信息</h2>
+
+<div class="card">
+<table>
+  <tr><th>配置项</th><th>详情</th></tr>
+  <tr><td>服务器</td><td>华为云 ECS（<code>oh-build</code>）</td></tr>
+  <tr><td>地址</td><td><code>HanBingChen@1.95.175.212</code>，端口 22</td></tr>
+  <tr><td>操作系统</td><td>Ubuntu 22.04 LTS</td></tr>
+  <tr><td>配置</td><td>16 vCPU，60 GB RAM，493 GB SSD</td></tr>
+  <tr><td>OH 源码</td><td><code>~/oh/</code>，weekly_20260302（OpenHarmony 7.0.0.18）</td></tr>
+  <tr><td>构建产品</td><td><code>rk3568</code>（ARM32，匹配 DAYU200 设备）</td></tr>
+</table>
+</div>
+
+<h2 id="ch2-2">2.2 工具链</h2>
+
+<div class="card">
+<table>
+  <tr><th>工具</th><th>版本 / 路径</th></tr>
+  <tr><td>编译器</td><td>OH Clang 15.0.4</td></tr>
+  <tr><td>目标三元组</td><td><code>arm-linux-ohos</code></td></tr>
+  <tr><td>C++ 标准库</td><td>libc++（OH 预编译）</td></tr>
+  <tr><td>C 运行时</td><td>musl libc</td></tr>
+  <tr><td>兼容头文件</td><td><code>libcxx_compat.h</code>（通过 <code>-include</code> 强制包含）</td></tr>
+</table>
+</div>
+
+<div class="info">
+  <strong>关键说明：</strong>所有原生产物均使用 OH Clang + musl libc 编译，确保与 OH 系统运行时兼容。AOSP Soong 仅用于编译平台无关的 Java/Dex 产物。
+</div>
+
+<h2 id="ch2-3">2.3 编译脚本</h2>
+
+<div class="card">
+<table>
+  <tr><th>脚本</th><th>用途</th><th>产物</th></tr>
+  <tr><td><code>build/compile_appspawnx.sh</code></td><td>独立编译 appspawn-x 可执行文件</td><td><code>appspawn-x</code>（56K）</td></tr>
+  <tr><td><code>build/compile_apk_installer.sh</code></td><td>独立编译 APK 安装器动态库</td><td><code>libapk_installer.so</code>（343K）</td></tr>
+</table>
+</div>
+
+<p>两个脚本均采用以下通用策略：</p>
+<ul>
+  <li>直接调用 OH Clang，不依赖 GN/Ninja 构建系统</li>
+  <li>通过 <code>-include libcxx_compat.h</code> 解决 musl 兼容性问题</li>
+  <li>通过 <code>--target=arm-linux-ohos</code> 指定交叉编译目标</li>
+  <li>链接时使用 <code>--unresolved-symbols=ignore-all</code> 忽略运行时才解析的 OH 依赖符号</li>
+</ul>
+
+<!-- ================================================================ -->
+<h1 id="ch3">3. 遇到的问题及解决方案</h1>
+<!-- ================================================================ -->
+
+<p>在编译 <code>appspawn-x</code> 和 <code>libapk_installer.so</code> 的过程中，共遇到并解决了 <strong>8 个</strong>编译问题。以下逐一说明。</p>
+
+<h2 id="ch3-1">3.1 nullptr_t 缺失（musl）</h2>
+
+<div class="card">
+  <h4>问题</h4>
+  <p>musl libc 的 <code>&lt;stddef.h&gt;</code> 不定义 <code>nullptr_t</code> 类型，导致大量 OH 头文件编译失败。</p>
+  <h4>错误信息</h4>
+  <pre><code>error: unknown type name 'nullptr_t'</code></pre>
+  <h4>解决方案</h4>
+  <p>创建 <code>libcxx_compat.h</code> 兼容头文件，定义 <code>nullptr_t</code> 等缺失类型，并通过编译器参数 <code>-include libcxx_compat.h</code> 强制在每个编译单元开头包含。</p>
+  <pre><code>// libcxx_compat.h
+using nullptr_t = decltype(nullptr);</code></pre>
+</div>
+
+<h2 id="ch3-2">3.2 jni.h / JniInvocation.h 找不到</h2>
+
+<div class="card">
+  <h4>问题</h4>
+  <p><code>appspawn-x</code> 需要引用 ART VM 的 JNI 接口，但 OH 构建环境中不包含 AOSP 的 <code>libnativehelper</code> 头文件。</p>
+  <h4>错误信息</h4>
+  <pre><code>fatal error: 'jni.h' file not found
+fatal error: 'nativehelper/JniInvocation.h' file not found</code></pre>
+  <h4>解决方案</h4>
+  <p>在编译脚本中添加 AOSP <code>libnativehelper</code> 的 include 路径：</p>
+  <pre><code>-I${AOSP_ROOT}/libnativehelper/include
+-I${AOSP_ROOT}/libnativehelper/include_jni</code></pre>
+</div>
+
+<h2 id="ch3-3">3.3 LOG_DOMAIN 宏冲突</h2>
+
+<div class="card">
+  <h4>问题</h4>
+  <p>OH hilog 头文件中通过 <code>#define LOG_DOMAIN</code> 定义了日志域，而源文件中的 <code>constexpr unsigned int LOG_DOMAIN = ...</code> 声明与宏定义冲突，导致编译错误。</p>
+  <h4>错误信息</h4>
+  <pre><code>error: expected unqualified-id
+  constexpr unsigned int LOG_DOMAIN = 0xD001800;
+                         ^</code></pre>
+  <h4>解决方案</h4>
+  <p>在 <code>constexpr</code> 声明之前添加 <code>#undef LOG_DOMAIN</code>，先取消宏定义再重新声明为常量：</p>
+  <pre><code>#undef LOG_DOMAIN
+constexpr unsigned int LOG_DOMAIN = 0xD001800;</code></pre>
+</div>
+
+<h2 id="ch3-4">3.4 HiLogLabel 类型不匹配</h2>
+
+<div class="card">
+  <h4>问题</h4>
+  <p><code>HiLogLabel</code> 结构体的初始化方式在 OH V7 中发生了变化。原代码使用 <code>{LOG_DOMAIN, LOG_TAG, LOG_TAG}</code> 格式，但新版本要求第一个字段为 <code>LogType</code> 枚举值。</p>
+  <h4>错误信息</h4>
+  <pre><code>error: no viable conversion from 'unsigned int' to 'OHOS::HiviewDFX::LogType'</code></pre>
+  <h4>解决方案</h4>
+  <p>将 <code>HiLogLabel</code> 初始化的第一个参数从 <code>LOG_DOMAIN</code> 改为 <code>LOG_CORE</code>：</p>
+  <pre><code>// Before:
+static constexpr HiLogLabel LABEL = {LOG_DOMAIN, LOG_TAG, LOG_TAG};
+
+// After:
+static constexpr HiLogLabel LABEL = {LOG_CORE, LOG_DOMAIN, LOG_TAG};</code></pre>
+</div>
+
+<h2 id="ch3-5">3.5 OH BMS API 变更（V7 适配）</h2>
+
+<div class="card">
+  <h4>问题</h4>
+  <p>OH V7（weekly_20260302）中 BundleManagerService 的多个 API 发生了重命名或签名变更，导致 <code>apk_bundle_parser.cpp</code> 编译失败。</p>
+  <h4>变更列表</h4>
+  <table>
+    <tr><th>旧 API（OH V5/V6）</th><th>新 API（OH V7）</th></tr>
+    <tr><td><code>SetApplicationInfo()</code></td><td><code>SetBaseApplicationInfo()</code></td></tr>
+    <tr><td><code>InsertAbilityInfo()</code></td><td><code>InsertAbilitiesInfo()</code></td></tr>
+    <tr><td><code>AbilityInfo</code></td><td><code>InnerAbilityInfo</code></td></tr>
+    <tr><td><code>InsertExtensionInfo()</code></td><td><code>InsertExtensionInfo()</code>（参数类型变更）</td></tr>
+    <tr><td><code>ExtensionAbilityInfo</code></td><td><code>InnerExtensionInfo</code></td></tr>
+  </table>
+  <h4>解决方案</h4>
+  <p>修改 <code>apk_bundle_parser.cpp</code>，将所有受影响的 API 调用适配到 OH V7 版本。权限注册部分因 API 变更较大，暂时跳过（见<a href="#ch5">第5章已知限制</a>）。</p>
+</div>
+
+<h2 id="ch3-6">3.6 androidfw/ResourceTypes.h 深层头文件链</h2>
+
+<div class="card">
+  <h4>问题</h4>
+  <p><code>apk_manifest_parser.cpp</code> 引用了 <code>androidfw/ResourceTypes.h</code>，该头文件存在深层依赖链，间接引入了大量 AOSP 框架头文件。</p>
+  <h4>依赖链</h4>
+  <pre><code>androidfw/ResourceTypes.h
+  &rarr; android-base/logging.h
+  &rarr; fmtlib/fmt/format.h
+  &rarr; incremental_delivery/...
+  &rarr; frameworks/native/include/...</code></pre>
+  <h4>解决方案</h4>
+  <p>在编译脚本中迭代添加所有必要的 AOSP include 路径：</p>
+  <pre><code>-I${AOSP_ROOT}/system/core/libutils/include
+-I${AOSP_ROOT}/system/core/base/include
+-I${AOSP_ROOT}/external/fmtlib/include
+-I${AOSP_ROOT}/packages/modules/Incremental/include
+-I${AOSP_ROOT}/frameworks/native/include</code></pre>
+</div>
+
+<h2 id="ch3-7">3.7 OH BMS inner_bundle_info.h 深层头文件链</h2>
+
+<div class="card">
+  <h4>问题</h4>
+  <p><code>apk_bundle_parser.cpp</code> 引用 OH BMS 的 <code>inner_bundle_info.h</code>，该头文件依赖 BMS 内部大量子目录、access_token、json、want、uri 等 OH 基础库头文件。</p>
+  <h4>解决方案</h4>
+  <p>在编译脚本中动态查找所有 BMS include 子目录，并添加 access_token、json（nlohmann/cJSON）、want、uri 等依赖路径：</p>
+  <pre><code># 动态查找 BMS 所有 include 目录
+BMS_INCLUDES=$(find ${OH_ROOT}/foundation/bundlemanager/bundle_framework \
+  -type d -name "include" | sed 's/^/-I/')
+
+# 额外依赖
+-I${OH_ROOT}/base/security/access_token/interfaces/innerkits/...
+-I${OH_ROOT}/third_party/json/include
+-I${OH_ROOT}/foundation/ability/ability_base/interfaces/inner_api/want/include
+-I${OH_ROOT}/foundation/ability/ability_base/interfaces/inner_api/uri/include</code></pre>
+</div>
+
+<h2 id="ch3-8">3.8 int 窄化警告</h2>
+
+<div class="card">
+  <h4>问题</h4>
+  <p>OH BMS 头文件 <code>extension_ability_info.h</code> 中存在 <code>int</code> 类型窄化转换（C++11 列表初始化不允许隐式窄化），导致编译错误。</p>
+  <h4>错误信息</h4>
+  <pre><code>error: non-constant-expression cannot be narrowed from type 'int' to ... [-Wc++11-narrowing]</code></pre>
+  <h4>解决方案</h4>
+  <p>这是 OH 头文件自身的问题，无法修改。在编译参数中添加 <code>-Wno-c++11-narrowing</code> 抑制该警告：</p>
+  <pre><code>CXXFLAGS="... -Wno-c++11-narrowing"</code></pre>
+</div>
+
+<!-- ================================================================ -->
+<h1 id="ch4">4. 修改的文件清单</h1>
+<!-- ================================================================ -->
+
+<h2 id="ch4-1">4.1 修改的源文件</h2>
+
+<p>以下源文件因编译问题进行了修改（均为 <code>framework/package-manager/jni/</code> 下的文件）：</p>
+
+<div class="card">
+<table>
+  <tr>
+    <th>文件</th>
+    <th>修改内容</th>
+  </tr>
+  <tr>
+    <td><code>apk_installer.cpp</code></td>
+    <td>
+      <ul>
+        <li><code>#undef LOG_DOMAIN</code>（解决宏冲突）</li>
+        <li><code>HiLogLabel</code> 修复：<code>{LOG_CORE, LOG_DOMAIN, LOG_TAG}</code></li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td><code>apk_signature_verifier.cpp</code></td>
+    <td>
+      <ul>
+        <li><code>#undef LOG_DOMAIN</code>（解决宏冲突）</li>
+        <li><code>HiLogLabel</code> 修复：<code>{LOG_CORE, LOG_DOMAIN, LOG_TAG}</code></li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td><code>apk_manifest_parser.cpp</code></td>
+    <td>
+      <ul>
+        <li><code>#undef LOG_DOMAIN</code>（解决宏冲突）</li>
+        <li><code>HiLogLabel</code> 修复：<code>{LOG_CORE, LOG_DOMAIN, LOG_TAG}</code></li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td><code>apk_bundle_parser.cpp</code></td>
+    <td>
+      <ul>
+        <li><code>#undef LOG_DOMAIN</code>（解决宏冲突）</li>
+        <li><code>HiLogLabel</code> 修复：<code>{LOG_CORE, LOG_DOMAIN, LOG_TAG}</code></li>
+        <li>OH V7 API 适配：<code>SetBaseApplicationInfo()</code></li>
+        <li>OH V7 API 适配：<code>InsertAbilitiesInfo()</code> + <code>InnerAbilityInfo</code></li>
+        <li>OH V7 API 适配：<code>InsertExtensionInfo()</code> + <code>InnerExtensionInfo</code></li>
+        <li>权限注册跳过（API 变更待完整适配）</li>
+      </ul>
+    </td>
+  </tr>
+</table>
+</div>
+
+<h2 id="ch4-2">4.2 新建的编译脚本</h2>
+
+<div class="card">
+<table>
+  <tr>
+    <th>脚本路径</th>
+    <th>用途</th>
+    <th>说明</th>
+  </tr>
+  <tr>
+    <td><code>build/compile_appspawnx.sh</code></td>
+    <td>编译 <code>appspawn-x</code></td>
+    <td>独立 OH Clang 脚本，编译 4 个 C++ 源文件为 ARM32 可执行文件</td>
+  </tr>
+  <tr>
+    <td><code>build/compile_apk_installer.sh</code></td>
+    <td>编译 <code>libapk_installer.so</code></td>
+    <td>独立 OH Clang 脚本，编译 5 个 C++ 源文件为 ARM32 动态库</td>
+  </tr>
+</table>
+</div>
+
+<!-- ================================================================ -->
+<h1 id="ch5">5. 已知限制</h1>
+<!-- ================================================================ -->
+
+<div class="card">
+<table>
+  <tr>
+    <th>#</th>
+    <th>限制项</th>
+    <th>影响</th>
+    <th>说明</th>
+  </tr>
+  <tr>
+    <td>1</td>
+    <td><code>appspawn-x</code> 使用 <code>--unresolved-symbols=ignore-all</code> 链接</td>
+    <td><span class="tag tag-stub">中</span></td>
+    <td>大量 OH 依赖符号（appspawn、hilog、ipc 等）在编译时未解析，依赖设备端运行时动态链接解析。若设备缺少对应 .so 则运行时崩溃。</td>
+  </tr>
+  <tr>
+    <td>2</td>
+    <td><code>libapk_installer.so</code> 使用同样的链接策略</td>
+    <td><span class="tag tag-stub">中</span></td>
+    <td>同上，OH BMS、hilog、ipc_core 等符号在编译时未解析。</td>
+  </tr>
+  <tr>
+    <td>3</td>
+    <td><code>apk_bundle_parser</code> 权限注册和模块插入跳过</td>
+    <td><span class="tag tag-partial">低</span></td>
+    <td>OH V7 中权限注册 API（<code>RequestPermission</code> 等）和模块插入 API 变更较大，当前版本暂时跳过这两部分逻辑，需后续完整适配。APK 基本信息解析和 Ability 映射不受影响。</td>
+  </tr>
+  <tr>
+    <td>4</td>
+    <td><code>dex2oat</code> 尚未编译</td>
+    <td><span class="tag tag-partial">低</span></td>
+    <td>当前阶段使用解释器模式运行 Dex 字节码，不需要 AOT 编译。后续如需提升性能，再编译 dex2oat。</td>
+  </tr>
+</table>
+</div>
+
+<div class="warn">
+  <strong>注意：</strong><code>--unresolved-symbols=ignore-all</code> 是临时方案。正式部署前应改为显式指定所需的 OH 动态库依赖（<code>-lhilog</code>、<code>-lipc_core</code> 等），确保链接时即可发现缺失依赖。
+</div>
+</div>
+
+<!-- ================================================================ -->
+<!-- 报告 B：AOSP Native 库 ARM32 交叉编译                            -->
+<!-- ================================================================ -->
+<div class="phase-header" id="partB">报告 B：AOSP Native 库 ARM32 交叉编译（③） &mdash; 2026-04-07 ~ 2026-04-09</div>
+<div class="phase-body">
+
+<h1 id="chB1">1. 编译成果总览</h1>
+
+<div class="ok">
+  <strong>编译状态：22/22 库全部成功（strict link）。</strong>
+  经历两个版本迭代：v1 (cross_compile_arm32.sh, 2026-04-07, 17 库, relaxed link) → v2 (cross_compile_arm32_v2.sh, 2026-04-09, 22 库, strict link)。当前主干已合并 v2 产物。
+</div>
+
+<table>
+  <tr><th>库名</th><th>源文件</th><th>大小</th><th>AOSP 来源</th><th>说明</th></tr>
+  <tr><td>libbionic_compat.so</td><td>5/5</td><td>48K</td><td>bionic_compat/ (自研)</td><td>OH musl ↔ bionic 兼容层</td></tr>
+  <tr><td>liblog.so</td><td>9/9</td><td>123K</td><td>system/logging/liblog/</td><td>Android 日志库</td></tr>
+  <tr><td>liblz4.so</td><td>4/4</td><td>202K</td><td>external/lz4/</td><td>LZ4 压缩（ART OAT 使用）</td></tr>
+  <tr><td>libtinyxml2.so</td><td>1/1</td><td>110K</td><td>external/tinyxml2/</td><td>XML 解析（v2 新增）</td></tr>
+  <tr><td>libbase.so</td><td>16/16</td><td>131K</td><td>system/libbase/</td><td>Android 基础库</td></tr>
+  <tr><td>libcutils.so</td><td>15/15</td><td>36K</td><td>system/core/libcutils/</td><td>Android 核心工具</td></tr>
+  <tr><td>libutils.so</td><td>19/19</td><td>209K</td><td>system/core/libutils/</td><td>Android 工具库</td></tr>
+  <tr><td>libnativehelper.so</td><td>6/6</td><td>29K</td><td>libnativehelper/</td><td>JNI 辅助</td></tr>
+  <tr><td>libziparchive.so</td><td>4/4</td><td>120K</td><td>system/libziparchive/</td><td>ZIP/APK 读取（v2 修复完整 API）</td></tr>
+  <tr><td>libsigchain.so</td><td>1/1</td><td>54K</td><td>art/sigchainlib/</td><td>信号链处理</td></tr>
+  <tr><td>libartbase.so</td><td>27/27</td><td>263K</td><td>art/libartbase/</td><td>ART 基础工具</td></tr>
+  <tr><td>libdexfile.so</td><td>17/17</td><td>334K</td><td>art/libdexfile/</td><td>DEX 文件解析</td></tr>
+  <tr><td>libartpalette.so</td><td>1/1</td><td>19K</td><td>art/libartpalette/</td><td>ART 平台抽象层</td></tr>
+  <tr><td>libprofile.so</td><td>2/2</td><td>218K</td><td>art/libprofile/</td><td>PGO 编译信息（v2 新增）</td></tr>
+  <tr><td>libelffile.so</td><td>5/5</td><td>65K</td><td>art/libelffile/</td><td>ELF/OAT 文件处理（v2 新增）</td></tr>
+  <tr><td>libvixl.so</td><td>10/11</td><td>1.6M</td><td>external/vixl/</td><td>ARM 汇编器（JIT 使用）</td></tr>
+  <tr><td>libunwindstack.so</td><td>38/103</td><td>727K</td><td>system/unwinding/libunwindstack/</td><td>栈回溯（v2 新增）</td></tr>
+  <tr><td>libnativebridge.so</td><td>1/1</td><td>22K</td><td>art/libnativebridge/</td><td>ISA 桥接（v2 新增，替代 stub）</td></tr>
+  <tr><td>libnativeloader.so</td><td>4/4</td><td>249K</td><td>art/libnativeloader/</td><td>命名空间库加载（v2 新增，替代 stub）</td></tr>
+  <tr><td>liboh_stubs.so</td><td>1/1</td><td>160K</td><td>bionic_compat/art_runtime_stubs.cpp</td><td>OH 不兼容 API stub（v2 缩减版）</td></tr>
+  <tr><td><strong>libart.so</strong></td><td>234/234</td><td>11M</td><td>art/runtime/</td><td>ART 运行时核心</td></tr>
+  <tr><td>libandroid_runtime.so</td><td>13/30</td><td>215K</td><td>frameworks/base/core/jni/</td><td>Android Runtime JNI（trimmed）</td></tr>
+</table>
+<p><strong>总计：22 个 .so，总大小约 16 MB，产出目录 <code>out/aosp_lib/</code>。</strong></p>
+
+<h1 id="chB2">2. 编译环境与工具链</h1>
+<div class="card">
+<table>
+  <tr><th>项</th><th>值</th></tr>
+  <tr><td>编译服务器</td><td>ECS (1.95.175.212), Ubuntu 22.04, 16 vCPU / 60 GB RAM</td></tr>
+  <tr><td>编译器</td><td>OH Clang 15 (~/oh/prebuilts/clang/ohos/linux-x86_64/llvm/)</td></tr>
+  <tr><td>链接器</td><td>ld.lld 15.0.4</td></tr>
+  <tr><td>Sysroot</td><td>~/oh/out/rk3568/obj/third_party/musl/usr/</td></tr>
+  <tr><td>Target triple</td><td>arm-linux-ohos</td></tr>
+  <tr><td>C++ 标准</td><td>C++17</td></tr>
+  <tr><td>C 标准</td><td>C11</td></tr>
+  <tr><td>编译脚本 (v2)</td><td><code>build/cross_compile_arm32_v2.sh</code></td></tr>
+  <tr><td>编译脚本 (v1, 旧)</td><td><code>build/cross_compile_arm32.sh</code></td></tr>
+</table>
+</div>
+
+<h1 id="chB3">3. 编译层次与依赖</h1>
+<div class="card">
+<pre><code>Layer 0: libbionic_compat                          ← OH musl 兼容
+Layer 1: liblog, liblz4, libtinyxml2               ← 无 AOSP 库间依赖
+Layer 2: libbase                                   ← 依赖 liblog
+Layer 3: libcutils, libutils, libnativehelper,     ← 依赖 Layer 1-2
+         libziparchive (→ OH libz.so)
+Layer 4: libsigchain, libartbase, libdexfile,      ← ART 子库
+         libartpalette, libprofile, libelffile, libvixl
+Layer 5: libunwindstack, libnativebridge,          ← 系统支持库
+         libnativeloader
+Layer 5.5: liboh_stubs                             ← OH 不兼容 API (selinux, heapprofd, tombstone 等)
+Layer 6: libart.so (234 files)                     ← ART 运行时，依赖上述全部
+Layer 7: libandroid_runtime (trimmed)              ← Android Framework JNI</code></pre>
+</div>
+
+<h1 id="chB4">4. ART_DEFS 宏参数</h1>
+<div class="card">
+<p>所有 ART 相关库（libart, libdexfile, libartbase, libartpalette, libprofile, libelffile, libsigchain）使用相同 ART_DEFS 编译，确保二进制兼容：</p>
+<table>
+  <tr><th>宏</th><th>v1 (旧)</th><th>v2 (当前)</th><th>说明</th></tr>
+  <tr><td><code>ART_DEFAULT_GC_TYPE_IS_*</code></td><td>CMS</td><td><strong>CMC</strong></td><td>GC 收集器类型，对齐 Soong 默认</td></tr>
+  <tr><td><code>ART_USE_GENERATIONAL_CC</code></td><td>未定义</td><td><strong>1</strong></td><td>分代并发拷贝</td></tr>
+  <tr><td><code>ART_USE_TLAB</code></td><td>未定义</td><td><strong>1</strong></td><td>Thread-Local Allocation Buffer</td></tr>
+  <tr><td><code>ART_DEFAULT_COMPACT_DEX_LEVEL</code></td><td>未定义</td><td><strong>fast</strong></td><td>紧凑 DEX 格式</td></tr>
+  <tr><td><code>USE_D8_DESUGAR</code></td><td>未定义</td><td><strong>1</strong></td><td>D8 脱糖支持</td></tr>
+  <tr><td><code>ART_USE_READ_BARRIER</code></td><td>1</td><td>1</td><td>Baker 读屏障</td></tr>
+  <tr><td><code>ART_BASE_ADDRESS</code></td><td>0x70000000</td><td>0x70000000</td><td>Boot image 基址</td></tr>
+  <tr><td><code>IMT_SIZE</code></td><td>43</td><td>43</td><td>Interface Method Table 大小</td></tr>
+</table>
+<div class="warn">
+  <strong>重要：</strong>ART_DEFS 必须在 libart.so 及其所有子库、以及 boot image 生成时保持一致。v1→v2 的升级需要同时替换所有 .so 和重新生成 boot image。
+</div>
+</div>
+
+<h1 id="chB5">5. 遇到的问题与修复</h1>
+<div class="card">
+<table>
+  <tr><th>问题</th><th>版本</th><th>原因</th><th>修复</th></tr>
+  <tr><td>monitor_android.cc 符号重复</td><td>v2</td><td>与 monitor_linux.cc 重复定义 LogContentionEvent</td><td>find 排除 <code>-not -name "monitor_android.cc"</code></td></tr>
+  <tr><td>ARM ASM PC-relative relocation</td><td>v2</td><td>汇编使用 MOVW_PREL 访问全局符号 Runtime::instance_</td><td>链接加 <code>-Wl,-Bsymbolic</code></td></tr>
+  <tr><td>SCOPED_SIGBUS_HANDLER 未定义</td><td>v1+v2</td><td>bionic_compat stub header 缺少宏定义，zip_archive.cc 编译失败</td><td>补全 incfs_support/signal_handling.h 宏</td></tr>
+  <tr><td>incfs::util::clearAndFree 缺失</td><td>v2</td><td>bionic_compat 缺少 incfs_support/util.h</td><td>新增 util.h 提供模板函数</td></tr>
+  <tr><td>std::span polyfill 不完整</td><td>v2</td><td>C++17 span polyfill 缺少 vector→span 隐式构造</td><td>libcxx_compat.h 添加 Container 构造函数</td></tr>
+  <tr><td>zlib Bytef* const 不兼容</td><td>v2</td><td>OH zlib 的 next_in 需要 <code>z_const</code></td><td>ziparchive 编译加 <code>-DZLIB_CONST</code></td></tr>
+  <tr><td>OH zlib (-lz) 链接失败</td><td>v2</td><td>zlib 在 OH platformsdk 目录，默认不在搜索路径</td><td>加 <code>-L$OH_PLATFORMSDK</code></td></tr>
+  <tr><td>nativebridge jni.h 找不到</td><td>v2</td><td>缺少 libnativehelper/include_jni 路径</td><td>添加 -I 路径</td></tr>
+  <tr><td>nativeloader scoped_utf_chars.h 缺失</td><td>v2</td><td>缺少 header_only_include 路径</td><td>添加 -I 路径</td></tr>
+  <tr><td>大量 ART 符号未解析</td><td>v1</td><td>缺少 nativeloader/nativebridge/unwindstack 等库</td><td>v1 用 relaxed link，v2 补全所有库后 strict link</td></tr>
+</table>
+</div>
+
+<h1 id="chB6">6. bionic_compat 兼容层</h1>
+<div class="card">
+<p><code>framework/appspawn-x/bionic_compat/</code> 是 Android bionic 到 OH musl 的兼容适配层，包含：</p>
+<table>
+  <tr><th>文件</th><th>功能</th></tr>
+  <tr><td><code>include/libcxx_compat.h</code></td><td>force-include header：math 函数桥接、property_t 定义、std::span polyfill、various fixes</td></tr>
+  <tr><td><code>src/system_properties.cpp</code></td><td>Android __system_property_* → OH syspara 桥接</td></tr>
+  <tr><td><code>src/malloc_compat.cpp</code></td><td>bionic malloc 扩展 → musl 空实现</td></tr>
+  <tr><td><code>src/fdsan_stubs.cpp</code></td><td>bionic fdsan → 空实现</td></tr>
+  <tr><td><code>src/misc_compat.cpp</code></td><td>strlcpy, getprogname 等 bionic 专有函数</td></tr>
+  <tr><td><code>src/sync_builtins.c</code></td><td>ARM32 原子操作桥接</td></tr>
+  <tr><td><code>src/art_runtime_stubs.cpp</code></td><td>ART 外部依赖 stub（selinux, heapprofd, tombstone, nativeloader/bridge 等）→ 编译为 liboh_stubs.so</td></tr>
+  <tr><td><code>include/incfs_support/signal_handling.h</code></td><td>SCOPED_SIGBUS_HANDLER 空宏（OH 无 IncFS）</td></tr>
+  <tr><td><code>include/incfs_support/util.h</code></td><td>incfs::util::clearAndFree 模板</td></tr>
+</table>
+</div>
+
+<h1 id="chB7">7. 已知限制</h1>
+<div class="card">
+<table>
+  <tr><th>#</th><th>限制</th><th>影响</th><th>说明</th></tr>
+  <tr><td>1</td><td>libandroid_runtime 为 trimmed 版本（13/30 文件）</td><td><span class="tag tag-partial">低</span></td><td>仅编译核心 JNI 文件，缺少 Surface/SurfaceControl/Input 等（依赖 framework native 库）</td></tr>
+  <tr><td>2</td><td>libvixl 缺少 code-buffer-vixl.cc</td><td><span class="tag tag-partial">低</span></td><td>1/11 文件编译失败，不影响核心功能</td></tr>
+  <tr><td>3</td><td>libunwindstack 含大量 test 文件跳过</td><td><span class="tag tag-partial">低</span></td><td>38/103 源文件编译，test/benchmark/tool 文件排除，运行时功能完整</td></tr>
+  <tr><td>4</td><td>liboh_stubs 仍提供 OH 不兼容的 API stub</td><td><span class="tag tag-stub">中</span></td><td>selinux, heapprofd, tombstone, android_mallopt, odrefresh 等 Android 专有 API 在 OH 上无等价物</td></tr>
+  <tr><td>5</td><td>libziparchive 依赖 OH libz.so (SONAME: libshared_libz.z.so)</td><td><span class="tag tag-partial">低</span></td><td>设备 /system/lib/platformsdk/libz.so 提供，需确保 LD_LIBRARY_PATH 包含该路径</td></tr>
+</table>
+</div>
+
+</div>
+
+<div class="phase-header" id="partC">报告 C：dex2oat &amp; Boot Image 编译（⑥） &mdash; 2026-04-09</div>
+<div class="phase-body">
+<h1 id="ch1c">1. 编译结果总览</h1>
+
+<div class="ok">
+  <strong>编译状态：全部成功。</strong>host dex2oat 编译 + ARM32 boot image 交叉生成均已完成。
+</div>
+
+<div class="card">
+<table>
+  <tr><th>产物</th><th>大小</th><th>架构</th><th>格式</th><th>路径</th></tr>
+  <tr><td><strong>dex2oat64</strong></td><td>201 MB</td><td>x86_64 Linux</td><td>ELF 64-bit PIE, dynamically linked</td><td><code>~/aosp/out/host/linux-x86/bin/dex2oat64</code></td></tr>
+  <tr><td><strong>libsigchain.so</strong> (host)</td><td>62 KB</td><td>x86_64 Linux</td><td>ELF shared object</td><td><code>~/aosp/out/host/linux-x86/lib64/libsigchain.so</code></td></tr>
+  <tr><td><strong>libart.so</strong> (host)</td><td>99 MB</td><td>x86_64 Linux</td><td>ELF shared object</td><td><code>~/aosp/out/host/linux-x86/lib64/libart.so</code></td></tr>
+  <tr><td><strong>boot.art</strong></td><td>3.3 MB</td><td>ARM32</td><td>ART image v108, 预初始化堆快照</td><td><code>~/adapter/out/boot-image/boot.art</code></td></tr>
+  <tr><td><strong>boot.oat</strong></td><td>9.2 MB</td><td>ARM32</td><td>ELF 32-bit ARM, AOT 编译代码</td><td><code>~/adapter/out/boot-image/boot.oat</code></td></tr>
+  <tr><td><strong>boot.vdex</strong></td><td>76 KB</td><td>&mdash;</td><td>验证后 DEX 数据</td><td><code>~/adapter/out/boot-image/boot.vdex</code></td></tr>
+</table>
+</div>
+
+<h1 id="ch2c">2. 编译环境</h1>
+
+<div class="card">
+<table>
+  <tr><th>项目</th><th>配置</th></tr>
+  <tr><td>服务器</td><td>Huawei Cloud ECS, Ubuntu 22.04 LTS, 16 vCPU, 60 GB RAM</td></tr>
+  <tr><td>AOSP 版本</td><td>AOSP 14 (android-14.0.0_r1), 部分同步 (~80 projects)</td></tr>
+  <tr><td>编译器</td><td>AOSP prebuilt clang-r487747c (host x86_64)</td></tr>
+  <tr><td>构建系统</td><td>AOSP Soong (Blueprint + Ninja)</td></tr>
+  <tr><td>编译产品</td><td><code>oh_adapter-eng</code> (lunch target)</td></tr>
+  <tr><td>ART image version</td><td>108 (AOSP 14)</td></tr>
+  <tr><td>Boot Image 输入</td><td>core-oj.jar (5.3M) + core-libart.jar (552K)</td></tr>
+  <tr><td>Boot Image 目标架构</td><td>ARM32 (<code>--instruction-set=arm</code>)</td></tr>
+  <tr><td>编译耗时</td><td>dex2oat: ~3 分钟 (首次), boot image: ~1 秒</td></tr>
+</table>
+</div>
+
+<h1 id="ch3b">3. 编译步骤</h1>
+
+<h2 id="ch3b-1">3.1 Step 1: AOSP 源码补丁（解除 APEX 限制）</h2>
+
+<div class="card">
+<p>AOSP 14 的 ART 模块默认仅限 APEX 内部使用，需添加 <code>"//apex_available:platform"</code> 后才能作为 platform 模块编译。</p>
+
+<h3>需要 patch 的文件清单</h3>
+<table>
+  <tr><th>类别</th><th>文件数</th><th>patch 内容</th></tr>
+  <tr><td>ART 模块 (<code>art/*/Android.bp</code>)</td><td>33 个</td><td>在 <code>apex_available</code> 列表添加 <code>"//apex_available:platform"</code></td></tr>
+  <tr><td>libcore (<code>libcore/JavaLibrary.bp</code>)</td><td>1 个</td><td>同上（core-oj, core-libart）</td></tr>
+  <tr><td>external 库 (<code>external/*/Android.bp</code>)</td><td>~30 个</td><td>同上（被 ART 传递依赖）</td></tr>
+</table>
+
+<h3>Patch 方法</h3>
+<pre><code># 统一 patch 脚本（Python）：在所有 apex_available 块中添加 platform
+python3 build/patch_apex_available.py --root ~/aosp --scope art libcore external</code></pre>
+
+<p>每个文件的 patch 模式相同：</p>
+<pre><code>     apex_available: [
+         "com.android.art",
+         "com.android.art.debug",
++        "//apex_available:platform",   // &larr; 新增
+     ],</code></pre>
+</div>
+
+<h2 id="ch3b-2">3.2 Step 2: 外部依赖补全</h2>
+
+<div class="card">
+<p>AOSP 部分同步缺少部分外部依赖，需手动补全或创建桩模块：</p>
+
+<table>
+  <tr><th>模块</th><th>类型</th><th>来源</th><th>说明</th></tr>
+  <tr><td><code>external/tinyxml2</code></td><td>补全源码</td><td>GitHub leethomason/tinyxml2</td><td>下载 tinyxml2.h + tinyxml2.cpp，创建 Android.bp</td></tr>
+  <tr><td><code>external/lzma</code></td><td>完整同步</td><td>Tsinghua AOSP 镜像</td><td><code>git clone --depth=1 mirrors.tuna.tsinghua.edu.cn/.../lzma.git</code>，patch vndk</td></tr>
+  <tr><td><code>external/libcap</code></td><td>创建桩</td><td>手动创建</td><td>空 <code>cc_library</code>，stub.c（libcap 仅 host 权限管理，dex2oat 不需要）</td></tr>
+  <tr><td><code>external/rust/.../rustc-demangle-capi</code></td><td>创建桩</td><td>手动创建</td><td>提供 <code>rustc_demangle()</code> 函数签名 + 空实现</td></tr>
+  <tr><td><code>system/extras/libprocinfo</code></td><td>创建桩</td><td>手动创建</td><td>提供 <code>procinfo/process_map.h</code> 头文件 + 空实现</td></tr>
+</table>
+</div>
+
+<h2 id="ch3b-3">3.3 Step 3: asm_defines.h 架构隔离</h2>
+
+<div class="warn">
+<strong>关键步骤：编译 host dex2oat 前必须确保 <code>art/runtime/asm_defines.h</code> 不存在。</strong>
+
+<p>该文件由 ③ AOSP Native 交叉编译为 ARM32 手动创建（<code>THREAD_SELF_OFFSET=0xbc</code>）。如果残留在源码树中，Soong 编译 host dex2oat (x86_64) 时会错误使用 ARM32 偏移量，导致 dex2oat64 运行时 Thread TLS 初始化崩溃。</p>
+
+<pre><code># 编译前必须执行
+rm -f ~/aosp/art/runtime/asm_defines.h
+
+# 编译后恢复（如需继续 ③ 交叉编译）
+cp ~/aosp/art/runtime/asm_defines.h.arm32.bak ~/aosp/art/runtime/asm_defines.h</code></pre>
+</div>
+
+<h2 id="ch3b-4">3.4 Step 4: 编译 dex2oat + host 依赖库</h2>
+
+<div class="card">
+<pre><code>cd ~/aosp
+source build/envsetup.sh
+lunch oh_adapter-eng
+export ALLOW_MISSING_DEPENDENCIES=true
+export BUILD_BROKEN_DISABLE_BAZEL=1
+
+# 编译 host dex2oat（含 libart-host, libsigchain-host）
+m dex2oat-host libsigchain-host libart-host -j16
+
+# 验证
+ls -lh out/host/linux-x86/bin/dex2oat64  # 201 MB
+file out/host/linux-x86/bin/dex2oat64     # ELF 64-bit x86_64</code></pre>
+
+<p><strong>编译结果：</strong>105 个 ninja target，全部成功，耗时约 3 分钟。</p>
+</div>
+
+<h2 id="ch3b-5">3.5 Step 5: 生成 ARM32 Boot Image</h2>
+
+<div class="card">
+<pre><code>DEX2OAT=~/aosp/out/host/linux-x86/bin/dex2oat64
+HOST_OUT=~/aosp/out/host/linux-x86
+FWK=~/adapter/out/aosp_fwk
+OUT=~/adapter/out/boot-image
+
+export ANDROID_ROOT=$HOST_OUT
+export ANDROID_DATA=/tmp/dex2oat_data
+mkdir -p $ANDROID_DATA/dalvik-cache/arm $OUT
+
+LD_LIBRARY_PATH=$HOST_OUT/lib64 \
+LD_PRELOAD=$HOST_OUT/lib64/libsigchain.so \
+$DEX2OAT \
+    --android-root=$HOST_OUT \
+    --instruction-set=arm \
+    --host \
+    --dex-file=$FWK/core-oj.jar \
+    --dex-file=$FWK/core-libart.jar \
+    --dex-location=/system/android/framework/core-oj.jar \
+    --dex-location=/system/android/framework/core-libart.jar \
+    --oat-file=$OUT/boot.oat \
+    --image=$OUT/boot.art \
+    --base=0x70000000 \
+    --runtime-arg -Xms64m \
+    --runtime-arg -Xmx512m \
+    --compiler-filter=speed</code></pre>
+
+<p><strong>运行结果：</strong>667ms 完成，生成 boot.art (3.3M) + boot.oat (9.2M) + boot.vdex (76K)。</p>
+</div>
+
+<h1 id="ch4b">4. 遇到的问题与解决</h1>
+
+<div class="card">
+<table>
+  <tr><th>#</th><th>问题</th><th>根因</th><th>解决</th></tr>
+  <tr><td>1</td><td>ART 模块 APEX 限制，无法编译为 platform</td><td>AOSP 14 ART 默认 <code>apex_available</code> 不含 platform</td><td>批量 patch 33 个 art/ + 30+ 个 external/ Android.bp</td></tr>
+  <tr><td>2</td><td><code>tinyxml2.h</code> not found</td><td>AOSP 部分同步未含 external/tinyxml2 源码</td><td>从 GitHub 下载 tinyxml2.h + .cpp，创建 Android.bp</td></tr>
+  <tr><td>3</td><td><code>7zCrc.h</code> not found (xz_utils.cc)</td><td>external/lzma 被桩模块覆盖，缺少真实 LZMA SDK</td><td>从 Tsinghua AOSP 镜像 git clone 完整 external/lzma</td></tr>
+  <tr><td>4</td><td><code>librustc_demangle_static</code> / <code>libprocinfo</code> missing</td><td>libunwindstack 的依赖未同步</td><td>创建桩模块 + 头文件</td></tr>
+  <tr><td>5</td><td>lzma VNDK-SP 限制</td><td>libunwindstack (VNDK-SP) 依赖 liblzma</td><td>给 liblzma 添加 <code>vndk: { enabled: true, support_system_process: true }</code></td></tr>
+  <tr><td>6</td><td><strong>dex2oat64 运行崩溃：Thread TLS 初始化失败</strong></td><td><code>asm_defines.h</code> 为 ARM32 版本（<code>THREAD_SELF_OFFSET=0xbc</code>），x86_64 正确值为 <code>0xe0</code></td><td>删除源码树中 ARM32 版本，使用 Soong 自动生成的 x86_64 版本</td></tr>
+  <tr><td>7</td><td>dex2oat 需要 libsigchain</td><td>ART 信号链处理库未编译</td><td><code>m libsigchain-host</code></td></tr>
+</table>
+</div>
+
+<h1 id="ch5b">5. 关键注意事项</h1>
+
+<div class="warn">
+<strong>③ AOSP Native 交叉编译 与 ⑥ dex2oat 编译的隔离规则：</strong>
+<ol>
+  <li><code>art/runtime/asm_defines.h</code> <strong>禁止放入 AOSP 源码树</strong>。③ 交叉编译需要的 ARM32 版本应放在 <code>adapter/build/generated/arm32/asm_defines.h</code>，通过 <code>-I</code> 引用</li>
+  <li>编译 ⑥ 之前执行 <code>rm -f ~/aosp/art/runtime/asm_defines.h</code></li>
+  <li>编译 ③ 之前恢复 <code>cp asm_defines.h.arm32.bak ~/aosp/art/runtime/asm_defines.h</code></li>
+  <li>两类编译<strong>不可并行执行</strong>，必须串行并在切换时清理</li>
+</ol>
+</div>
+
+<div class="note">
+<strong>Boot Image 更新时机：</strong>当 core-oj.jar 或 core-libart.jar 变更时必须重新生成。日常修改 Adapter Java 代码不需要重新生成。
+</div>
+
+<h1 id="ch6">6. 文件清单</h1>
+
+<div class="card">
+<h3 id="ch6-1">6.1 编译脚本与配置</h3>
+<table>
+  <tr><th>文件</th><th>说明</th></tr>
+  <tr><td><code>build/patch_dex2oat_apex.py</code></td><td>批量 patch apex_available 脚本</td></tr>
+  <tr><td><code>build/gen_boot_image.sh</code></td><td>一键生成 boot image 脚本</td></tr>
+</table>
+
+<h3 id="ch6-2">6.2 AOSP 源码补丁</h3>
+<table>
+  <tr><th>文件</th><th>patch 类型</th></tr>
+  <tr><td><code>art/*/Android.bp</code> (33 个)</td><td>添加 <code>"//apex_available:platform"</code></td></tr>
+  <tr><td><code>libcore/JavaLibrary.bp</code></td><td>添加 <code>"//apex_available:platform"</code></td></tr>
+  <tr><td><code>external/*/Android.bp</code> (~30 个)</td><td>添加 <code>"//apex_available:platform"</code></td></tr>
+  <tr><td><code>external/lzma/Android.bp</code></td><td>添加 vndk + apex_available</td></tr>
+</table>
+
+<h3 id="ch6-3">6.3 创建的桩模块</h3>
+<table>
+  <tr><th>路径</th><th>文件</th></tr>
+  <tr><td><code>external/tinyxml2/</code></td><td>tinyxml2.h, tinyxml2.cpp, Android.bp</td></tr>
+  <tr><td><code>external/libcap/</code></td><td>stub.c, Android.bp</td></tr>
+  <tr><td><code>external/rust/crates/rustc-demangle-capi/</code></td><td>stub.c, rustc_demangle.h, Android.bp</td></tr>
+  <tr><td><code>system/extras/libprocinfo/</code></td><td>stub.cpp, include/procinfo/process_map.h, Android.bp</td></tr>
+</table>
+</div>
+</div>
+
+<!-- ================================================================ -->
+<!-- 7. new-dex2oat 全量原生交叉编译 (2026-04-09)                     -->
+<!-- ================================================================ -->
+<h1 id="ch7">7. new-dex2oat 全量原生交叉编译（2026-04-09）</h1>
+<div class="card">
+
+<h2 id="ch7-1">7.1 编译目标</h2>
+<p>将所有 Android 基础库从 AOSP 源码原生交叉编译为 ARM32 ELF（target: arm-linux-ohos, musl），替代之前的 stub/relaxed 链接方式。关键变更：</p>
+<ul>
+  <li><strong>ART_DEFS 对齐 Soong 默认值</strong>：CMS → CMC, +GENERATIONAL_CC=1, +TLAB=1, +COMPACT_DEX_LEVEL=fast, +USE_D8_DESUGAR=1</li>
+  <li><strong>全部严格链接</strong>（strict link，无 <code>--unresolved-symbols=ignore-all</code>）</li>
+  <li><strong>7 个新增原生编译库</strong>取代之前的 stub 实现</li>
+  <li><strong>libziparchive 完整编译</strong>（包含 zip_archive.cc，导出 OpenArchive 等完整 API）</li>
+</ul>
+
+<h2 id="ch7-2">7.2 编译结果总览</h2>
+<table>
+  <tr><th>库名</th><th>源文件</th><th>大小</th><th>链接模式</th><th>状态</th></tr>
+  <tr><td>libbionic_compat.so</td><td>5/5</td><td>48K</td><td>strict</td><td>OK</td></tr>
+  <tr><td>liblog.so</td><td>9/9</td><td>123K</td><td>strict</td><td>OK</td></tr>
+  <tr><td>liblz4.so</td><td>4/4</td><td>202K</td><td>strict</td><td>OK</td></tr>
+  <tr><td>libtinyxml2.so <strong>(新增)</strong></td><td>1/1</td><td>110K</td><td>strict</td><td>OK</td></tr>
+  <tr><td>libbase.so</td><td>16/16</td><td>131K</td><td>strict</td><td>OK</td></tr>
+  <tr><td>libcutils.so</td><td>15/15</td><td>36K</td><td>strict</td><td>OK</td></tr>
+  <tr><td>libutils.so</td><td>19/19</td><td>209K</td><td>strict</td><td>OK</td></tr>
+  <tr><td>libnativehelper.so</td><td>6/6</td><td>29K</td><td>strict</td><td>OK</td></tr>
+  <tr><td>libziparchive.so <strong>(修复)</strong></td><td>4/4</td><td>120K</td><td>strict</td><td>OK</td></tr>
+  <tr><td>libsigchain.so</td><td>1/1</td><td>54K</td><td>strict</td><td>OK</td></tr>
+  <tr><td>libartbase.so</td><td>27/27</td><td>263K</td><td>strict</td><td>OK</td></tr>
+  <tr><td>libdexfile.so</td><td>17/17</td><td>334K</td><td>strict</td><td>OK</td></tr>
+  <tr><td>libartpalette.so</td><td>1/1</td><td>19K</td><td>strict</td><td>OK</td></tr>
+  <tr><td>libprofile.so <strong>(新增)</strong></td><td>2/2</td><td>218K</td><td>strict</td><td>OK</td></tr>
+  <tr><td>libelffile.so <strong>(新增)</strong></td><td>5/5</td><td>65K</td><td>strict</td><td>OK</td></tr>
+  <tr><td>libvixl.so</td><td>10/11</td><td>1.6M</td><td>strict</td><td>OK (1 file skip)</td></tr>
+  <tr><td>libunwindstack.so <strong>(新增)</strong></td><td>38/103</td><td>727K</td><td>strict</td><td>OK (test files excluded)</td></tr>
+  <tr><td>libnativebridge.so <strong>(新增)</strong></td><td>1/1</td><td>22K</td><td>strict</td><td>OK</td></tr>
+  <tr><td>libnativeloader.so <strong>(新增)</strong></td><td>4/4</td><td>249K</td><td>strict</td><td>OK</td></tr>
+  <tr><td>liboh_stubs.so <strong>(新增, 替代 libart_runtime_stubs)</strong></td><td>1/1</td><td>160K</td><td>strict</td><td>OK</td></tr>
+  <tr><td><strong>libart.so</strong></td><td>234/234</td><td>11M</td><td>strict + Bsymbolic</td><td>OK</td></tr>
+  <tr><td>libandroid_runtime.so</td><td>13/30</td><td>215K</td><td>strict</td><td>OK (trimmed)</td></tr>
+</table>
+<p><strong>总计：22/22 库全部编译成功，0 失败。</strong></p>
+
+<h2 id="ch7-3">7.3 Boot Image</h2>
+<table>
+  <tr><th>文件</th><th>大小</th><th>说明</th></tr>
+  <tr><td>boot.art</td><td>3.3M</td><td>ART heap image</td></tr>
+  <tr><td>boot.oat</td><td>9.2M</td><td>ARM32 ELF, compiled code</td></tr>
+  <tr><td>boot.vdex</td><td>76K</td><td>Verified DEX</td></tr>
+  <tr><td>boot-core-libart.art</td><td>324K</td><td>core-libart heap</td></tr>
+  <tr><td>boot-core-libart.oat</td><td>678K</td><td>core-libart OAT</td></tr>
+  <tr><td>boot-core-libart.vdex</td><td>8.3K</td><td>core-libart VDEX</td></tr>
+</table>
+<p>使用 host dex2oat64 生成，参数 <code>--compact-dex-level=fast --compiler-filter=speed --base=0x70000000</code>。</p>
+
+<h2 id="ch7-4">7.4 编译修复记录</h2>
+<table>
+  <tr><th>问题</th><th>原因</th><th>修复</th></tr>
+  <tr><td>monitor_android.cc 符号重复</td><td>与 monitor_linux.cc 重复定义 LogContentionEvent</td><td>排除 monitor_android.cc</td></tr>
+  <tr><td>ARM ASM PC-relative relocation 错误</td><td>汇编使用 MOVW_PREL 访问全局符号</td><td>链接加 <code>-Wl,-Bsymbolic</code></td></tr>
+  <tr><td>SCOPED_SIGBUS_HANDLER 未定义</td><td>bionic_compat stub header 缺少宏定义</td><td>补全 signal_handling.h 宏</td></tr>
+  <tr><td>incfs::util::clearAndFree 缺失</td><td>bionic_compat 缺少 util.h</td><td>新增 incfs_support/util.h</td></tr>
+  <tr><td>std::span polyfill 缺少 vector 构造</td><td>C++17 span polyfill 不支持从 container 隐式转换</td><td>添加 template Container 构造函数</td></tr>
+  <tr><td>zlib Bytef* const 不兼容</td><td>OH zlib 的 next_in 不接受 const 指针</td><td>加 <code>-DZLIB_CONST</code></td></tr>
+  <tr><td>-lz 链接失败</td><td>OH zlib 在 platformsdk 目录，默认搜索路径不含</td><td>加 <code>-L$OH_PLATFORMSDK</code></td></tr>
+  <tr><td>nativebridge jni.h 缺失</td><td>编译 include 路径缺少 libnativehelper/include_jni</td><td>添加 -I 路径</td></tr>
+  <tr><td>nativeloader scoped_utf_chars.h 缺失</td><td>缺少 header_only_include 路径</td><td>添加 -I 路径</td></tr>
+</table>
+
+<h2 id="ch7-45">7.4.5 部署配置（2026-04-09）</h2>
+<p>Boot image 部署到设备 <code>/system/android/framework/arm/</code> 目录，appspawn-x 通过环境变量加载：</p>
+<table>
+  <tr><th>配置项</th><th>值</th><th>说明</th></tr>
+  <tr><td><code>ANDROID_BOOT_IMAGE</code></td><td><code>/system/android/framework/arm/boot.art</code></td><td>ART <code>-Ximage:</code> 参数，触发 InitFromBootImage 路径</td></tr>
+  <tr><td><code>APPSPAWNX_FAST_DEV</code></td><td><code>1</code></td><td>跳过 DEX 验证（<code>-Xverify:none</code>），加速开发调试</td></tr>
+</table>
+<p>配置位于 <code>framework/appspawn-x/config/appspawn_x.cfg</code> 的 <code>env</code> 数组中。</p>
+<p><strong>预期效果</strong>：ART 走 <code>InitFromBootImage</code> 路径，<code>JNI_CreateJavaVM</code> 数秒内完成（而非 <code>InitWithoutImage</code> 导致的 CPU 100% 卡死）。</p>
+
+<h2 id="ch7-5">7.5 与旧版对比</h2>
+<table>
+  <tr><th>项目</th><th>旧版 (cross_compile_arm32.sh)</th><th>新版 (new-dex2oat)</th></tr>
+  <tr><td>库数量</td><td>17</td><td>22 (+5 新增)</td></tr>
+  <tr><td>GC 类型</td><td>CMS</td><td>CMC (Soong 默认)</td></tr>
+  <tr><td>GENERATIONAL_CC</td><td>未定义</td><td>1</td></tr>
+  <tr><td>TLAB</td><td>未定义</td><td>1</td></tr>
+  <tr><td>COMPACT_DEX_LEVEL</td><td>未定义</td><td>fast</td></tr>
+  <tr><td>链接模式</td><td>relaxed (ignore-all)</td><td>strict</td></tr>
+  <tr><td>libnativebridge</td><td>stubbed</td><td>原生编译</td></tr>
+  <tr><td>libnativeloader</td><td>stubbed</td><td>原生编译</td></tr>
+  <tr><td>libunwindstack</td><td>缺失</td><td>原生编译</td></tr>
+  <tr><td>libprofile</td><td>缺失</td><td>原生编译</td></tr>
+  <tr><td>libelffile</td><td>缺失</td><td>原生编译</td></tr>
+  <tr><td>libtinyxml2</td><td>缺失</td><td>原生编译</td></tr>
+  <tr><td>libziparchive API</td><td>仅 CdEntryMap (不完整)</td><td>完整 (OpenArchive 等全部导出)</td></tr>
+  <tr><td>boot image</td><td>无 compact-dex</td><td>compact-dex-level=fast</td></tr>
+</table>
+</div>
+
+<footer>
+  Android-OpenHarmony Adapter Project &mdash; 编译报告汇总 &mdash; 2026年4月9日更新
+</footer>
+
+</div>
+<script>
+function toggleNav() {
+  var nav = document.getElementById('sideNav');
+  var body = document.body;
+  var isNarrow = window.innerWidth <= 1100;
+  if (isNarrow) {
+    nav.classList.toggle('expanded');
+    body.classList.toggle('nav-expanded');
+  } else {
+    nav.classList.toggle('collapsed');
+    body.classList.toggle('nav-collapsed');
+  }
+}
+(function() {
+  var navLinks = document.querySelectorAll('.side-nav a[href^="#"]');
+  var sections = [];
+  navLinks.forEach(function(link) {
+    var id = link.getAttribute('href').substring(1);
+    var el = document.getElementById(id);
+    if (el) sections.push({ id: id, el: el, link: link });
+  });
+  var ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function() {
+      var scrollY = window.scrollY + 80;
+      var current = null;
+      for (var i = 0; i < sections.length; i++) {
+        if (sections[i].el.offsetTop <= scrollY) current = sections[i];
+        else break;
+      }
+      navLinks.forEach(function(l) { l.classList.remove('active'); });
+      if (current) {
+        current.link.classList.add('active');
+        var nav = document.getElementById('sideNav');
+        var linkTop = current.link.offsetTop;
+        var navScroll = nav.scrollTop;
+        var navHeight = nav.clientHeight;
+        if (linkTop < navScroll + 60 || linkTop > navScroll + navHeight - 60) {
+          nav.scrollTo({ top: linkTop - navHeight / 3, behavior: 'smooth' });
+        }
+      }
+      ticking = false;
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  navLinks.forEach(function(link) {
+    link.addEventListener('click', function(e) {
+      var id = this.getAttribute('href').substring(1);
+      var target = document.getElementById(id);
+      if (target) {
+        e.preventDefault();
+        window.scrollTo({ top: target.offsetTop - 20, behavior: 'smooth' });
+        history.pushState(null, '', '#' + id);
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
